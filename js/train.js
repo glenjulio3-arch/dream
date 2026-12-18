@@ -49,6 +49,12 @@ export function nextDayName() {
   return d.name;
 }
 
+// Home-screen "Start workout": continue the active one, or start the next planned day.
+export function quickStart() {
+  if (get().active) { location.hash = '#/session'; return; }
+  startSession(prog().next % days().length);
+}
+
 function startSession(dayIdx) {
   rollBlock();
   const p = prog();

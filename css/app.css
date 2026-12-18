@@ -197,3 +197,28 @@ html[data-skin="full"] .btn, html[data-skin="full"] input, html[data-skin="full"
 html:not([data-skin="plain"]) .sheet { border-top: 2px solid var(--edge); background-image: linear-gradient(var(--card), var(--card)); }
 html:not([data-skin="plain"]) .levelup .emblem { background: var(--scales) 0 0 / 16px 20px; border-radius: 4px; padding: 10px 0; }
 .sheet .levelup h2 { padding-right: 0; }
+
+/* Batch A: swipe rows, undo toast, quick saved meals, copy-from-day sheet */
+.swipe-row { position: relative; overflow: hidden; touch-action: pan-y; }
+.swipe-row .entry { position: relative; z-index: 1; background: var(--card); touch-action: pan-y; }
+.swipe-row::before { content: ''; position: absolute; inset: 0; display: flex; align-items: center; padding: 0 14px; font-size: .85rem; font-weight: 600; opacity: 0; }
+.swipe-row.swiping::before, .swipe-row[data-dir]::before { opacity: .55; }
+.swipe-row.armed::before { opacity: 1; }
+.swipe-row[data-dir="left"]::before { content: 'Delete 🗑'; justify-content: flex-end; background: var(--bad); color: #2a0606; }
+.swipe-row[data-dir="right"]::before { content: '✎ Edit'; justify-content: flex-start; background: var(--acc); color: var(--acc-ink); }
+.swipe-tip { margin: -4px 2px 8px; }
+.quick-meals { padding-top: 8px; }
+.quick-meals small { margin-left: 4px; }
+.toast.has-act { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
+.toast-act { background: none; border: 0; color: var(--acc); font: inherit; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 4px 2px; }
+html[data-skin="plain"] .toast-act { color: #0b7a66; }
+.cp-nav { align-items: center; margin-bottom: 8px; }
+.cp-nav input { flex: 1; }
+.cp-list { max-height: 45vh; overflow-y: auto; margin-bottom: 8px; }
+.cp-meal { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.cp-h, .cp-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; }
+.cp-row { padding-left: 24px; }
+.cp-row span { display: flex; flex-direction: column; }
+.cp-go { width: 100%; }
+.cp-list input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; flex: 0 0 auto; padding: 0; margin: 0; accent-color: var(--acc); }
+.cp-h b { margin-right: 4px; }
