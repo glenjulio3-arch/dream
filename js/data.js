@@ -113,10 +113,10 @@ for (const g of SYN_GROUPS) for (const w of g) SYN.set(w, g);
 const WEAK = new Set(['nasi', 'rice', 'ayam', 'chicken', 'es', 'kue', 'sup', 'sop', 'soup', 'goreng', 'fried', 'mie', 'mi', 'dan', 'with', 'pakai', 'porsi']);
 
 function hit(all, w) {
-  for (const alt of SYN.get(w) || [w]) {
-    const i = all.indexOf(alt);
-    if (i >= 0) return all[i - 1] === ' ' ? 2 : 1;
-  }
+  const i = all.indexOf(w);
+  if (i >= 0) return all[i - 1] === ' ' ? 2 : 1;
+  // synonyms only count at a word start ("tea" must not match "steak")
+  for (const alt of SYN.get(w) || []) if (alt !== w && all.includes(' ' + alt)) return 2;
   return 0;
 }
 
