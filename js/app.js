@@ -67,6 +67,7 @@ function parseHash() {
 }
 
 function render() {
+  document.documentElement.dataset.skin = get().skin || 'subtle';
   const { name, params } = parseHash();
   let view;
   if (get().profile) recordTargets();

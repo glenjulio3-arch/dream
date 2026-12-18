@@ -3,6 +3,9 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const n0 = (x) => (x == null || !isFinite(x) ? '–' : Math.round(x).toLocaleString('en-US'));
 export const n1 = (x) => (x == null || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toString());
 
+// Original serpent mark used as the default emblem (no third-party art).
+export const SIGIL = '<svg class="sigil" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 21c-3-2.5-.5-7.5 5.5-7.5s8.5-4.5 5-8.5"/><path d="M14.6 4.6l2.6-1.8 2.3 2.3-1.8 2.6z"/><circle cx="17.6" cy="4.6" r=".5" fill="currentColor"/><path d="M5.5 21l-1.8.8"/></svg>';
+
 export function toast(msg, ms = 2600) {
   document.querySelectorAll('.toast').forEach((x) => x.remove());
   const t = document.createElement('div');

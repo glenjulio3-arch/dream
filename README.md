@@ -39,3 +39,7 @@ When you change any file, bump `VERSION` in `sw.js` so installed phones pick up 
 - Open Food Facts (ODbL), queried live per barcode.
 - free-exercise-db (Unlicense) images and instructions.
 - Not medical advice.
+
+## Look (skin)
+
+More > Game layer > Look switches between Plain, Subtle (default) and Full. All styling is original CSS and SVG. Heading font: Chakra Petch (SIL Open Font License, see `fonts/OFL.txt`).

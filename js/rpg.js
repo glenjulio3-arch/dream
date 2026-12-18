@@ -4,7 +4,7 @@ import { ymd, addDays } from './calc.js';
 import { targets } from './targets.js';
 import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
 import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME } from './theme.js';
-import { esc, n0, sheet, toast, delegate, field } from './ui.js';
+import { esc, n0, sheet, toast, delegate, field, SIGIL } from './ui.js';
 import { prettyDate } from './food.js';
 
 export const rpgOn = () => !get().rpg?.off;
@@ -32,11 +32,11 @@ export function rpgState() {
 const pct = (a, b) => Math.max(0, Math.min(100, (a / b) * 100));
 const emblem = (cls = '') => {
   const av = image('avatar');
-  return av ? `<img class="avatar ${cls}" src="${av}" alt="">` : `<span class="avatar emblem ${cls}" aria-hidden="true">🐍</span>`;
+  return av ? `<img class="avatar ${cls}" src="${av}" alt="">` : `<span class="avatar emblem ${cls}" aria-hidden="true">${SIGIL}</span>`;
 };
 const bannerStyle = () => {
   const b = image('banner');
-  return b ? ` style="background-image:linear-gradient(rgba(6,20,18,.78),rgba(6,20,18,.9)),url('${b}')"` : '';
+  return b ? ` style="background-image:linear-gradient(rgba(6,20,18,.78),rgba(6,20,18,.9)),url('${b}');background-size:cover"` : '';
 };
 
 function missions(r) {
@@ -181,7 +181,7 @@ export function checkLevelUp() {
   const oldRank = computeRankName(seen);
   update((s) => { s.rpg.seenLevel = r.level; });
   const pic = image('levelup') || image(`rank_${r.rank.minLevel}`);
-  sheet(`<div class="levelup">${pic ? `<img src="${pic}" alt="">` : '<div class="emblem huge">🐍</div>'}
+  sheet(`<div class="levelup">${pic ? `<img src="${pic}" alt="">` : `<div class="emblem huge">${SIGIL}</div>`}
     <h2>${esc(label('levelUp'))}: ${esc(label('level'))} ${r.level}</h2>
     ${oldRank !== r.rank.name ? `<p>New rank: <b>${esc(r.rank.name)}</b></p>` : `<p class="muted">${esc(r.rank.name)}</p>`}
     <div class="xpbar"><b style="width:0%" class="grow-in"></b></div>
