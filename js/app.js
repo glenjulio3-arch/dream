@@ -2,13 +2,15 @@ import { get, StorageFullError } from './store.js';
 import { loadData } from './data.js';
 import { ymd } from './calc.js';
 import { esc, toast, delegate } from './ui.js';
-import { renderFood, totalsCard, openAdd, guessMeal } from './food.js';
+import { renderFood, totalsCard, openAdd, guessMeal, feedbackCard } from './food.js';
 import { renderTrain, renderSession, nextDayName, deloadDue } from './train.js';
 import { renderGuides, renderGuide } from './guides.js';
 import { renderProgress, targetsCard, targetsActions, weightWarnings } from './progress.js';
 import { renderMore, renderOnboarding } from './more.js';
 import { backupDue, shareBackup } from './backup.js';
 import { recalcStatus } from './targets.js';
+import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
+import { loadImages } from './theme.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -25,7 +27,9 @@ function renderToday(_p, rerender) {
   weightWarnings().forEach((w) => banners.push(`<p class="card banner warn small">${esc(w)}</p>`));
   const html = `<header class="top"><h1>Today</h1><span class="muted small">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>
   ${banners.join('')}
+  ${rpgCard()}
   ${totalsCard(today)}
+  ${feedbackCard(today, { compact: true })}
   <div class="quick">
     <button class="btn primary" data-act="log">＋ Log food</button>
     ${st.active ? '<a class="btn" href="#/session">▶ Continue workout</a>' : `<a class="btn" href="#/train">🏋 ${esc(nextDayName())}</a>`}
@@ -49,6 +53,8 @@ const ROUTES = {
   guide: renderGuide,
   progress: renderProgress,
   more: renderMore,
+  rank: renderRank,
+  theme: renderTheme,
 };
 
 function parseHash() {
@@ -63,15 +69,17 @@ function parseHash() {
 function render() {
   const { name, params } = parseHash();
   let view;
+  if (get().profile) recordTargets();
   if (!get().profile) { view = renderOnboarding(); nav.hidden = true; }
   else { view = (ROUTES[name] || renderToday)(params, render); nav.hidden = false; }
   const y = window.scrollY;
   root.innerHTML = view.html;
   view.mount?.(root);
-  const tab = { session: 'train', guides: 'train', guide: 'train' }[name] || name;
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
+  if (get().profile) checkLevelUp();
 }
 
 window.addEventListener('hashchange', render);
@@ -80,7 +88,7 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
 
 (async () => {
   try {
-    await loadData();
+    await Promise.all([loadData(), loadImages()]);
   } catch (e) {
     root.innerHTML = '<p class="pad">Could not load app data. Check your connection and reload.</p>';
     return;

@@ -81,6 +81,10 @@ export function renderMore(_p, rerender) {
     <input type="file" accept="application/json,.json" class="hidden" id="restore">
     <p class="small muted" id="persist">Checking storage protection…</p>
   </section>
+  <section class="card"><h2>Game layer</h2>
+    <p class="small muted">Levels, missions and week streaks on the Today screen. ${st.rpg?.off ? 'Hidden right now.' : ''}</p>
+    <div class="row gap wrap"><button class="btn sm ${st.rpg?.off ? 'primary' : 'ghost'}" data-act="rpg">${st.rpg?.off ? 'Show game layer' : 'Hide game layer'}</button><a class="btn sm" href="#/theme">Theme &amp; pictures</a></div>
+  </section>
   ${targetsCard({ full: false })}
   <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
   <section class="card"><h2>About &amp; sources</h2>
@@ -90,6 +94,8 @@ export function renderMore(_p, rerender) {
       <li>Foods: dishes tagged "TKPI" use Tabel Komposisi Pangan Indonesia 2017 values (Kemenkes RI). Dishes tagged "est." are typical-recipe estimates: treat them as rough. Household portion grams are estimates you can edit.</li>
       <li>Barcodes: Open Food Facts (data © Open Food Facts contributors, ODbL). Scanned products are saved on this phone.</li>
       <li>Exercise pictures and steps: free-exercise-db (Unlicense, public domain).</li>
+      <li>Game layer: XP for logging, protein, workouts and new bests; weekly streaks with shields; no penalties and no reward for eating less. Inspired by habit-RPG apps such as Habitica, and by research showing broken streaks demotivate (Silverman &amp; Barasch, Journal of Consumer Research).</li>
+      <li>Food feedback: fixed rules on your own targets (protein minimum, ±10% calories, resting-energy floor, fat share, sweet drinks). No AI.</li>
       <li>Training: double progression, deload every 5 weeks, pain flag. Not medical advice; follow your physio.</li>
     </ul>
   </section>`;
@@ -111,6 +117,7 @@ export function renderMore(_p, rerender) {
       share: async () => { await shareBackup(); rerender(); },
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
+      rpg: () => { update((s) => { s.rpg.off = !s.rpg.off; }); rerender(); },
       ...targetsActions(rerender),
     });
   };

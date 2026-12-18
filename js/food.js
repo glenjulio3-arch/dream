@@ -1,6 +1,7 @@
 import { get, update, uid } from './store.js';
 import { foodById, searchFoods, unitsFor, CUISINES } from './data.js';
-import { nutrientsFor, sumEntries, ymd, addDays, parseYmd } from './calc.js';
+import { nutrientsFor, sumEntries, ymd, addDays, parseYmd, mifflin } from './calc.js';
+import { dayFeedback, weekFeedback, proteinPicks } from './feedback.js';
 import { targets } from './targets.js';
 import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
@@ -30,8 +31,39 @@ export function totalsCard(date) {
       <div><span>Carbs <b>${tot.c}</b>/${tg.carbs} g</span>${bar(tot.c, tg.carbs, { cls: 'c' })}</div>
       <div><span>Fat <b>${tot.f}</b>/${tg.fat} g</span>${bar(tot.f, tg.fat, { cls: 'f' })}</div>
     </div>
-    ${tot.p < tg.protein && date === ymd() && new Date().getHours() >= 17 ? `<p class="small note">Protein is ${tg.protein - tot.p} g short of the ${tg.protein} g minimum.</p>` : ''}
   </div>`;
+}
+
+// Rule-based feedback for one day. compact: Today screen (first 2 notes, no picks).
+export function feedbackCard(date, { compact = false } = {}) {
+  const st = get();
+  const tg = targets();
+  if (!tg) return '';
+  const isToday = date === ymd();
+  const t = (st.targetLog || {})[date] || tg;
+  const notes = dayFeedback({
+    entries: dayEntries(date), target: { kcal: t.kcal, protein: t.protein, carbs: tg.carbs, fat: tg.fat },
+    floor: mifflin(st.profile, tg.kg), isToday, hour: new Date().getHours(),
+    trained: st.sessions.some((s) => s.date === date), foodById,
+  });
+  let week = null;
+  if (isToday && !compact) {
+    const days = Array.from({ length: 7 }, (_, i) => addDays(date, -(i + 1))).map((d) => {
+      const es = dayEntries(d); const s2 = sumEntries(es);
+      return { date: d, kcal: s2.kcal, p: s2.p, meals: new Set(es.map((e) => e.meal)).size };
+    });
+    week = weekFeedback(days, { kcal: tg.kcal, protein: tg.protein });
+  }
+  const shown = compact ? notes.filter((n) => n.tone !== 'good').slice(0, 2) : notes;
+  if (!shown.length && !week) return '';
+  const icon = { good: '✓', tip: '💡', warn: '⚠️' };
+  const picks = !compact && notes.some((n) => n.picks) ? proteinPicks(foodById) : [];
+  return `<section class="card feedback"><h2>${compact ? 'Food notes' : 'Feedback'}</h2>
+    ${shown.map((n) => `<p class="fb ${n.tone}"><span>${icon[n.tone]}</span><span>${esc(n.text)}</span></p>`).join('')}
+    ${picks.length ? `<div class="picks">${picks.map((x) => `<button class="chip" data-act="pickfood" data-id="${esc(x.id)}">${esc(x.name.replace(/ \(.*\)$/, ''))} · ${x.p} g P / ${x.kcal} kcal</button>`).join('')}</div>` : ''}
+    ${week ? `<p class="fb ${week.tone}"><span>📅</span><span>${esc(week.text)} ${esc(week.protein)}</span></p>` : ''}
+    ${compact ? '<a class="small" href="#/food">All feedback ›</a>' : '<p class="small muted">Rules, not AI: based on your targets and what you logged.</p>'}
+  </section>`;
 }
 
 export function renderFood(params, rerender) {
@@ -40,6 +72,7 @@ export function renderFood(params, rerender) {
   const html = `
   <header class="top"><button class="icon" data-act="prev" aria-label="Previous day">‹</button><h1>${prettyDate(date)}</h1><button class="icon" data-act="next" aria-label="Next day" ${date >= ymd() ? 'disabled' : ''}>›</button></header>
   ${totalsCard(date)}
+  ${feedbackCard(date)}
   <div class="row gap wrap tools">
     <button class="btn sm" data-act="scan">▦ Scan barcode</button>
     <button class="btn sm" data-act="saved">☆ Saved meals</button>
@@ -73,6 +106,7 @@ export function renderFood(params, rerender) {
     saved: () => openSavedMeals(date, rerender),
     scan: () => scanFlow(date, rerender),
     custom: () => openCustomFood({}, (food) => openPortion(food, { date, meal: guessMeal() }, rerender)),
+    pickfood: (el) => openPortion(foodById(el.dataset.id), { date, meal: date === ymd() ? guessMeal() : 'snack' }, rerender),
   });
   return { html, mount };
 }

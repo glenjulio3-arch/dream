@@ -10,6 +10,24 @@ Personal food, weight and gym tracker. A plain static PWA (HTML/CSS/JS modules, 
 - **Guides**: 42 exercises with pictures and steps from free-exercise-db (public domain), knee/foot notes, YouTube links/embeds from E3 Rehab, Squat University, Jeff Nippard and Renaissance Periodization (embed only, nothing downloaded).
 - **Safety of data**: persistent-storage request, weekly backup reminder, one-tap share/download backup, restore.
 
+## Game layer (step 3)
+- **XP and levels** worked out from your logs: 2+ meals logged, protein minimum, calories within ±10% of target, weigh-in, clean sweep of all four, workouts (first 6 per week), 20+ min cardio, new best lifts (estimated 1RM, max 3 per workout). Eating far under target earns nothing.
+- **Pacing for motivation**: fast early levels (about 5 in week one), then a gently rising curve (~L10 at 3 weeks, ~L20 at 3 months, ~L30 at 9 months). Variable "supply cache" bonus on about 1 in 3 active days (+15/+25/+50, rare +100, fixed by date). 66-day campaign with rewards at days 7, 21, 40 and 66. Instant "+XP" and new-commendation toasts, animated promotion pop-up.
+- **Weekly streaks** (Mon-Sun): held with (training days − 1, min 2) workouts and 4 logged days. Missing a week uses a shield (start with 1, +1 per 4 held weeks, max 2). "Stand down" pauses a week for sickness or travel. XP and levels are never taken away.
+- **Ranks, missions, commendations** in an original covert "serpent cell" theme.
+- **Theme packs**: rename ranks, labels and quotes and add your own pictures (avatar, card background, promotion picture, one per rank) under More › Theme & pictures. Packs live only on the phone (text in app storage, pictures in IndexedDB) and inside your own backup files; they are never part of this repo.
+
+### Theme pack file format
+One JSON file: `{"app":"dream-theme-pack","version":1,"text":{...},"images":{...}}`.
+- `text.name` (≤60 chars), `text.title` (≤40), `text.ranks` `[[minLevel, "Name"], ...]`, `text.quotes` `["...", ...]` (≤200, one shown per day and on promotion), `text.badges` `{badgeId: "Name"}`, `text.labels` `{key: "Text"}` with keys `xp level streak shields missions thisWeek badges record log protein onTarget weigh workout workout2 cardio pr week levelUp sweep cache campaign newBadge`.
+- `images`: slots `avatar`, `banner`, `levelup`, `rank_<minLevel>`; values `data:image/(png|jpeg|webp|gif);base64,...`. Anything else is ignored.
+
+## Food feedback
+Fixed rules, no AI: protein minimum (with quick high-protein picks to log), over target (no "make up for it" advice), below resting energy, under target, fat share over 40%, low carbs on a training day, big low-protein meal, 150+ kcal of sweet drinks, and a 7-day average.
+
+## Google Drive sync: skipped for now
+The one-tap backup already sends a file to Drive. Real two-way sync would need a Google Cloud project with an OAuth client and consent screen set up by you, a Google sign-in pop-up roughly every hour (browser-only apps get short-lived tokens), and merge logic, all for a single phone with nothing to sync with. Worth revisiting if you start using a second device.
+
 ## Run / test
 Any static server works: `python3 -m http.server` then open http://localhost:8000.
 Unit tests: `npm test` (Node 20+, no dependencies).
