@@ -20,7 +20,8 @@ Personal food, weight and gym tracker. A plain static PWA (HTML/CSS/JS modules, 
 ### Theme pack file format
 One JSON file: `{"app":"dream-theme-pack","version":1,"text":{...},"images":{...}}`.
 - `text.name` (≤60 chars), `text.title` (≤40), `text.ranks` `[[minLevel, "Name"], ...]`, `text.quotes` `["...", ...]` (≤200, one shown per day and on promotion), `text.badges` `{badgeId: "Name"}`, `text.labels` `{key: "Text"}` with keys `xp level streak shields missions thisWeek badges record log protein onTarget weigh workout workout2 cardio pr week levelUp sweep cache campaign newBadge`.
-- `images`: slots `avatar`, `banner`, `levelup`, `rank_<minLevel>`; values `data:image/(png|jpeg|webp|gif);base64,...`. Anything else is ignored.
+- `text.style` (optional) `{bg, card, accent, gold, steel}` as `#rrggbb`. A colour is skipped if text on it would be hard to read (body text under 7:1, accents under 4.5:1).
+- `images`: slots `avatar`, `banner`, `levelup`, `texture` (small tile repeated behind the game card), `rank_<minLevel>`; values `data:image/(png|jpeg|webp|gif);base64,...`. Anything else is ignored.
 
 ## Food feedback
 Fixed rules, no AI: protein minimum (with quick high-protein picks to log), over target (no "make up for it" advice), below resting energy, under target, fat share over 40%, low carbs on a training day, big low-protein meal, 150+ kcal of sweet drinks, and a 7-day average.

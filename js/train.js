@@ -2,7 +2,7 @@ import { get, update, uid } from './store.js';
 import { PROGRAMS, DELOAD_EVERY_WEEKS } from './program.js';
 import { exById } from './data.js';
 import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
-import { esc, n0, n1, sheet, toast, delegate } from './ui.js';
+import { esc, n0, n1, sheet, toast, delegate, buzz } from './ui.js';
 import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
 
@@ -181,6 +181,7 @@ export function renderSession(_p, rerender) {
         const set = get().active.items[i].sets[si];
         if (!set.done && !(+set.reps > 0)) return toast('Enter reps first.');
         mutate((x) => { x.items[i].sets[si].done = !set.done; });
+        if (!set.done) buzz(15);
         rerender();
       },
       addset: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; const l = it.sets[it.sets.length - 1] || {}; it.sets.push({ w: l.w ?? '', reps: '', done: false }); }); rerender(); },

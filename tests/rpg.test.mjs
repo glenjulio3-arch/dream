@@ -131,3 +131,12 @@ test('weight badge uses the smoothed trend, not a single low weigh-in', () => {
   assert.ok(r.lostKg < 1);
   assert.equal(r.badges.find((b) => b.id === 'kg5').got, false);
 });
+
+test('theme pack colours: valid kept, unreadable or malformed dropped', async () => {
+  const { cleanStyle, contrast } = await import('../js/theme.js');
+  assert.ok(contrast('#ffffff', '#000000') > 20);
+  const r = cleanStyle({ bg: '#07121a', accent: '#4fc3d0', gold: '#333333', steel: 'red', card: '#ffffff', evil: '#000000' });
+  assert.deepEqual(r.style, { bg: '#07121a', accent: '#4fc3d0' });
+  assert.deepEqual(r.dropped.sort(), ['card', 'gold', 'steel']);
+  assert.equal(cleanStyle(undefined).style, undefined);
+});

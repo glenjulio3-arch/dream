@@ -10,7 +10,7 @@ import { renderMore, renderOnboarding } from './more.js';
 import { backupDue, shareBackup } from './backup.js';
 import { recalcStatus } from './targets.js';
 import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
-import { loadImages } from './theme.js';
+import { loadImages, applyStyle } from './theme.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -68,6 +68,7 @@ function parseHash() {
 
 function render() {
   document.documentElement.dataset.skin = get().skin || 'subtle';
+  applyStyle();
   const { name, params } = parseHash();
   let view;
   if (get().profile) recordTargets();
