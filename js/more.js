@@ -74,6 +74,7 @@ export function renderOnboarding() {
 export function renderMore(_p, rerender) {
   const st = get();
   const html = `<header class="top"><h1>More</h1></header>
+  <a class="card cta" href="#/reminders"><span>🔔 Reminders</span><span>›</span></a>
   <section class="card"><h2>Backup</h2>
     <p class="small">Your data lives only on this phone. Clearing Chrome's site data or losing the phone erases it, so keep a copy somewhere else (e.g. Google Drive).</p>
     <p class="small muted">Last backup: ${st.lastBackup ? new Date(st.lastBackup).toLocaleString('en-GB') : 'never'}</p>

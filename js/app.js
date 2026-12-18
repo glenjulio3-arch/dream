@@ -1,4 +1,4 @@
-import { get, update, StorageFullError } from './store.js';
+import { get, update, onChange, StorageFullError } from './store.js';
 import { loadData } from './data.js';
 import { ymd, formulaTdee } from './calc.js';
 import { esc, toast, delegate } from './ui.js';
@@ -15,6 +15,7 @@ import { goalCard } from './goal.js';
 import { renderReview, reviewBanner } from './review.js';
 import { renderPhotos } from './pphotos.js';
 import { pruneMealPhotos } from './photos.js';
+import { renderReminders, writeStatus } from './reminders.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -66,6 +67,7 @@ const ROUTES = {
   theme: renderTheme,
   review: renderReview,
   photos: renderPhotos,
+  reminders: renderReminders,
 };
 
 function parseHash() {
@@ -88,7 +90,7 @@ function render() {
   const y = window.scrollY;
   root.innerHTML = view.html;
   view.mount?.(root);
-  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', review: 'progress', photos: 'progress' }[name] || name;
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', review: 'progress', photos: 'progress', reminders: 'more' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
@@ -114,6 +116,7 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
   }
   render();
   pruneMealPhotos();
+  writeStatus(); onChange(() => writeStatus());
   if (sc === 'workout' && get().profile) quickStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then((reg) => {
