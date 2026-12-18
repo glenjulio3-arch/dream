@@ -1,0 +1,115 @@
+// Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
+const VERSION = 'dream-v1';
+const SHELL = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'css/app.css',
+  'js/app.js', 'js/backup.js', 'js/barcode.js', 'js/calc.js', 'js/data.js', 'js/food.js', 'js/guides.js',
+  'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
+  'data/foods.json', 'data/exercises.json',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  "img/ex/bike_0.jpg",
+  "img/ex/bike_1.jpg",
+  "img/ex/cable_chest_press_0.jpg",
+  "img/ex/cable_chest_press_1.jpg",
+  "img/ex/cable_lateral_0.jpg",
+  "img/ex/cable_lateral_1.jpg",
+  "img/ex/chest_press_0.jpg",
+  "img/ex/chest_press_1.jpg",
+  "img/ex/close_pulldown_0.jpg",
+  "img/ex/close_pulldown_1.jpg",
+  "img/ex/db_bench_0.jpg",
+  "img/ex/db_bench_1.jpg",
+  "img/ex/db_curl_0.jpg",
+  "img/ex/db_curl_1.jpg",
+  "img/ex/db_row_0.jpg",
+  "img/ex/db_row_1.jpg",
+  "img/ex/db_shoulder_press_0.jpg",
+  "img/ex/db_shoulder_press_1.jpg",
+  "img/ex/dead_bug_0.jpg",
+  "img/ex/dead_bug_1.jpg",
+  "img/ex/elliptical_0.jpg",
+  "img/ex/elliptical_1.jpg",
+  "img/ex/face_pull_0.jpg",
+  "img/ex/face_pull_1.jpg",
+  "img/ex/glute_bridge_0.jpg",
+  "img/ex/glute_bridge_1.jpg",
+  "img/ex/goblet_squat_0.jpg",
+  "img/ex/goblet_squat_1.jpg",
+  "img/ex/hammer_curl_0.jpg",
+  "img/ex/hammer_curl_1.jpg",
+  "img/ex/heel_raise_towel_0.jpg",
+  "img/ex/heel_raise_towel_1.jpg",
+  "img/ex/hip_thrust_0.jpg",
+  "img/ex/hip_thrust_1.jpg",
+  "img/ex/incline_db_0.jpg",
+  "img/ex/incline_db_1.jpg",
+  "img/ex/lat_pulldown_0.jpg",
+  "img/ex/lat_pulldown_1.jpg",
+  "img/ex/lateral_raise_0.jpg",
+  "img/ex/lateral_raise_1.jpg",
+  "img/ex/leg_extension_0.jpg",
+  "img/ex/leg_extension_1.jpg",
+  "img/ex/leg_press_0.jpg",
+  "img/ex/leg_press_1.jpg",
+  "img/ex/leg_press_calf_0.jpg",
+  "img/ex/leg_press_calf_1.jpg",
+  "img/ex/lying_leg_curl_0.jpg",
+  "img/ex/lying_leg_curl_1.jpg",
+  "img/ex/machine_curl_0.jpg",
+  "img/ex/machine_curl_1.jpg",
+  "img/ex/machine_row_0.jpg",
+  "img/ex/machine_row_1.jpg",
+  "img/ex/overhead_ext_0.jpg",
+  "img/ex/overhead_ext_1.jpg",
+  "img/ex/pallof_0.jpg",
+  "img/ex/pallof_1.jpg",
+  "img/ex/pec_deck_0.jpg",
+  "img/ex/pec_deck_1.jpg",
+  "img/ex/plank_0.jpg",
+  "img/ex/plank_1.jpg",
+  "img/ex/pull_through_0.jpg",
+  "img/ex/pull_through_1.jpg",
+  "img/ex/pushdown_0.jpg",
+  "img/ex/pushdown_1.jpg",
+  "img/ex/rdl_0.jpg",
+  "img/ex/rdl_1.jpg",
+  "img/ex/recumbent_0.jpg",
+  "img/ex/recumbent_1.jpg",
+  "img/ex/reverse_pec_deck_0.jpg",
+  "img/ex/reverse_pec_deck_1.jpg",
+  "img/ex/seated_calf_0.jpg",
+  "img/ex/seated_calf_1.jpg",
+  "img/ex/seated_leg_curl_0.jpg",
+  "img/ex/seated_leg_curl_1.jpg",
+  "img/ex/seated_row_0.jpg",
+  "img/ex/seated_row_1.jpg",
+  "img/ex/shoulder_press_0.jpg",
+  "img/ex/shoulder_press_1.jpg",
+  "img/ex/split_squat_0.jpg",
+  "img/ex/split_squat_1.jpg",
+  "img/ex/standing_calf_0.jpg",
+  "img/ex/standing_calf_1.jpg",
+  "img/ex/walking_lunge_0.jpg",
+  "img/ex/walking_lunge_1.jpg",
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // barcode lookups and YouTube go to the network
+  e.respondWith(
+    caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(e.request, copy)); }
+      return res;
+    }).catch(() => caches.match('index.html')))
+  );
+});
