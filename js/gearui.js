@@ -66,7 +66,7 @@ export function openEquip(r, slot, rerender) {
   const name = SLOTS.find((s) => s[0] === slot)[1];
   if (!own.length) return toast(slot === 'relic' ? `No relic yet: liberate a sector (${SECTOR_KG} kg down on the trend).` : `No ${name.toLowerCase()} yet: finish a weekly operation.`);
   sheet(`<h2>${esc(name)}</h2><div class="equip-list">${own.map((x) => `<button class="eq ${r.equip[slot] === x.id ? 'on' : ''}" data-id="${x.id}">${itemIcon(x)}<span class="grow"><b>${esc(itemName(x))}</b><small class="rr r-${x.rarity}">${esc(rarityName(x.rarity))}</small><small class="muted">${esc(x.desc)}</small></span>${r.equip[slot] === x.id ? '✓' : ''}</button>`).join('')}</div>`, (el, close) => {
-    el.querySelectorAll('.eq').forEach((b) => { b.onclick = () => { update((s) => { s.rpg.equip = { ...(s.rpg.equip || {}), [slot]: b.dataset.id }; }); buzz(15); close(); rerender(); }; });
+    el.querySelectorAll('.eq').forEach((b) => { b.onclick = () => { update((s) => { s.rpg.equip = { ...(s.rpg.equip || {}), [slot]: b.dataset.id }; }); buzz('tap'); close(); rerender(); }; });
   });
 }
 
@@ -146,7 +146,7 @@ export function gearNews(r) {
     ${items.map((it) => `<div class="drop r-${it.rarity}">${itemIcon(it, true)}<b class="dc">${esc(itemName(it))}</b><small class="rr r-${it.rarity}">${esc(rarityName(it.rarity))} ${esc(SLOTS.find((s) => s[0] === it.slot)[1].toLowerCase())}</small><small class="muted">${esc(it.desc)}</small>
       <button class="btn sm" data-id="${it.id}">Equip</button></div>`).join('')}
   </div>`, (el) => {
-    buzz(items.some((i) => i.rarity === 'artefact' || i.rarity === 'master') ? [30, 60, 30, 60, 90] : [20, 50, 20]);
+    buzz(items.some((i) => i.rarity === 'artefact' || i.rarity === 'master') ? 'promo' : 'badge');
     el.querySelectorAll('.dc').forEach((d, i) => setTimeout(() => decrypt(d), i * 250));
     el.querySelectorAll('button[data-id]').forEach((b) => { b.onclick = () => { const it = itemById(b.dataset.id); update((s) => { s.rpg.equip = { ...(s.rpg.equip || {}), [it.slot]: it.id }; }); b.textContent = 'Equipped ✓'; b.disabled = true; }; });
   });
