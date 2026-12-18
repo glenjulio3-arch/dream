@@ -1,0 +1,231 @@
+import { get, update, uid } from './store.js';
+import { PROGRAMS, DELOAD_EVERY_WEEKS } from './program.js';
+import { exById } from './data.js';
+import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
+import { esc, n0, n1, sheet, toast, delegate } from './ui.js';
+import { prettyDate } from './food.js';
+
+function prog() { return get().program; }
+function days() { return PROGRAMS[prog().days].days; }
+
+export function slotExercise(daysN, dayIdx, slotIdx, slot) {
+  return get().swaps[`${daysN}:${dayIdx}:${slotIdx}`] || slot.ex;
+}
+
+export function inDeload(today = ymd()) {
+  const p = prog();
+  return !!(p.deloadUntil && p.deloadUntil >= today);
+}
+
+export function deloadDue(today = ymd()) {
+  const p = prog();
+  if (!p.blockStart || inDeload(today)) return false;
+  return weeksSince(p.blockStart, today) >= DELOAD_EVERY_WEEKS;
+}
+
+function rollBlock() {
+  const p = prog();
+  if (p.deloadUntil && p.deloadUntil < ymd()) update((s) => { s.program.blockStart = addDays(s.program.deloadUntil, 1); s.program.deloadUntil = null; });
+  if (!p.blockStart) update((s) => { s.program.blockStart = ymd(); });
+}
+
+export function lastPerformance(exId, beforeId = null) {
+  const ss = get().sessions;
+  for (let i = ss.length - 1; i >= 0; i--) {
+    const s = ss[i];
+    if (s.id === beforeId || s.deload) continue;
+    const it = s.items.find((x) => x.ex === exId && !x.cardio);
+    if (it) {
+      const sets = it.sets.filter((x) => x.done && +x.reps > 0);
+      if (sets.length) return { sets, pain: it.pain || 0, date: s.date };
+    }
+  }
+  return null;
+}
+
+export function nextDayName() {
+  const d = days()[prog().next % days().length];
+  return d.name;
+}
+
+function startSession(dayIdx) {
+  rollBlock();
+  const p = prog();
+  const day = days()[dayIdx];
+  const deload = inDeload();
+  const painLimit = get().profile?.painLimit ?? 3;
+  const items = day.slots.map((slot, si) => {
+    const ex = slotExercise(p.days, dayIdx, si, slot);
+    if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
+    const last = lastPerformance(ex);
+    const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
+    const n = deload ? Math.ceil(slot.sets / 2) : slot.sets;
+    return { ex, slot: si, pain: 0, sets: Array.from({ length: n }, () => ({ w: sg.w ?? '', reps: '', done: false })) };
+  });
+  update((s) => { s.active = { id: uid(), date: ymd(), days: p.days, dayIdx, name: day.name, deload, items }; });
+  location.hash = '#/session';
+}
+
+export function renderTrain() {
+  const st = get();
+  const p = prog();
+  const P = PROGRAMS[p.days];
+  const hist = [...st.sessions].reverse().slice(0, 12);
+  const html = `
+  <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
+  ${st.active ? `<a class="card cta" href="#/session"><b>Workout in progress: ${esc(st.active.name)}</b><span>Continue ›</span></a>` : ''}
+  ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${weeksSince(p.blockStart, ymd())} weeks in this block. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
+  ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
+  <section class="card">
+    <div class="row between"><h2>${esc(P.label)}</h2><select class="days" aria-label="Days per week">${[3, 4, 5].map((d) => `<option value="${d}" ${d === p.days ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
+    <p class="small muted">${esc(P.note)}</p>
+    ${P.days.map((d, i) => `<div class="dayrow ${i === p.next % P.days.length ? 'next' : ''}">
+      <div><b>${esc(d.name)}</b>${i === p.next % P.days.length ? ' <span class="pill">next</span>' : ''}
+      <small class="muted">${d.slots.map((s, si) => esc(exById(slotExercise(p.days, i, si, s))?.name || s.ex)).join(' · ')}</small></div>
+      <button class="btn sm ${i === p.next % P.days.length ? 'primary' : ''}" data-act="start" data-i="${i}">Start</button></div>`).join('')}
+  </section>
+  <section class="card"><h2>History</h2>
+    ${hist.length ? hist.map((s) => {
+      const vol = s.items.reduce((a, it) => a + (it.sets || []).filter((x) => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.reps || 0), 0), 0);
+      const flags = s.items.filter((it) => it.pain > (st.profile?.painLimit ?? 3)).length;
+      return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}${flags ? ` · ⚠️ ${flags} pain flag${flags > 1 ? 's' : ''}` : ''}</small></span><span>${n0(vol)}<small class="muted">kg vol.</small></span></button>`;
+    }).join('') : '<p class="muted small">No workouts yet.</p>'}
+  </section>`;
+  const mount = (root) => {
+    root.querySelector('.days').onchange = (e) => {
+      if (st.active) { toast('Finish or discard the current workout first.'); e.target.value = p.days; return; }
+      update((s) => { s.program.days = +e.target.value; s.program.next = 0; });
+      location.reload();
+    };
+    delegate(root, {
+      start: (b) => {
+        if (st.active && !confirm('Discard the workout in progress and start a new one?')) return;
+        startSession(+b.dataset.i);
+      },
+      deload: () => { update((s) => { s.program.deloadUntil = addDays(ymd(), 6); }); location.reload(); },
+      view: (b) => viewSession(b.dataset.id),
+    });
+  };
+  return { html, mount };
+}
+
+function setsSummary(it) {
+  return it.sets.filter((x) => x.done).map((x) => `${n1(+x.w)}×${x.reps}`).join(', ') || 'no sets';
+}
+
+function viewSession(id) {
+  const s = get().sessions.find((x) => x.id === id);
+  sheet(`<h2>${esc(s.name)} · ${prettyDate(s.date)}</h2>
+    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min` : setsSummary(it)}${it.pain ? ` · pain ${it.pain}/10` : ''}</small></div>`).join('')}
+    <button class="btn danger sm" data-act="del">Delete this workout</button>`,
+  (el, close) => delegate(el, {
+    del: () => { if (!confirm('Delete this workout?')) return; update((st) => { st.sessions = st.sessions.filter((x) => x.id !== id); }); close(); location.reload(); },
+  }));
+}
+
+export function renderSession(_p, rerender) {
+  const st = get();
+  const a = st.active;
+  if (!a) { location.hash = '#/train'; return { html: '' }; }
+  const painLimit = st.profile?.painLimit ?? 3;
+  const day = PROGRAMS[a.days].days[a.dayIdx];
+  const html = `
+  <header class="top"><a class="icon" href="#/train">‹</a><h1>${esc(a.name)}</h1><span></span></header>
+  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Stop each set with 2-3 reps still in the tank. If a knee or heel hurts more than ' + painLimit + '/10, log it and swap.</p>'}
+  ${a.items.map((it, ii) => {
+    const ex = exById(it.ex);
+    const slot = day.slots[it.slot];
+    if (it.cardio) {
+      return `<section class="card ex"><div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
+        <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
+        <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
+        <p class="small muted">Moderate pace: you can still talk.</p></section>`;
+    }
+    const last = lastPerformance(it.ex);
+    const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
+    return `<section class="card ex ${it.pain > painLimit ? 'flag' : ''}">
+      <div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
+      <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${ex.id === 'plank' ? ' sec' : ''} · last: ${last ? setsSummary({ sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
+      <div class="sets">${it.sets.map((s, si) => `<div class="set ${s.done ? 'done' : ''}"><span class="muted">${si + 1}</span>
+        <input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">
+        <input type="number" inputmode="numeric" placeholder="${ex.id === 'plank' ? 'sec' : 'reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps}">
+        <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
+      <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button>
+      <label class="inline small">Knee/heel pain <select data-act-change="pain" data-i="${ii}">${Array.from({ length: 11 }, (_, k) => `<option ${k === (it.pain || 0) ? 'selected' : ''}>${k}</option>`).join('')}</select>/10</label></div>
+      ${it.pain > painLimit ? `<p class="small warn">Pain above ${painLimit}/10: stop this exercise today and tap ⇄ Swap. It will be flagged in your history.</p>` : ''}
+    </section>`;
+  }).join('')}
+  <div class="row gap pad"><button class="btn primary grow" data-act="finish">Finish workout</button><button class="btn danger" data-act="discard">Discard</button></div>`;
+
+  const mutate = (fn) => update((s) => fn(s.active));
+  const mount = (root) => {
+    root.oninput = (e) => {
+      const t = e.target;
+      if (t.dataset.k) mutate((x) => { x.items[+t.dataset.i].sets[+t.dataset.s][t.dataset.k] = t.value; });
+      if (t.classList.contains('min')) mutate((x) => { x.items[+t.dataset.i].min = +t.value || 0; });
+    };
+    root.onchange = (e) => {
+      const t = e.target;
+      if (t.dataset.actChange === 'pain') { mutate((x) => { x.items[+t.dataset.i].pain = +t.value; }); rerender(); }
+    };
+    delegate(root, {
+      done: (b) => {
+        const i = +b.dataset.i, si = +b.dataset.s;
+        const set = get().active.items[i].sets[si];
+        if (!set.done && !(+set.reps > 0)) return toast('Enter reps first.');
+        mutate((x) => { x.items[i].sets[si].done = !set.done; });
+        rerender();
+      },
+      addset: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; const l = it.sets[it.sets.length - 1] || {}; it.sets.push({ w: l.w ?? '', reps: '', done: false }); }); rerender(); },
+      cdone: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; it.done = !it.done; }); rerender(); },
+      swap: (b) => openSwap(+b.dataset.i, rerender),
+      finish: () => finish(),
+      discard: () => { if (confirm('Discard this workout?')) { update((s) => { s.active = null; }); location.hash = '#/train'; } },
+    });
+  };
+  return { html, mount };
+}
+
+function openSwap(ii, rerender) {
+  const a = get().active;
+  const it = a.items[ii];
+  const cur = exById(it.ex);
+  const slotEx = PROGRAMS[a.days].days[a.dayIdx].slots[it.slot].ex;
+  const opts = [...new Set([slotEx, ...exById(slotEx).swaps, ...cur.swaps])].filter((x) => x !== it.ex);
+  sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">Pick a knee/foot-friendly alternative. Your choice sticks for this slot until you change it.</p>
+    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><span>${esc(e.name)}<small class="muted">${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
+  (el, close) => delegate(el, {
+    pick: (b) => {
+      const id = b.dataset.id;
+      update((s) => {
+        const x = s.active.items[ii];
+        x.ex = id;
+        if (!x.cardio) x.sets = x.sets.map(() => ({ w: '', reps: '', done: false }));
+        s.swaps[`${a.days}:${a.dayIdx}:${x.slot}`] = id;
+      });
+      close(); rerender();
+    },
+  }));
+}
+
+function finish() {
+  const a = get().active;
+  const doneSets = a.items.reduce((n, it) => n + (it.cardio ? (it.done ? 1 : 0) : it.sets.filter((s) => s.done).length), 0);
+  if (!doneSets && !confirm('No sets marked done. Save anyway?')) return;
+  // personal bests (estimated 1RM) for the toast
+  const bests = [];
+  for (const it of a.items) {
+    if (it.cardio) continue;
+    const now = Math.max(0, ...it.sets.filter((s) => s.done).map((s) => epley(+s.w || 0, +s.reps || 0)));
+    const prev = Math.max(0, ...get().sessions.flatMap((s) => s.items.filter((x) => x.ex === it.ex && !x.cardio).flatMap((x) => x.sets.filter((y) => y.done).map((y) => epley(+y.w || 0, +y.reps || 0)))));
+    if (now > 0 && prev > 0 && now > prev) bests.push(exById(it.ex).name);
+  }
+  update((s) => {
+    const items = s.active.items.map((it) => (it.cardio ? it : { ...it, sets: it.sets.map((x) => ({ w: +x.w || 0, reps: +x.reps || 0, done: x.done })) }));
+    s.sessions.push({ ...s.active, items, finished: new Date().toISOString() });
+    s.program.next = (s.active.dayIdx + 1) % PROGRAMS[s.program.days].days.length;
+    s.active = null;
+  });
+  toast(bests.length ? `Workout saved. New best: ${bests.join(', ')} 💪` : 'Workout saved. Nice work.', 3500);
+  location.hash = '#/train';
+}

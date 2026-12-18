@@ -1,0 +1,6 @@
+{
+  "name": "dream-fit",
+  "private": true,
+  "description": "Personal fitness PWA (no build step). Serve the folder as static files.",
+  "scripts": { "test": "node --test tests/*.test.mjs" }
+}

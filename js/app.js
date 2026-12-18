@@ -1,0 +1,99 @@
+import { get, StorageFullError } from './store.js';
+import { loadData } from './data.js';
+import { ymd } from './calc.js';
+import { esc, toast, delegate } from './ui.js';
+import { renderFood, totalsCard, openAdd, guessMeal } from './food.js';
+import { renderTrain, renderSession, nextDayName, deloadDue } from './train.js';
+import { renderGuides, renderGuide } from './guides.js';
+import { renderProgress, targetsCard, targetsActions, weightWarnings } from './progress.js';
+import { renderMore, renderOnboarding } from './more.js';
+import { backupDue, shareBackup } from './backup.js';
+import { recalcStatus } from './targets.js';
+
+const root = document.getElementById('app');
+const nav = document.getElementById('nav');
+
+function renderToday(_p, rerender) {
+  const st = get();
+  const today = ymd();
+  const loggedWeightToday = st.weights.some((w) => w.date === today);
+  const rc = recalcStatus();
+  const banners = [];
+  if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends a copy to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
+  if (rc?.due) banners.push(`<a class="card banner" href="#/progress"><b>2-week target check-in</b><p class="small">${rc.ok ? 'Your weight trend suggests a new maintenance estimate. Tap to review.' : 'Not enough data yet: ' + esc(rc.reason)}</p></a>`);
+  if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Deload week due</b><p class="small">Tap to start a lighter week.</p></a>');
+  weightWarnings().forEach((w) => banners.push(`<p class="card banner warn small">${esc(w)}</p>`));
+  const html = `<header class="top"><h1>Today</h1><span class="muted small">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>
+  ${banners.join('')}
+  ${totalsCard(today)}
+  <div class="quick">
+    <button class="btn primary" data-act="log">＋ Log food</button>
+    ${st.active ? '<a class="btn" href="#/session">▶ Continue workout</a>' : `<a class="btn" href="#/train">🏋 ${esc(nextDayName())}</a>`}
+    <a class="btn ${loggedWeightToday ? 'ghost' : ''}" href="#/progress">⚖ ${loggedWeightToday ? 'Weighed ✓' : 'Log weight'}</a>
+  </div>
+  ${targetsCard()}`;
+  const mount = (r) => delegate(r, {
+    log: () => openAdd(today, guessMeal(), rerender),
+    backup: async () => { await shareBackup(); rerender(); },
+    ...targetsActions(rerender),
+  });
+  return { html, mount };
+}
+
+const ROUTES = {
+  today: renderToday,
+  food: renderFood,
+  train: renderTrain,
+  session: renderSession,
+  guides: renderGuides,
+  guide: renderGuide,
+  progress: renderProgress,
+  more: renderMore,
+};
+
+function parseHash() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [path, qs] = h.split('?');
+  const [name, id] = path.split('/');
+  const params = Object.fromEntries(new URLSearchParams(qs || ''));
+  if (id) params.id = decodeURIComponent(id);
+  return { name: name || 'today', params };
+}
+
+function render() {
+  const { name, params } = parseHash();
+  let view;
+  if (!get().profile) { view = renderOnboarding(); nav.hidden = true; }
+  else { view = (ROUTES[name] || renderToday)(params, render); nav.hidden = false; }
+  const y = window.scrollY;
+  root.innerHTML = view.html;
+  view.mount?.(root);
+  const tab = { session: 'train', guides: 'train', guide: 'train' }[name] || name;
+  nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
+  render.last = location.hash;
+}
+
+window.addEventListener('hashchange', render);
+window.addEventListener('error', (e) => { if (e.error instanceof StorageFullError) toast(e.error.message, 6000); });
+window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof StorageFullError) toast(e.reason.message, 6000); });
+
+(async () => {
+  try {
+    await loadData();
+  } catch (e) {
+    root.innerHTML = '<p class="pad">Could not load app data. Check your connection and reload.</p>';
+    return;
+  }
+  render();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      reg.addEventListener('updatefound', () => {
+        const w = reg.installing;
+        w?.addEventListener('statechange', () => {
+          if (w.state === 'installed' && navigator.serviceWorker.controller) toast('App updated. Close and reopen to use the new version.', 5000);
+        });
+      });
+    });
+  }
+})();

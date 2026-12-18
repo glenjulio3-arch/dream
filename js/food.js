@@ -1,0 +1,264 @@
+import { get, update, uid } from './store.js';
+import { foodById, searchFoods, unitsFor, CUISINES } from './data.js';
+import { nutrientsFor, sumEntries, ymd, addDays, parseYmd } from './calc.js';
+import { targets } from './targets.js';
+import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
+import { openScanner, lookupBarcode } from './barcode.js';
+
+export const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snacks']];
+
+export function dayEntries(date) { return get().foodLog[date] || []; }
+
+export function prettyDate(d) {
+  const t = ymd();
+  if (d === t) return 'Today';
+  if (d === addDays(t, -1)) return 'Yesterday';
+  return parseYmd(d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+
+export function totalsCard(date) {
+  const tot = sumEntries(dayEntries(date));
+  const tg = targets();
+  if (!tg) return '';
+  const left = tg.kcal - tot.kcal;
+  return `<div class="card totals">
+    <div class="kcal-row"><div><b class="big">${n0(tot.kcal)}</b><span class="muted"> / ${n0(tg.kcal)} kcal</span></div>
+    <div class="${left < 0 ? 'warn' : 'ok'}">${left >= 0 ? n0(left) + ' left' : n0(-left) + ' over'}</div></div>
+    ${bar(tot.kcal, tg.kcal, { cls: 'kcal' })}
+    <div class="macros">
+      <div><span>Protein <b>${tot.p}</b>/${tg.protein}+ g</span>${bar(tot.p, tg.proteinMax, { min: tg.protein, cls: 'p' })}</div>
+      <div><span>Carbs <b>${tot.c}</b>/${tg.carbs} g</span>${bar(tot.c, tg.carbs, { cls: 'c' })}</div>
+      <div><span>Fat <b>${tot.f}</b>/${tg.fat} g</span>${bar(tot.f, tg.fat, { cls: 'f' })}</div>
+    </div>
+    ${tot.p < tg.protein && date === ymd() && new Date().getHours() >= 17 ? `<p class="small note">Protein is ${tg.protein - tot.p} g short of the ${tg.protein} g minimum.</p>` : ''}
+  </div>`;
+}
+
+export function renderFood(params, rerender) {
+  const date = params.d || ymd();
+  const entries = dayEntries(date);
+  const html = `
+  <header class="top"><button class="icon" data-act="prev" aria-label="Previous day">‹</button><h1>${prettyDate(date)}</h1><button class="icon" data-act="next" aria-label="Next day" ${date >= ymd() ? 'disabled' : ''}>›</button></header>
+  ${totalsCard(date)}
+  <div class="row gap wrap tools">
+    <button class="btn sm" data-act="scan">▦ Scan barcode</button>
+    <button class="btn sm" data-act="saved">☆ Saved meals</button>
+    <button class="btn sm" data-act="copyday">⟳ Repeat yesterday</button>
+    <button class="btn sm" data-act="custom">＋ Custom food</button>
+  </div>
+  ${MEALS.map(([key, label]) => {
+    const list = entries.filter((e) => e.meal === key);
+    const t = sumEntries(list);
+    return `<section class="card meal">
+      <div class="meal-h"><h2>${label}</h2><span class="muted">${n0(t.kcal)} kcal · ${t.p} g P</span></div>
+      ${list.map((e) => `<button class="entry" data-act="edit" data-id="${e.id}"><span>${esc(e.name)}<small class="muted">${n1(e.qty)} ${esc(e.unit)}${e.unit === 'g' ? '' : ` (${n0(e.grams)} g)`}</small></span><span>${n0(e.kcal)}<small class="muted">${n1(e.p)} P</small></span></button>`).join('')}
+      <div class="row gap"><button class="btn add" data-act="add" data-meal="${key}">＋ Add</button>
+      <button class="btn ghost sm" data-act="copymeal" data-meal="${key}" title="Copy from yesterday">⟳ Yesterday</button>
+      ${list.length ? `<button class="btn ghost sm" data-act="savemeal" data-meal="${key}">☆ Save</button>` : ''}</div>
+    </section>`;
+  }).join('')}`;
+
+  const mount = (root) => delegate(root, {
+    prev: () => { location.hash = `#/food?d=${addDays(date, -1)}`; },
+    next: () => { location.hash = `#/food?d=${addDays(date, 1)}`; },
+    add: (el) => openAdd(date, el.dataset.meal, rerender),
+    edit: (el) => {
+      const e = entries.find((x) => x.id === el.dataset.id);
+      const food = foodById(e.foodId) || { id: e.foodId, name: e.name, per100: { kcal: (e.kcal / e.grams) * 100, p: (e.p / e.grams) * 100, c: (e.c / e.grams) * 100, f: (e.f / e.grams) * 100 }, units: [], src: { label: 'Deleted food' } };
+      openPortion(food, { date, meal: e.meal, entry: e }, rerender);
+    },
+    copymeal: (el) => copyFrom(addDays(date, -1), date, el.dataset.meal, rerender),
+    copyday: () => copyFrom(addDays(date, -1), date, null, rerender),
+    savemeal: (el) => saveMeal(date, el.dataset.meal, rerender),
+    saved: () => openSavedMeals(date, rerender),
+    scan: () => scanFlow(date, rerender),
+    custom: () => openCustomFood({}, (food) => openPortion(food, { date, meal: guessMeal() }, rerender)),
+  });
+  return { html, mount };
+}
+
+export function guessMeal() {
+  const h = new Date().getHours();
+  return h < 10 ? 'breakfast' : h < 15 ? 'lunch' : h < 21 ? 'dinner' : 'snack';
+}
+
+function copyFrom(src, dst, meal, rerender) {
+  const items = dayEntries(src).filter((e) => !meal || e.meal === meal);
+  if (!items.length) return toast(`Nothing logged ${meal ? 'for that meal ' : ''}on ${prettyDate(src).toLowerCase()}.`);
+  update((s) => { s.foodLog[dst] = [...(s.foodLog[dst] || []), ...items.map((e) => ({ ...e, id: uid() }))]; });
+  toast(`Copied ${items.length} item${items.length > 1 ? 's' : ''}.`);
+  rerender();
+}
+
+function saveMeal(date, meal, rerender) {
+  const items = dayEntries(date).filter((e) => e.meal === meal);
+  const name = prompt('Name this meal (e.g. "Usual breakfast")', '');
+  if (!name) return;
+  update((s) => { s.savedMeals.unshift({ id: uid(), name: name.trim(), items: items.map(({ id, meal: _m, ...rest }) => rest) }); });
+  toast('Meal saved.');
+  rerender();
+}
+
+function openSavedMeals(date, rerender) {
+  const meals = get().savedMeals;
+  sheet(`<h2>Saved meals</h2>${meals.length ? meals.map((m) => {
+    const t = sumEntries(m.items);
+    return `<div class="saved"><div><b>${esc(m.name)}</b><small class="muted">${m.items.length} items · ${n0(t.kcal)} kcal · ${t.p} g P</small></div>
+    <div class="row gap wrap">${MEALS.map(([k, l]) => `<button class="btn sm" data-act="use" data-id="${m.id}" data-meal="${k}">${l}</button>`).join('')}<button class="btn sm ghost danger" data-act="del" data-id="${m.id}">Delete</button></div></div>`;
+  }).join('') : '<p class="muted">No saved meals yet. Log a meal, then tap ☆ Save under it.</p>'}`, (el, close) => delegate(el, {
+    use: (b) => {
+      const m = meals.find((x) => x.id === b.dataset.id);
+      update((s) => { s.foodLog[date] = [...(s.foodLog[date] || []), ...m.items.map((i) => ({ ...i, id: uid(), meal: b.dataset.meal }))]; });
+      toast(`Added "${m.name}".`); close(); rerender();
+    },
+    del: (b) => {
+      if (!confirm('Delete this saved meal?')) return;
+      update((s) => { s.savedMeals = s.savedMeals.filter((x) => x.id !== b.dataset.id); });
+      close(); openSavedMeals(date, rerender);
+    },
+  }));
+}
+
+export function openAdd(date, meal, rerender) {
+  let cui = '';
+  sheet(`<h2>Add to ${MEALS.find((m) => m[0] === meal)[1].toLowerCase()}</h2>
+    <input class="search" type="search" placeholder="Search: nasi, soto, ramen, chicken…" autocomplete="off">
+    <div class="chips">${['', ...Object.keys(CUISINES)].map((c) => `<button class="chip ${c === '' ? 'on' : ''}" data-act="cui" data-c="${c}">${c ? CUISINES[c] : 'All'}</button>`).join('')}</div>
+    <div class="results"></div>
+    <div class="row gap"><button class="btn sm" data-act="scan">▦ Scan barcode</button><button class="btn sm" data-act="custom">＋ Custom food</button></div>`,
+  (el, close) => {
+    const input = el.querySelector('.search');
+    const res = el.querySelector('.results');
+    const draw = () => {
+      const list = searchFoods(input.value, cui).slice(0, 60);
+      res.innerHTML = list.length ? list.map((f) => {
+        const u = unitsFor(f)[0];
+        const nn = nutrientsFor(f, u.g);
+        return `<button class="food" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${f.src?.type === 'est' ? ' · est.' : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
+      }).join('') : `<p class="muted">No match. Try another word, scan the barcode, or add a custom food.</p>`;
+    };
+    input.oninput = draw;
+    draw();
+    setTimeout(() => input.focus(), 50);
+    delegate(el, {
+      cui: (b) => { cui = b.dataset.c; el.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); draw(); },
+      pick: (b) => { close(); openPortion(foodById(b.dataset.id), { date, meal }, rerender); },
+      scan: () => { close(); scanFlow(date, rerender, meal); },
+      custom: () => { close(); openCustomFood({}, (food) => openPortion(food, { date, meal }, rerender)); },
+    });
+  });
+}
+
+export function openPortion(food, { date, meal, entry }, rerender) {
+  const units = food.units ? unitsFor(food) : [{ u: 'g', g: 1 }];
+  let unit = entry ? entry.unit : units[0].u;
+  let qty = entry ? entry.qty : 1;
+  if (entry && !units.find((u) => u.u === unit)) { unit = 'g'; qty = entry.grams; }
+  if (!entry && unit === 'g') qty = 100;
+  const g = () => (units.find((u) => u.u === unit)?.g ?? 1) * qty;
+  sheet(`<h2>${esc(food.name)}</h2>
+    <p class="small muted">Source: ${esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ' ⚠️ Check a label or TKPI if you can, and edit grams per unit to match your portions.' : ''}</p>
+    <div class="portion">
+      <div class="qty"><button class="btn icon" data-act="minus">−</button><input type="number" inputmode="decimal" step="0.5" min="0" class="q" value="${qty}"><button class="btn icon" data-act="plus">＋</button></div>
+      <select class="u">${units.map((u) => `<option value="${esc(u.u)}" ${u.u === unit ? 'selected' : ''}>${esc(u.u)}</option>`).join('')}</select>
+    </div>
+    <p class="small grams"></p>
+    <div class="nut card"></div>
+    ${field('Meal', `<select class="m">${MEALS.map(([k, l]) => `<option value="${k}" ${k === meal ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+    <div class="row gap"><button class="btn primary grow" data-act="save">${entry ? 'Save' : 'Add'}</button>${entry ? '<button class="btn danger" data-act="del">Delete</button>' : ''}</div>`,
+  (el, close) => {
+    const q = el.querySelector('.q'), us = el.querySelector('.u');
+    const draw = () => {
+      qty = Math.max(0, parseFloat(q.value) || 0);
+      unit = us.value;
+      const uu = units.find((u) => u.u === unit);
+      el.querySelector('.grams').innerHTML = unit === 'g' ? '' : `1 ${esc(unit)} ≈ <b>${n0(uu.g)} g</b>${uu.edited ? ' (your value)' : ' (estimate)'} · <a href="#" data-act="editg">edit grams</a>`;
+      const nn = nutrientsFor(food, g());
+      el.querySelector('.nut').innerHTML = `<div class="nutrow"><div><b>${n0(nn.kcal)}</b><small>kcal</small></div><div><b>${n1(nn.p)}</b><small>protein</small></div><div><b>${n1(nn.c)}</b><small>carbs</small></div><div><b>${n1(nn.f)}</b><small>fat</small></div></div><small class="muted">${n0(g())} g total</small>`;
+    };
+    q.oninput = draw; us.onchange = () => { if (us.value === 'g' && unit !== 'g') { q.value = Math.round(g()); } else if (unit === 'g' && us.value !== 'g') { q.value = 1; } draw(); };
+    draw();
+    delegate(el, {
+      minus: () => { q.value = Math.max(0, (parseFloat(q.value) || 0) - (unit === 'g' ? 10 : 0.5)); draw(); },
+      plus: () => { q.value = (parseFloat(q.value) || 0) + (unit === 'g' ? 10 : 0.5); draw(); },
+      editg: () => {
+        const uu = units.find((u) => u.u === unit);
+        const v = parseFloat(prompt(`How many grams is 1 ${unit} for you?`, Math.round(uu.g)));
+        if (!(v > 0)) return;
+        uu.g = v; uu.edited = true;
+        update((s) => { s.unitGrams[food.id] = { ...(s.unitGrams[food.id] || {}), [unit]: v }; });
+        draw();
+      },
+      save: () => {
+        if (!(qty > 0)) return toast('Enter an amount.');
+        const nn = nutrientsFor(food, g());
+        const m = el.querySelector('.m').value;
+        const rec = { id: entry?.id || uid(), meal: m, foodId: food.id, name: food.name, qty, unit, grams: Math.round(g()), ...nn };
+        update((s) => {
+          const list = s.foodLog[date] || [];
+          s.foodLog[date] = entry ? list.map((e) => (e.id === entry.id ? rec : e)) : [...list, rec];
+          s.recent = [food.id, ...s.recent.filter((x) => x !== food.id)].slice(0, 30);
+        });
+        close(); rerender();
+      },
+      del: () => {
+        update((s) => { s.foodLog[date] = (s.foodLog[date] || []).filter((e) => e.id !== entry.id); });
+        close(); rerender();
+      },
+    });
+  });
+}
+
+export function openCustomFood(pre, done) {
+  sheet(`<h2>${pre.barcode ? 'Product not found: enter label' : 'Custom food'}</h2>
+    <p class="small muted">Copy the numbers from the nutrition label (Informasi Nilai Gizi).</p>
+    ${field('Name', `<input class="nm" value="${esc(pre.name || '')}" placeholder="e.g. Greenfields yoghurt">`)}
+    ${field('Values are', `<select class="basis"><option value="serving">per serving (takaran saji)</option><option value="100">per 100 g / 100 ml</option></select>`)}
+    ${field('Serving size (g or ml)', `<input class="sv" type="number" inputmode="decimal" value="${pre.serving || ''}">`)}
+    <div class="grid4">
+      ${field('kcal', '<input class="k" type="number" inputmode="decimal">')}
+      ${field('Protein g', '<input class="p" type="number" inputmode="decimal">')}
+      ${field('Carbs g', '<input class="c" type="number" inputmode="decimal">')}
+      ${field('Fat g', '<input class="f" type="number" inputmode="decimal">')}
+    </div>
+    ${field('Barcode (optional)', `<input class="bc" inputmode="numeric" value="${esc(pre.barcode || '')}">`)}
+    <button class="btn primary" data-act="save">Save food</button>`,
+  (el, close) => delegate(el, {
+    save: () => {
+      const v = (c) => parseFloat(el.querySelector(c).value);
+      const name = el.querySelector('.nm').value.trim();
+      const basis = el.querySelector('.basis').value;
+      const sv = v('.sv');
+      const [k, p, c, f] = ['.k', '.p', '.c', '.f'].map((x) => v(x) || 0);
+      if (!name || !(k >= 0) || (basis === 'serving' && !(sv > 0))) return toast('Name, kcal and serving size are needed.');
+      const mult = basis === 'serving' ? 100 / sv : 1;
+      const food = {
+        id: 'my_' + uid(), name, aka: '', cui: 'MINE', barcode: el.querySelector('.bc').value.trim() || undefined,
+        per100: { kcal: k * mult, p: p * mult, c: c * mult, f: f * mult },
+        units: sv > 0 ? [{ u: 'serving', g: sv }] : [], src: { type: 'label', label: 'My entry from the package label' },
+      };
+      update((s) => { s.customFoods.unshift(food); });
+      close(); done(food);
+    },
+  }));
+}
+
+export async function scanFlow(date, rerender, meal = guessMeal()) {
+  openScanner(async (code) => {
+    const hit = get().customFoods.find((f) => f.barcode === code);
+    if (hit) return openPortion(hit, { date, meal }, rerender);
+    toast('Looking up ' + code + '…');
+    try {
+      const food = await lookupBarcode(code);
+      if (food) {
+        update((s) => { s.customFoods.unshift(food); });
+        openPortion(food, { date, meal }, rerender);
+      } else {
+        openCustomFood({ barcode: code }, (f) => openPortion(f, { date, meal }, rerender));
+      }
+    } catch (e) {
+      toast('Lookup failed (offline?). Enter the label instead.');
+      openCustomFood({ barcode: code }, (f) => openPortion(f, { date, meal }, rerender));
+    }
+  });
+}

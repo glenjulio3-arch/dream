@@ -1,0 +1,118 @@
+import { get, update, requestPersistence } from './store.js';
+import { ymd } from './calc.js';
+import { esc, field, delegate, toast } from './ui.js';
+import { shareBackup, downloadBackup, importBackup } from './backup.js';
+import { targetsCard, targetsActions } from './progress.js';
+
+const ACT = [[1.2, 'Desk job, little exercise'], [1.375, 'Light: 1-3 workouts/week'], [1.55, 'Moderate: 3-5 workouts/week'], [1.725, 'Hard: 6-7 workouts/week']];
+
+export function profileForm(p = {}) {
+  return `
+  <div class="grid2">
+    ${field('Sex (for the formula)', `<select name="sex"><option value="m" ${p.sex !== 'f' ? 'selected' : ''}>Male</option><option value="f" ${p.sex === 'f' ? 'selected' : ''}>Female</option></select>`)}
+    ${field('Age', `<input name="age" type="number" inputmode="numeric" value="${p.age ?? ''}" required>`)}
+    ${field('Height cm', `<input name="heightCm" type="number" inputmode="decimal" value="${p.heightCm ?? ''}" required>`)}
+    ${p.startKg == null ? field('Weight now kg', '<input name="startKg" type="number" inputmode="decimal" step="0.1" required>') : ''}
+    ${field('Goal weight kg', `<input name="goalKg" type="number" inputmode="decimal" step="0.1" value="${p.goalKg ?? ''}" required>`)}
+    ${field('Goal body fat %', `<input name="goalBf" type="number" inputmode="decimal" value="${p.goalBf ?? ''}">`, 'For reference only')}
+  </div>
+  ${field('Activity', `<select name="activity">${ACT.map(([v, l]) => `<option value="${v}" ${(p.activity ?? 1.55) === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select>`)}
+  ${field('Weight loss per week (% of body weight)', `<input name="ratePct" type="number" inputmode="decimal" step="0.1" min="0" max="1" value="${p.ratePct ?? 0.7}">`, 'Default 0.7%. Capped at 1% to protect muscle.')}
+  <div class="grid2">
+    ${field('Protein minimum g/day', `<input name="proteinMin" type="number" inputmode="numeric" value="${p.proteinMin ?? ''}" placeholder="auto: 1.6 g × goal kg">`)}
+    ${field('Pain flag above (0-10)', `<input name="painLimit" type="number" inputmode="numeric" min="1" max="9" value="${p.painLimit ?? 3}">`)}
+  </div>`;
+}
+
+export function readProfile(form, old = {}) {
+  const fd = new FormData(form);
+  const num = (k) => (fd.get(k) === '' || fd.get(k) == null ? null : parseFloat(fd.get(k)));
+  const p = {
+    ...old,
+    sex: fd.get('sex'), age: num('age'), heightCm: num('heightCm'), goalKg: num('goalKg'), goalBf: num('goalBf'),
+    activity: num('activity'), ratePct: Math.min(Math.max(num('ratePct') ?? 0.7, 0), 1), painLimit: num('painLimit') ?? 3,
+  };
+  if (fd.has('startKg')) p.startKg = num('startKg');
+  p.proteinMin = num('proteinMin') ?? Math.max(Math.round(1.6 * p.goalKg), 0);
+  if (!(p.age > 10 && p.heightCm > 100 && p.goalKg > 30 && (p.startKg ?? 1) > 30)) return null;
+  return p;
+}
+
+export function renderOnboarding() {
+  const html = `<div class="onboard">
+    <h1>Welcome 👋</h1>
+    <p>Set up your targets. Everything stays on this phone. You can change these later in <b>More</b>.</p>
+    <form class="card" id="pf">${profileForm()}
+    ${field('Training days per week', '<select name="days"><option>3</option><option selected>4</option><option>5</option></select>')}
+    <button class="btn primary" type="submit">Start</button></form>
+    <p class="small muted">This app is a personal tracker, not medical advice. Your physio's advice comes first.</p>
+    <p class="small"><a href="#" data-act="restore">Restore from a backup file instead</a></p>
+    <input type="file" accept="application/json,.json" class="hidden" id="restore">
+  </div>`;
+  const mount = (root) => {
+    root.querySelector('#pf').onsubmit = (e) => {
+      e.preventDefault();
+      const p = readProfile(e.target);
+      if (!p) return toast('Please fill in age, height, weight and goal.');
+      p.startDate = ymd();
+      const days = +new FormData(e.target).get('days');
+      update((s) => {
+        s.profile = p;
+        s.weights = [{ date: ymd(), v: p.startKg }];
+        s.program.days = days;
+      });
+      requestPersistence();
+      location.hash = '#/today';
+    };
+    const fi = root.querySelector('#restore');
+    fi.onchange = () => fi.files[0] && importBackup(fi.files[0]);
+    delegate(root, { restore: () => fi.click() });
+  };
+  return { html, mount };
+}
+
+export function renderMore(_p, rerender) {
+  const st = get();
+  const html = `<header class="top"><h1>More</h1></header>
+  <section class="card"><h2>Backup</h2>
+    <p class="small">Your data lives only on this phone. Clearing Chrome's site data or losing the phone erases it, so keep a copy somewhere else (e.g. Google Drive).</p>
+    <p class="small muted">Last backup: ${st.lastBackup ? new Date(st.lastBackup).toLocaleString('en-GB') : 'never'}</p>
+    <div class="row gap wrap"><button class="btn primary" data-act="share">Back up now (share)</button><button class="btn" data-act="download">Download file</button><button class="btn ghost" data-act="restore">Restore…</button></div>
+    <input type="file" accept="application/json,.json" class="hidden" id="restore">
+    <p class="small muted" id="persist">Checking storage protection…</p>
+  </section>
+  ${targetsCard({ full: false })}
+  <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
+  <section class="card"><h2>About &amp; sources</h2>
+    <ul class="small sources">
+      <li>Calories: Mifflin-St Jeor equation (Mifflin 1990), activity factor, 7,700 kcal per kg (estimate). Recalculated from your own trend every 2 weeks.</li>
+      <li>Loss rate default 0.7%/week, cap 1% (Garthe 2011). Protein from 1.6 g/kg of goal weight (Morton 2018).</li>
+      <li>Foods: dishes tagged "TKPI" use Tabel Komposisi Pangan Indonesia 2017 values (Kemenkes RI). Dishes tagged "est." are typical-recipe estimates: treat them as rough. Household portion grams are estimates you can edit.</li>
+      <li>Barcodes: Open Food Facts (data © Open Food Facts contributors, ODbL). Scanned products are saved on this phone.</li>
+      <li>Exercise pictures and steps: free-exercise-db (Unlicense, public domain).</li>
+      <li>Training: double progression, deload every 5 weeks, pain flag. Not medical advice; follow your physio.</li>
+    </ul>
+  </section>`;
+  const mount = (root) => {
+    const fi = root.querySelector('#restore');
+    fi.onchange = () => fi.files[0] && importBackup(fi.files[0]);
+    root.querySelector('#pf').onsubmit = (e) => {
+      e.preventDefault();
+      const p = readProfile(e.target, st.profile);
+      if (!p) return toast('Check age, height and goal.');
+      update((s) => { s.profile = p; });
+      toast('Saved.'); rerender();
+    };
+    requestPersistence().then((r) => {
+      const el = root.querySelector('#persist');
+      if (el) el.textContent = r === 'granted' ? '✓ Storage protected: Chrome won\'t clear it to free space.' : 'Storage not protected yet. Install the app to the home screen (Chrome menu › Add to Home screen / Install app) to help Chrome keep it.';
+    });
+    delegate(root, {
+      share: async () => { await shareBackup(); rerender(); },
+      download: () => { downloadBackup(); rerender(); },
+      restore: () => fi.click(),
+      ...targetsActions(rerender),
+    });
+  };
+  return { html, mount };
+}
