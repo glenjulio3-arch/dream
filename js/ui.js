@@ -3,6 +3,9 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 export const n0 = (x) => (x == null || !isFinite(x) ? '–' : Math.round(x).toLocaleString('en-US'));
 export const n1 = (x) => (x == null || !isFinite(x) ? '–' : (Math.round(x * 10) / 10).toString());
 
+// Original three-headed hydra mark used as the default emblem (no third-party art).
+export const SIGIL = '<svg class="sigil" viewBox="0 0 48 48" aria-hidden="true"><defs><g id="hyd-h"><path d="M-1-2.6L5-4.2 10.6-2.2 6.2-.4 10.2 2.4 4.6 3.4-1 2.6Z" fill="currentColor" stroke-width="1.2"/><circle cx="4.2" cy="-1.9" r="1" stroke="none" style="fill:var(--deep)"/></g></defs><g transform="translate(3 2.5) scale(.875)" stroke-width="2.8"><path d="M24 37c-7 0-12 2.2-10 5.2 2.2 3.2 17 3.4 20.5.4 2.6-2.2-.2-4.4-4.5-5"/><path d="M34.5 42.6c3.5 1 7.5-.2 9.5-3.4"/><path d="M21.5 36.5C14 33 9 23 14 15c2.5-4-1.5-7-6-5"/><path d="M26.5 36.5C34 33 39 23 34 15c-2.5-4 1.5-7 6-5"/><path d="M24 36c-3-6 3-11 1-17-1.4-4.2-.6-8 2.6-11"/><use href="#hyd-h" transform="translate(8 10) scale(-1 1) rotate(-15)"/><use href="#hyd-h" transform="translate(40 10) rotate(-15)"/><use href="#hyd-h" transform="translate(27.6 8) rotate(-55)"/></g></svg>';
+
 export function toast(msg, ms = 2600) {
   document.querySelectorAll('.toast').forEach((x) => x.remove());
   const t = document.createElement('div');

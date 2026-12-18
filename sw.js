@@ -4,7 +4,7 @@ const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'css/app.css',
+  'css/app.css', 'fonts/chakra-petch-600.woff2',
   'js/app.js', 'js/backup.js', 'js/barcode.js', 'js/calc.js', 'js/data.js', 'js/food.js', 'js/guides.js',
   'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
   'js/feedback.js', 'js/rpg.js', 'js/rpgcore.js', 'js/theme.js',
