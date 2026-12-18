@@ -11,6 +11,9 @@ import { backupDue, shareBackup } from './backup.js';
 import { recalcStatus } from './targets.js';
 import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
 import { loadImages, applyStyle } from './theme.js';
+import { renderReview, reviewBanner } from './review.js';
+import { renderPhotos } from './pphotos.js';
+import { pruneMealPhotos } from './photos.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -24,6 +27,7 @@ function renderToday(_p, rerender) {
   if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends a copy to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
   if (rc?.due) banners.push(`<a class="card banner" href="#/progress"><b>2-week target check-in</b><p class="small">${rc.ok ? 'Your weight trend suggests a new maintenance estimate. Tap to review.' : 'Not enough data yet: ' + esc(rc.reason)}</p></a>`);
   if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Deload week due</b><p class="small">Tap to start a lighter week.</p></a>');
+  if (reviewBanner()) banners.push(reviewBanner());
   weightWarnings().forEach((w) => banners.push(`<p class="card banner warn small">${esc(w)}</p>`));
   const html = `<header class="top"><h1>Today</h1><span class="muted small">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>
   ${banners.join('')}
@@ -55,6 +59,8 @@ const ROUTES = {
   more: renderMore,
   rank: renderRank,
   theme: renderTheme,
+  review: renderReview,
+  photos: renderPhotos,
 };
 
 function parseHash() {
@@ -77,7 +83,7 @@ function render() {
   const y = window.scrollY;
   root.innerHTML = view.html;
   view.mount?.(root);
-  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today' }[name] || name;
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', review: 'progress', photos: 'progress' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
@@ -102,6 +108,7 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
     history.replaceState(null, '', location.pathname + to);
   }
   render();
+  pruneMealPhotos();
   if (sc === 'workout' && get().profile) quickStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then((reg) => {
