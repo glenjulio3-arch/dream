@@ -1,0 +1,37 @@
+# KFC Japan official nutrition table (English section), https://www.kfc.co.jp/api/assets/food-info-nutrition (PDF dated 2026/11/25), accessed 2026-12-18
+# name;edible g;kcal;protein;fat;carbs
+Original Recipe Chicken;87;218;16.5;12.8;9.1
+Hot & Spicy Chicken;91;253;17.9;15.8;9.8
+Red Hot Chicken;90;247;17.5;15.2;10.1
+Boneless Original Recipe Chicken;119;271;18.2;16.9;11.6
+Crispy Strip;42;119;6.8;6.6;8.2
+Green Hot Wing;52;136;7.1;7.9;9.1
+Chicken Tender;39;98;6.3;5.0;6.8
+Nuggets 5pcs;94;222;13.3;13.4;11.8
+KFC Special Sauce;20;85;0.3;7.6;3.5
+BBQ Sauce;20;30;0.1;0.4;6.8
+Mustard Sauce;20;70;0.2;5.8;4.1
+Tomato Ketchup sachet;9;11;0.1;0.0;2.6
+Hash Brown;54;209;1.2;16.0;14.8
+Original Chicken Burger;192;480;22.5;28.0;35.0
+Original Chicken Cheese Burger;204;525;24.9;31.6;35.4
+Original Chicken Teriyaki Burger;212;518;22.9;28.0;43.6
+Original Chicken Red Hot Burger;192;450;22.7;24.1;36.5
+Premium Burger;260;634;28.8;39.7;40.3
+Premium Cheese Burger;272;678;31.3;43.4;40.8
+Crispy Chicken Burger;110;329;11.1;17.7;31.6
+Pepper Mayo Twister;143;302;10.8;14.8;32.0
+Teriyaki Twister;143;360;11.2;19.1;35.8
+Chicken Cream Pot Pie;147;307;8.1;16.7;30.9
+French Fries S;80;195;2.6;7.8;28.7
+French Fries L;160;390;5.3;15.5;57.4
+French Fries Box;372;908;12.3;36.1;133.5
+Coleslaw S;75;79;0.9;5.9;5.9
+Coleslaw M;120;127;1.5;9.5;9.5
+Biscuit;56;211;3.2;12.5;21.3
+Honey Maple (biscuit topping);10;30;0.0;0.0;7.0
+Choco Pie;53;270;3.1;15.8;29.0
+KFC Rice Box;299;562;23.9;20.4;68.0
+Rich Mac and Cheese Gratin;350;476;21.0;21.4;50.1
+BBQ Chicken;167;326;33.6;15.9;12.0
+Chocolate Mousse Cake;236;765;11.8;47.4;72.7

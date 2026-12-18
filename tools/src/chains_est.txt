@@ -1,0 +1,142 @@
+# Estimates (Claude, typical recipe and portion; NOT official). brand;cui;name;unit;grams;kcal;protein;fat;carbs;aka
+KFC;WEST;Hot & Crispy chicken, breast (dada);potong;150;400;32;24;14;ayam kfc pedas
+KFC;WEST;Hot & Crispy chicken, thigh (paha atas);potong;110;310;20;21;10;ayam kfc pedas
+KFC;WEST;Hot & Crispy chicken, drumstick (paha bawah);potong;75;200;14;13;7;ayam kfc pedas
+KFC;WEST;Hot & Crispy chicken, wing (sayap);potong;55;180;10;12;7;ayam kfc pedas winger
+KFC;ID;Nasi KFC (rice);porsi;150;245;4.5;0.5;54;rice
+KFC;ID;Perkedel KFC;buah;50;110;2;6;12;potato patty
+KFC;DRINK;Mocha Float KFC;gelas;300;230;4;7;38;float
+KFC;WEST;Zinger burger;buah;190;460;24;21;44;
+KFC;WEST;Colonel burger;buah;130;320;14;14;34;
+KFC;WEST;KFC spaghetti;porsi;250;350;10;9;56;
+KFC;DRINK;KFC Krushers (Oreo);gelas;350;380;6;10;66;
+KFC;ID;KFC sup ayam;mangkuk;200;90;5;3;11;soup
+KFC;ID;KFC Rice Box (Indonesia);porsi;350;650;25;27;75;rice bowl
+McDonald's;ID;Nasi McD (rice);porsi;150;245;4.5;0.5;54;panas rice
+McDonald's;DRINK;Coca-Cola Float McD;gelas;300;210;2;5;40;coke float
+Burger King;WEST;Whopper;buah;270;660;28;40;49;bk
+Burger King;WEST;Whopper Jr;buah;160;340;15;19;28;bk
+Burger King;WEST;Double Whopper with cheese;buah;370;980;52;64;51;bk
+Burger King;WEST;Cheeseburger (BK);buah;130;320;16;14;31;bk
+Burger King;WEST;Chicken burger (BK);buah;150;430;14;23;41;bk
+Burger King;WEST;French fries BK, regular;porsi;115;340;4;16;44;kentang bk
+Burger King;WEST;French fries BK, large;porsi;150;440;5;21;57;kentang bk
+Burger King;WEST;Onion rings BK, regular;porsi;90;320;4;16;40;bk
+Burger King;WEST;Chicken nuggets BK, 6 pcs;porsi;95;260;14;16;15;bk
+Burger King;WEST;Ayam BK (fried chicken);potong;110;290;20;18;12;bk fried chicken
+Burger King;SNACK;Sundae BK;cup;150;250;5;8;40;bk
+Richeese;WEST;Fire Chicken (with cheese sauce);potong;130;380;22;22;22;richeese factory
+Richeese;WEST;Richeese fried chicken, original;potong;110;300;19;18;14;richeese factory
+Richeese;WEST;Fire Wings, 2 pcs;porsi;100;300;17;19;14;richeese factory
+Richeese;ID;Nasi Richeese (rice);porsi;150;245;4.5;0.5;54;richeese factory
+Richeese;BASIC;Richeese cheese sauce;cup;30;80;1.5;7;3;saus keju
+Richeese;WEST;Fire Burger;buah;160;420;18;19;43;richeese factory
+Richeese;WEST;French fries Richeese, regular;porsi;100;300;3.5;14;39;richeese factory
+HokBen;JP;Chicken Teriyaki HokBen (lauk only);porsi;120;210;17;9;14;hoka hoka bento
+HokBen;JP;Beef Yakiniku HokBen (lauk only);porsi;120;250;14;15;14;hoka hoka bento
+HokBen;JP;Chicken Yakiniku HokBen (lauk only);porsi;120;220;16;10;15;hoka hoka bento
+HokBen;JP;Chicken Katsu HokBen;potong;100;280;17;16;17;hoka hoka bento
+HokBen;JP;Chicken Karaage HokBen, 3 pcs;porsi;90;250;15;15;12;hoka hoka bento
+HokBen;JP;Ekkado HokBen, 2 pcs;porsi;60;160;6;9;14;hoka hoka bento
+HokBen;JP;Ebi Furai HokBen;buah;30;80;4;4;7;hoka hoka bento shrimp
+HokBen;JP;Shrimp Roll HokBen;buah;35;90;4;5;8;hoka hoka bento
+HokBen;JP;Egg Chicken Roll HokBen;buah;40;100;5;6;6;hoka hoka bento
+HokBen;JP;Nasi HokBen (rice);porsi;150;245;4.5;0.5;54;hoka hoka bento
+HokBen;JP;Salad HokBen (with dressing);porsi;40;45;0.5;4;2;hoka hoka bento
+HokBen;JP;Bento Special HokBen (rice, teriyaki, ekkado, salad);porsi;350;640;25;20;88;hoka hoka bento
+Solaria;ID;Nasi goreng Solaria;piring;350;650;20;24;88;
+Solaria;ID;Nasi goreng seafood Solaria;piring;350;620;22;20;88;
+Solaria;ID;Mie goreng Solaria;piring;350;620;16;24;84;
+Solaria;CN;Kwetiau goreng Solaria;piring;350;600;15;22;86;
+Solaria;CN;Kwetiau siram Solaria;piring;450;540;18;18;76;
+Solaria;CN;Ifumie Solaria;piring;400;600;22;26;68;
+Solaria;CN;Ayam goreng mentega Solaria (lauk);porsi;180;380;26;24;14;butter chicken
+Solaria;CN;Fuyunghai Solaria (lauk);porsi;200;330;14;24;14;
+Solaria;CN;Capcay Solaria;porsi;300;220;10;12;18;cap cay
+Solaria;JP;Chicken teriyaki rice Solaria;piring;400;640;30;18;88;
+Yoshinoya;JP;Beef Bowl Yoshinoya, regular;porsi;350;650;20;24;88;gyudon
+Yoshinoya;JP;Beef Bowl Yoshinoya, large;porsi;450;860;27;33;112;gyudon
+Yoshinoya;JP;Chicken Teriyaki Bowl Yoshinoya, regular;porsi;380;640;28;16;94;
+Yoshinoya;JP;Miso soup Yoshinoya;mangkuk;150;30;2;1;3;
+Marugame;JP;Kake udon Marugame, regular;mangkuk;450;330;9;1.5;68;
+Marugame;JP;Kake udon Marugame, large;mangkuk;600;470;13;2;98;
+Marugame;JP;Beef udon Marugame, regular;mangkuk;500;520;19;14;76;niku udon
+Marugame;JP;Curry udon Marugame, regular;mangkuk;550;540;13;14;88;
+Marugame;JP;Tori paitan udon Marugame, regular;mangkuk;550;480;20;14;66;chicken broth
+Marugame;JP;Kamatama udon Marugame, regular;mangkuk;380;400;13;6;70;
+Marugame;JP;Ebi tempura Marugame;buah;35;95;4;5;8;shrimp
+Marugame;JP;Tori tempura Marugame (chicken);potong;50;140;8;8;8;
+Marugame;JP;Kakiage Marugame (veg tempura);buah;70;250;3;16;23;
+Marugame;JP;Tamago tempura Marugame (egg);buah;65;150;7;11;5;
+Marugame;JP;Satsumaimo tempura Marugame (sweet potato);potong;40;110;0.8;5;15;
+Marugame;JP;Chikuwa tempura Marugame;buah;40;110;4;6;10;
+Marugame;JP;Inari Marugame;buah;55;120;3;3;20;
+Marugame;JP;Onigiri salmon Marugame;buah;110;190;5;1.5;38;
+Pizza Hut;WEST;American Favourite pan pizza, regular;slice;95;250;11;11;27;pizza hut
+Pizza Hut;WEST;Super Supreme pan pizza, regular;slice;100;260;11;12;27;pizza hut
+Pizza Hut;WEST;Meat Lovers pan pizza, regular;slice;100;280;12;14;26;pizza hut
+Pizza Hut;WEST;Cheese pan pizza, regular;slice;85;220;10;9;26;pizza hut
+Pizza Hut;WEST;Spaghetti bolognese Pizza Hut;porsi;300;450;17;13;65;
+Pizza Hut;WEST;Fettuccine carbonara Pizza Hut;porsi;300;600;20;28;66;
+Pizza Hut;WEST;Lasagna Pizza Hut;porsi;250;450;20;22;42;
+Pizza Hut;WEST;Chicken wings Pizza Hut, 6 pcs;porsi;150;380;28;26;8;
+Pizza Hut;WEST;Garlic bread Pizza Hut, 4 pcs;porsi;80;300;7;14;36;
+Pizza Hut;WEST;Cream soup Pizza Hut;mangkuk;200;180;4;11;16;
+Domino's;WEST;Domino's pizza, regular hand tossed (beef pepperoni);slice;85;230;10;10;25;dominos
+Domino's;WEST;Domino's pizza, regular hand tossed (cheese);slice;75;190;8;7;24;dominos
+Starbucks;DRINK;Caffe Latte, grande (whole milk);gelas;470;190;13;7;19;sbux
+Starbucks;DRINK;Cappuccino, grande;gelas;470;140;9;5;14;sbux
+Starbucks;DRINK;Caramel Macchiato, grande;gelas;470;250;10;7;35;sbux
+Starbucks;DRINK;Caffe Mocha, grande;gelas;470;370;13;15;43;sbux
+Starbucks;DRINK;Caffe Americano, grande;gelas;470;15;1;0;2;sbux
+Starbucks;DRINK;Asian Dolce Latte, grande;gelas;470;230;10;6;34;sbux
+Starbucks;DRINK;Green Tea Latte, grande;gelas;470;240;12;7;34;sbux matcha
+Starbucks;DRINK;Signature Chocolate, grande;gelas;470;400;14;16;50;sbux
+Starbucks;DRINK;Java Chip Frappuccino, grande;gelas;470;440;6;18;66;sbux
+Starbucks;DRINK;Caramel Frappuccino, grande;gelas;470;380;5;16;55;sbux
+Starbucks;SNACK;Butter croissant Starbucks;buah;70;270;5;15;29;sbux
+Kopi Kenangan;DRINK;Es Kopi Kenangan Mantan, regular;gelas;300;200;3;6;34;kopi susu gula aren
+Kopi Kenangan;DRINK;Kopi Kenangan Black Aren, regular;gelas;300;90;1;0;22;
+Janji Jiwa;DRINK;Kopi Susu Tetangga, regular;gelas;300;190;3;6;32;kopi susu gula aren
+Fore;DRINK;Aren Latte Fore, regular;gelas;330;210;5;7;32;fore coffee
+Chatime;DRINK;Pearl Milk Tea, regular (normal sugar);gelas;500;360;3;9;68;bubble tea boba
+Chatime;DRINK;Brown Sugar Milk Tea with Pearl, regular;gelas;500;450;6;11;80;bubble tea boba
+Chatime;DRINK;Roasted Milk Tea, regular;gelas;500;300;2;9;52;bubble tea
+Chatime;DRINK;Pearl topping (boba), 1 portion;porsi;50;110;0;0;27;tapioca
+Mixue;SNACK;Mixue ice cream cone;buah;100;180;3;6;28;
+Mixue;DRINK;Mixue Boba Shake;gelas;500;330;3;8;62;bubble tea
+Mixue;DRINK;Mixue Fresh Lemonade;gelas;500;180;0;0;45;lemon tea
+Mixue;SNACK;Mixue sundae;cup;150;250;4;8;40;
+Gyu-Kaku;KR;Karubi beef (short plate), raw weight;porsi;100;380;14;35;1;yakiniku gyukaku
+Gyu-Kaku;JP;Harami beef (skirt), raw weight;porsi;100;260;17;21;1;yakiniku gyukaku
+Gyu-Kaku;JP;Chicken thigh yakiniku, raw weight;porsi;100;200;17;14;1;yakiniku gyukaku
+Gyu-Kaku;JP;Garlic rice Gyu-Kaku;porsi;200;380;6;10;66;gyukaku
+Sushi Tei;JP;Salmon nigiri, 2 pcs;porsi;60;100;6;2;14;sushi
+Sushi Tei;JP;Tuna nigiri, 2 pcs;porsi;60;90;7;0.5;14;sushi maguro
+Sushi Tei;JP;Salmon sashimi, 5 slices;porsi;75;150;15;10;0;
+Sushi Tei;JP;California roll, 6 pcs;porsi;180;300;8;9;45;sushi
+Sushi Tei;JP;Salmon mentai roll, 6 pcs;porsi;200;420;14;18;48;sushi
+Sushi Tei;JP;Chawanmushi;cup;150;80;7;4;4;steamed egg
+Bakmi GM;CN;Bakmi Ayam GM;mangkuk;350;520;22;18;66;
+Bakmi GM;CN;Bakmi Goreng Spesial GM;piring;350;650;24;26;78;
+Bakmi GM;CN;Pangsit goreng GM, 5 pcs;porsi;75;300;9;18;26;fried wonton
+Bakmi GM;CN;Nasi goreng spesial GM;piring;350;640;20;22;88;
+Pho Baba;ASIA;Pho bo (beef pho), regular;mangkuk;650;450;28;10;60;vietnamese
+Pho Baba;ASIA;Pho ga (chicken pho), regular;mangkuk;650;420;28;8;58;vietnamese
+Pho Baba;ASIA;Cha gio (fried spring rolls), 2 pcs;porsi;80;240;7;14;20;vietnamese
+Pho Baba;ASIA;Goi cuon (fresh spring rolls), 2 pcs;porsi;160;220;12;4;34;vietnamese
+Pho Baba;ASIA;Ca phe sua da (Vietnamese iced coffee);gelas;200;170;3;5;28;vietnamese
+Ayam geprek;ID;Ayam geprek dada + nasi (chain portion);porsi;350;760;35;32;84;geprek bensu
+Ayam geprek;ID;Ayam geprek keju (mozzarella) + nasi;porsi;380;880;42;40;86;geprek bensu
+Ayam geprek;ID;Ayam geprek dada (lauk only);potong;170;450;32;28;16;geprek bensu
+A&W;DRINK;A&W Root Beer, regular;gelas;300;130;0;0;33;aw
+A&W;DRINK;A&W Root Beer Float, regular;gelas;350;230;2;6;42;aw
+A&W;WEST;A&W Curly Fries, regular;porsi;100;310;4;17;37;aw
+A&W;WEST;A&W Coney Dog;buah;130;330;12;18;30;aw
+J.CO;SNACK;J.CO Glazzy donut;buah;45;190;3;11;21;jco
+J.CO;SNACK;J.CO Alcapone donut;buah;60;280;4;16;30;jco
+Wingstop;WEST;Wingstop wings, 6 pcs (classic);porsi;170;480;40;34;2;
+Mie Gacoan;CN;Mie Gacoan (mie pedas);mangkuk;250;520;14;22;68;mie setan
+Mie Gacoan;CN;Udang keju Gacoan, 3 pcs;porsi;60;180;6;10;16;
+Mie Gacoan;CN;Siomay ayam Gacoan, 4 pcs;porsi;80;160;9;6;18;dimsum
+Mie Gacoan;CN;Pangsit goreng Gacoan, 4 pcs;porsi;60;240;7;14;22;
