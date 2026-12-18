@@ -3,24 +3,73 @@ import { get } from './store.js';
 let FOODS = [];
 let EXERCISES = [];
 let EX_BY_ID = new Map();
+let FOOD_BY_ID = new Map();
+
+// Extra food packs load after the app is up, so start-up stays fast. Order = search tie-break priority.
+export const PACKS = ['data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json'];
+const PACK_RANK = [2.5, 1.5, 0]; // core list is 3
+let packsReady = false;
+let packsPromise = null;
 
 export async function loadData() {
   const [f, e] = await Promise.all([
     fetch('data/foods.json').then((r) => r.json()),
     fetch('data/exercises.json').then((r) => r.json()),
   ]);
-  FOODS = f;
+  setFoods(f.map((x) => ({ ...x, _rank: 3 })));
   EXERCISES = e;
   EX_BY_ID = new Map(e.map((x) => [x.id, x]));
+  loadPacks();
 }
 
-export const CUISINES = { ID: 'Indonesian', WEST: 'Western', JP: 'Japanese', KR: 'Korean', CN: 'Chinese', IN: 'Indian', SNACK: 'Snacks', DRINK: 'Drinks', BASIC: 'Basics', MINE: 'My foods' };
+function setFoods(list) {
+  FOODS = list;
+  FOOD_BY_ID = new Map(list.map((x) => [x.id, x]));
+}
+
+// Pack file -> food objects. Accepts a plain array of foods or the compact row format from tools/build_foods.py.
+export function expandPack(data, rank = 0) {
+  if (Array.isArray(data)) return data.map((f) => ({ ...f, _rank: rank }));
+  const { type, label } = data.src;
+  return data.rows.map(([id, name, aka, cui, kcal, p, f, c, units, code]) => ({
+    id, name, aka, cui, per100: { kcal, p, f, c }, units: units.map(([u, g]) => ({ u, g })),
+    src: { type, code, label: label.replace('{code}', code) }, _rank: rank,
+  }));
+}
+
+export function loadPacks(fetcher = (u) => fetch(u).then((r) => r.json())) {
+  if (packsPromise) return packsPromise;
+  packsPromise = Promise.all(PACKS.map((u, i) => fetcher(u).then((d) => expandPack(d, PACK_RANK[i])).catch(() => [])))
+    .then((packs) => {
+      const seen = new Set(FOODS.map((x) => x.id));
+      const extra = packs.flat().filter((x) => !seen.has(x.id) && seen.add(x.id));
+      setFoods([...FOODS, ...extra]);
+      packsReady = true;
+      if (typeof window !== 'undefined') window.dispatchEvent(new Event('foods-loaded'));
+      return FOODS.length;
+    });
+  return packsPromise;
+}
+export function foodsLoaded() { return packsReady; }
+export function foodCount() { return FOODS.length; }
+
+export const CUISINES = { CHAIN: 'Restaurants', ID: 'Indonesian', WEST: 'Western', JP: 'Japanese', KR: 'Korean', CN: 'Chinese', IN: 'Indian', ASIA: 'Other Asian', SNACK: 'Snacks', DRINK: 'Drinks', BASIC: 'Basics', MINE: 'My foods' };
 
 export function allFoods() {
   return [...get().customFoods, ...FOODS];
 }
 export function foodById(id) {
-  return get().customFoods.find((f) => f.id === id) || FOODS.find((f) => f.id === id);
+  return get().customFoods.find((f) => f.id === id) || FOOD_BY_ID.get(id);
+}
+
+// Short source tag for result lists.
+export function srcTag(f) {
+  const s = f.src || {};
+  if (s.type === 'est') return 'est.';
+  if (s.type === 'official') return `official ${s.country || ''}`.trim();
+  if (s.type === 'usda') return 'USDA';
+  if (s.type === 'tkpi') return 'TKPI';
+  return '';
 }
 export function exercises() { return EXERCISES; }
 export function exById(id) { return EX_BY_ID.get(id); }
@@ -33,23 +82,104 @@ export function unitsFor(food) {
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-export function searchFoods(q, cuisine = '') {
+// Normalised search text, computed once per food (thousands of foods, typed on every keystroke).
+const HAY = new WeakMap();
+function hayOf(f) {
+  let h = HAY.get(f);
+  if (!h) {
+    const name = norm(f.name);
+    const all = ` ${name} ${norm(`${f.brand || ''} ${f.aka || ''}`)}`.replace(/[(),/;:]/g, ' ');
+    h = { name, all, keys: null };
+    HAY.set(f, h);
+  }
+  return h;
+}
+
+export function searchFoods(q, cuisine = '', limit = 60) {
   const qs = norm(q).split(/\s+/).filter(Boolean);
+  const recentIds = get().recent;
   let list = allFoods();
   if (cuisine === 'MINE') list = get().customFoods;
+  else if (cuisine === 'CHAIN') list = list.filter((f) => f.brand && f._rank != null);
   else if (cuisine) list = list.filter((f) => f.cui === cuisine);
   if (!qs.length) {
-    const recent = get().recent.map(foodById).filter(Boolean);
-    return cuisine ? list : [...recent, ...list.filter((f) => !get().recent.includes(f.id))];
+    if (cuisine) return list.slice(0, limit);
+    const recent = recentIds.map(foodById).filter(Boolean);
+    const rs = new Set(recentIds);
+    return [...recent, ...list.filter((f) => !rs.has(f.id) && (f._rank ?? 3) >= 3)].slice(0, limit);
   }
+  const recent = new Set(recentIds);
   const scored = [];
   for (const f of list) {
-    const hay = norm(`${f.name} ${f.aka || ''} ${f.brand || ''}`);
-    if (!qs.every((w) => hay.includes(w))) continue;
+    const h = hayOf(f);
     let s = 0;
-    if (norm(f.name).startsWith(qs[0])) s += 3;
-    if (get().recent.includes(f.id)) s += 2;
+    let ok = true;
+    for (const w of qs) {
+      const i = h.all.indexOf(w);
+      if (i < 0) { ok = false; break; }
+      if (h.all[i - 1] === ' ') s += 1; // word start
+    }
+    if (!ok) continue;
+    if (h.name.startsWith(qs[0])) s += 3;
+    if (recent.has(f.id)) s += 4;
+    s += f._rank ?? 3; // my foods / core list first, then chains, TKPI, USDA
+    s -= Math.min(h.name.length, 80) / 40; // shorter, more generic names first
     scored.push([s, f]);
   }
-  return scored.sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+  if (!scored.length) scored.push(...fuzzy(list, qs, new Set(scored.map((x) => x[1]))));
+  scored.sort((a, b) => b[0] - a[0]);
+  return scored.slice(0, limit).map((x) => x[1]);
+}
+
+// ---- Misspelling-tolerant fallback (e.g. "bookenpoetjes" -> "bokkenpootjes") ----
+// Sound-alike key: Dutch/Indonesian spelling variants folded, doubled letters collapsed.
+export function soundKey(w) {
+  return w.replace(/oe/g, 'u').replace(/ou/g, 'u').replace(/ij/g, 'y').replace(/dj/g, 'j').replace(/tj/g, 'c')
+    .replace(/ch/g, 'c').replace(/ph/g, 'f').replace(/[^a-z0-9]/g, '').replace(/(.)\1+/g, '$1');
+}
+
+// Levenshtein distance, giving up early once it exceeds max.
+export function editDistance(a, b, max = 3) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+const allowed = (len) => (len <= 4 ? 0 : len <= 7 ? 1 : 2);
+
+function fuzzy(list, qs, skip) {
+  const qk = qs.map(soundKey).filter(Boolean);
+  if (!qk.length || qk.every((k) => k.length < 4)) return [];
+  const out = [];
+  for (const f of list) {
+    if (skip.has(f)) continue;
+    const h = hayOf(f);
+    if (!h.keys) h.keys = [...new Set(h.all.split(/\s+/).filter((t) => t.length > 2).map(soundKey))];
+    let miss = 0;
+    for (const k of qk) {
+      const max = allowed(k.length);
+      let best = max + 1;
+      for (const t of h.keys) {
+        if (t.startsWith(k) && k.length >= 4) { best = 0; break; }
+        const d = editDistance(k, t, max);
+        if (d < best) best = d;
+        if (!best) break;
+      }
+      if (best > max) { miss = -1; break; }
+      miss += best;
+    }
+    if (miss < 0) continue;
+    out.push([(f._rank ?? 3) - miss - 2, f]);
+  }
+  return out;
 }

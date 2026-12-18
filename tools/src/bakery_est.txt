@@ -1,0 +1,47 @@
+# Estimates (Claude, typical recipe and piece size; NOT official). Indo-Dutch pastries, kue kering, Jakarta bakery items.
+# name;unit;grams;kcal;protein;fat;carbs;aka
+Bokkenpootjes (almond meringue cookie);buah;15;75;1.2;4.2;8.5;bokkenpoot bokkepootjes dutch indo cookie kue kering
+Kaastengels;buah;5;27;0.8;1.8;2.0;kastengel kue kering keju cheese stick
+Nastar;buah;8;38;0.4;2.0;4.6;kue kering pineapple tart nanas
+Putri salju;buah;7;36;0.4;2.0;4.2;kue kering snow ball
+Lidah kucing;buah;4;20;0.2;1.0;2.6;kue kering cat tongue
+Kue semprit;buah;7;34;0.4;1.7;4.3;kue kering butter cookie
+Kue kacang;buah;8;42;1;2.5;4;kue kering peanut cookie
+Sagu keju;buah;5;24;0.3;1.1;3.2;kue kering
+Kue bawang;genggam;30;160;3;9;17;kue kering
+Spekkoek (lapis legit), thin slice;potong;25;105;1.5;6.5;10;lapis legit thousand layer dutch indo
+Lapis Surabaya (spiku);potong;50;180;3;9;22;spiku
+Klappertaart;cup;100;230;4;12;27;klapertart coconut dutch indo manado
+Poffertjes, 10 pcs;porsi;80;220;5;8;32;dutch pancake
+Kroket ragout;buah;60;150;4;8;15;croquette dutch indo
+Bitterballen;buah;20;60;2;4;4.5;dutch
+Risoles ragout;buah;60;160;4;9;16;risol
+Pastel goreng;buah;50;170;3;10;17;pastel
+Sausage roll (saucijzenbroodje);buah;80;290;8;19;22;saucijzenbroodje dutch bakery
+Ontbijtkoek;potong;30;100;1.5;1;21;dutch spice cake
+Speculaas cookie;buah;10;47;0.6;2;6.6;spekulaas dutch
+Stroopwafel;buah;30;135;1.2;5.5;20;dutch
+Appeltaart;potong;100;290;3;14;38;apple pie dutch
+Roti sosis (sausage bun);buah;80;250;8;12;27;bakery holland bakery breadtalk
+Roti abon (floss bun);buah;80;260;9;10;34;bakery holland bakery
+BreadTalk Flosss (floss bun);buah;80;280;10;12;33;breadtalk floss
+Roti keju (cheese bun);buah;75;250;7;10;33;bakery holland bakery
+Roti coklat (chocolate bun);buah;75;260;5;9;40;bakery holland bakery
+Roti O / Rotiboy coffee bun;buah;70;250;5;11;33;rotiboy roti o
+Croissant (bakery);buah;60;240;4.5;13;26;bakery
+Danish pastry, fruit;buah;80;300;5;16;34;bakery
+Donat gula (sugar donut);buah;50;200;3;11;22;donut
+Bolu pandan (sponge cake);potong;40;140;3;6;19;cake
+Bolu gulung (swiss roll);potong;40;150;2.5;7;19;cake roll
+Brownies kukus;potong;50;200;3;9;27;amanda brownies
+Kue sus (cream puff);buah;40;130;3;8;12;soes vla
+Eclair;buah;60;210;4;12;22;bakery
+Kue lumpur;buah;50;150;3;7;19;kue basah
+Bika ambon;potong;60;210;3;7;34;kue medan
+Martabak manis coklat keju;potong;70;270;6;11;37;terang bulan
+Pukis;buah;30;90;2;3;14;kue basah
+Pie susu Bali;buah;35;140;2.5;6;19;
+Bolen pisang;buah;60;230;3.5;12;27;bolen
+Molen pisang;buah;35;130;2;6;17;
+Lemper ayam;buah;60;130;4;3;22;kue basah
+Arem-arem;buah;100;180;5;5;29;lontong isi

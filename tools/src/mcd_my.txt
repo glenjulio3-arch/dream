@@ -1,0 +1,78 @@
+# McDonald's Malaysia official product pages, https://www.mcdonalds.com.my/menu/<slug>, accessed 2026-12-18 (site note: "correct ... as of October 2020")
+# slug;name;variant;serving;kcal;protein;fat;carbs
+big-mac;Big Mac;;210g;491;26;23.4;45
+beefburger;Beefburger;;101g;246;13;8.2;30
+cheeseburger;Cheeseburger;;117g;297;15.7;11.7;32.8
+double-cheeseburger;Double Cheeseburger;;169g;435;26.3;21.6;34.5
+filet-o-fish;Filet-O-Fish;;139g;341;15;13.1;40.2
+gcb-grilled-chicken-burger;GCB - Grilled Chicken Burger;;185g;393;22.2;17.7;35.3
+mcchicken;McChicken;;173g;418;18;17.1;47.2
+spicy-chicken-mcdeluxe;Spicy Chicken McDeluxe;;213g;531;23.2;25.7;50.8
+chicken-mcnuggets;Chicken McNuggets;4pcs;62g;171;8.9;10.3;10.9
+chicken-mcnuggets;Chicken McNuggets;6pcs;92g;254;13.2;15.3;16.1
+chicken-mcnuggets;Chicken McNuggets;9pcs;139g;384;19.9;23.1;24.3
+chicken-mcnuggets;Chicken McNuggets;20pcs;308g;850;44;51.1;53.9
+ayam-goreng-mcd-regularspicy;Ayam Goreng McD;Regular;100g;260;16.2;14.7;15.8
+ayam-goreng-mcd-regularspicy;Ayam Goreng McD;Spicy;100g;286;19.2;18.1;11.8
+bubur-ayam-mcd;Bubur Ayam McD;Small;300g;148;9;4.6;17.7
+bubur-ayam-mcd;Bubur Ayam McD;Medium;414g;186;12;5;23.3
+nasi-lemak-mcd;Nasi Lemak McD;;345g;593;18.6;21.4;81.4
+sausage-mcmuffin;Sausage McMuffin;;119g;288;16.7;11.2;29.9
+sausage-mcmuffin-with-egg;Sausage McMuffin with Egg;;170g;371;23.7;16.7;31.1
+hotcakes-2pcs;Hotcakes (2pcs);;100g;226;5.9;6.3;37.4
+big-breakfast;Big Breakfast;;260g;558;28.5;28.6;46.5
+chicken-muffin;Crispy Chicken Muffin;;143g;394;16.2;19.4;37.6
+crispy-chicken-muffin-with-egg;Crispy Chicken Muffin with Egg;;194g;476;23.1;24.9;38.8
+hash-browns;Hash Browns;;56g;156;1.2;9.9;15.6
+french-fries;French Fries;Large;145g;423;5.2;19.6;56.6
+french-fries;French Fries;Medium;116g;339;4.1;15.7;45.2
+french-fries;French Fries;Small;78g;228;2.8;10.5;30.4
+corn-cup;Corn Cup;Medium;75g;52;3;0.7;8.4
+corn-cup;Corn Cup;Large;125g;86;5;1.1;14
+apple-pie;Apple Pie;;84g;241;2.2;13.4;27.8
+sundae-chocolate-strawberry;Sundae Chocolate;;174g;324;4.8;10.9;51.1
+sundae-chocolate-strawberry;Sundae Strawberry;;177g;280;3.3;6.8;51.2
+oreo-mcflurry;Oreo McFlurry;;159g;304;4.7;11.3;46.3
+sundae-cone;Sundae Cone;;85g;134;2.3;4.2;22
+chocotop;ChocoTop;;96g;203;2.9;9.3;27
+minute-maid-orange-juice;Minute Maid Orange Juice;Large;587ml;194;4.2;0.2;44
+minute-maid-orange-juice;Minute Maid Orange Juice;Medium;427ml;141;3.0;0.1;32
+minute-maid-orange-juice;Minute Maid Orange Juice;Small;320ml;106;2.3;0.1;24
+hot-milo;Hot Milo;Small;180ml;138;2.1;3.8;24
+hot-milo;Hot Milo;Medium;260ml;207;3.2;5.7;36
+iced-milo;Iced Milo;Large;507ml;289;8.1;7;49
+iced-milo;Iced Milo;Medium;364ml;208;5.8;5;35
+iced-milo;Iced Milo;Small;200ml;114;3.2;2.7;19.2
+100plus;100Plus;Small;320ml;75;0;0;19
+100plus;100Plus;Medium;420ml;98;0;0;24
+100plus;100Plus;Large;540ml;126;0;0;31
+carbonated-soft-drink-coca-cola-sprite;Coca-Cola;Large;507ml;173;0.0;0.0;43
+carbonated-soft-drink-coca-cola-sprite;Coca-Cola;Medium;364ml;124;0.0;0.0;30.9
+carbonated-soft-drink-coca-cola-sprite;Coca-Cola;Small;275ml;93.7;0.0;0.0;23.3
+carbonated-soft-drink-coca-cola-sprite;Sprite;Large;507ml;86.3;0.2;0.0;21.3
+carbonated-soft-drink-coca-cola-sprite;Sprite;Medium;364ml;62;0.1;0.0;15.3
+carbonated-soft-drink-coca-cola-sprite;Sprite;Small;275ml;46.8;0.1;0.0;11.6
+iced-lemon-tea;Iced Lemon Tea;Large;507ml;81.6;0.2;0.0;20.3
+iced-lemon-tea;Iced Lemon Tea;Medium;364ml;58.6;0.1;0.0;14.6
+iced-lemon-tea;Iced Lemon Tea;Small;275ml;44.3;0.1;0.0;11
+americano;Americano;Small;260ml;8;0.5;0.1;1.3
+americano;Americano;Medium;377ml;15;1;0.1;2.6
+americano;Americano;Large;450ml;18;1.2;0.1;2.9
+hot-chocolate;Hot Chocolate;Small;260ml;194;7.3;7.9;22
+hot-chocolate;Hot Chocolate;Medium;377ml;235;8.9;9.6;27
+hot-chocolate;Hot Chocolate;Large;450ml;291;11;12;32
+mocha;Mocha;Small;260ml;153;6.1;6.1;18
+mocha;Mocha;Medium;377ml;218;8.5;8.8;25
+mocha;Mocha;Large;450ml;277;11;11;33
+cappuccino;Cappuccino;Small;260ml;118;5.5;5.8;11
+cappuccino;Cappuccino;Medium;377ml;173;8.2;8.4;16
+cappuccino;Cappuccino;Large;450ml;207;9.7;10;19
+latte;Latte;Small;260ml;124;5.8;6.2;11
+latte;Latte;Medium;377ml;175;8.1;8.8;15
+latte;Latte;Large;450ml;213;10;10;19
+iced-latte;Iced Latte;Medium;385ml;86;4.1;4.2;7.9
+iced-latte;Iced Latte;Large;464ml;116;5.6;5.4;11
+iced-americano;Iced Americano;Medium;348ml;15;1;0.1;2.6
+iced-americano;Iced Americano;Large;433ml;18;1.2;0.1;2.9
+iced-chocolate;Iced Chocolate;Medium;385ml;241;4.6;11;30
+iced-chocolate;Iced Chocolate;Large;464ml;270;5.4;12;34
