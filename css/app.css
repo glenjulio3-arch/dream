@@ -197,3 +197,8 @@ html[data-skin="full"] .btn, html[data-skin="full"] input, html[data-skin="full"
 html:not([data-skin="plain"]) .sheet { border-top: 2px solid var(--edge); background-image: linear-gradient(var(--card), var(--card)); }
 html:not([data-skin="plain"]) .levelup .emblem { background: var(--scales) 0 0 / 16px 20px; border-radius: 4px; padding: 10px 0; }
 .sheet .levelup h2 { padding-right: 0; }
+@keyframes hydra-in { from { opacity: 0; transform: scale(.7) translateY(8px); filter: blur(3px); } }
+@keyframes scales-sweep { from { background-position: 0 -40px; } }
+html:not([data-skin="plain"]) .levelup .emblem .sigil, html:not([data-skin="plain"]) .levelup > img { animation: hydra-in .6s cubic-bezier(.2,.8,.2,1.2) both; }
+html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

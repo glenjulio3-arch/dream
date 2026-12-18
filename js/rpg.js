@@ -4,7 +4,7 @@ import { ymd, addDays } from './calc.js';
 import { targets } from './targets.js';
 import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
 import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME } from './theme.js';
-import { esc, n0, sheet, toast, delegate, field, SIGIL } from './ui.js';
+import { esc, n0, sheet, toast, delegate, field, SIGIL, buzz, decrypt } from './ui.js';
 import { prettyDate } from './food.js';
 
 export const rpgOn = () => !get().rpg?.off;
@@ -76,7 +76,7 @@ export function rpgCard() {
 function cacheLine(r) {
   const it = (r.days[ymd()]?.items || []).find((x) => x[0] === 'cache');
   if (it) return `<p class="small cache">${it[2] === 'rare' ? '✨ Rare' : '🎁'} ${esc(label('cache'))} found today: +${it[1]}</p>`;
-  return `<p class="small muted">🎁 Log 2 meals or train to search for a ${esc(label('cache'))}.</p>`;
+  return `<p class="small muted">🎁 Log 2 meals or train to sweep for a ${esc(label('cache'))}.</p>`;
 }
 
 function campaignBar(r) {
@@ -172,6 +172,7 @@ export function checkLevelUp() {
     const fresh = r.badges.filter((b) => b.got && !seenB.includes(b.id));
     const gain = r.total - seenXp;
     const show = (m, ms) => (document.querySelector('.toast') ? setTimeout(() => toast(m, ms), 3600) : toast(m, ms));
+    if (fresh.length || gain > 0) buzz(fresh.length ? [20, 50, 20] : 20);
     if (fresh.length) show(`${fresh[0].icon} ${label('newBadge')}: ${badgeName(fresh[0])}${gain > 0 ? ` · +${gain} XP` : ''}`, 3500);
     else if (gain > 0) toast(`+${gain} ${label('xp')}`, 1800);
   }
@@ -182,11 +183,11 @@ export function checkLevelUp() {
   update((s) => { s.rpg.seenLevel = r.level; });
   const pic = image('levelup') || image(`rank_${r.rank.minLevel}`);
   sheet(`<div class="levelup">${pic ? `<img src="${pic}" alt="">` : `<div class="emblem huge">${SIGIL}</div>`}
-    <h2>${esc(label('levelUp'))}: ${esc(label('level'))} ${r.level}</h2>
-    ${oldRank !== r.rank.name ? `<p>New rank: <b>${esc(r.rank.name)}</b></p>` : `<p class="muted">${esc(r.rank.name)}</p>`}
+    <h2 class="dc">${esc(label('levelUp'))}: ${esc(label('level'))} ${r.level}</h2>
+    ${oldRank !== r.rank.name ? `<p>Rank granted: <b class="dc">${esc(r.rank.name)}</b></p>` : `<p class="muted">${esc(r.rank.name)}</p>`}
     <div class="xpbar"><b style="width:0%" class="grow-in"></b></div>
     <p class="small muted">${n0(r.need - r.into)} ${esc(label('xp'))} to ${esc(label('level'))} ${r.level + 1}${r.rank.next ? ` · ${esc(r.rank.next[1])} at ${r.rank.next[0]}` : ''}</p>
-    <p class="quote">“${esc(quoteFor(ymd() + r.level))}”</p></div>`, (el) => { setTimeout(() => { const b = el.querySelector('.grow-in'); if (b) b.style.width = pct(r.into, r.need) + '%'; }, 60); });
+    <p class="quote">“${esc(quoteFor(ymd() + r.level))}”</p></div>`, (el) => { buzz([30, 60, 30, 60, 90]); el.querySelectorAll('.dc').forEach((d, i) => setTimeout(() => decrypt(d), i * 250)); setTimeout(() => { const b = el.querySelector('.grow-in'); if (b) b.style.width = pct(r.into, r.need) + '%'; }, 60); });
 }
 
 function computeRankName(level) {
