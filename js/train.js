@@ -4,6 +4,7 @@ import { exById } from './data.js';
 import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
 import { esc, n0, n1, sheet, toast, delegate } from './ui.js';
 import { prettyDate } from './food.js';
+import { rpgOn, rpgState } from './rpg.js';
 
 function prog() { return get().program; }
 function days() { return PROGRAMS[prog().days].days; }
@@ -220,12 +221,14 @@ function finish() {
     const prev = Math.max(0, ...get().sessions.flatMap((s) => s.items.filter((x) => x.ex === it.ex && !x.cardio).flatMap((x) => x.sets.filter((y) => y.done).map((y) => epley(+y.w || 0, +y.reps || 0)))));
     if (now > 0 && prev > 0 && now > prev) bests.push(exById(it.ex).name);
   }
+  const xpBefore = rpgOn() ? rpgState().total : 0;
   update((s) => {
     const items = s.active.items.map((it) => (it.cardio ? it : { ...it, sets: it.sets.map((x) => ({ w: +x.w || 0, reps: +x.reps || 0, done: x.done })) }));
     s.sessions.push({ ...s.active, items, finished: new Date().toISOString() });
     s.program.next = (s.active.dayIdx + 1) % PROGRAMS[s.program.days].days.length;
     s.active = null;
   });
-  toast(bests.length ? `Workout saved. New best: ${bests.join(', ')} 💪` : 'Workout saved. Nice work.', 3500);
+  const xp = rpgOn() ? rpgState().total - xpBefore : 0;
+  toast((bests.length ? `Workout saved. New best: ${bests.join(', ')} 💪` : 'Workout saved. Nice work.') + (xp > 0 ? ` +${xp} XP` : ''), 3500);
   location.hash = '#/train';
 }

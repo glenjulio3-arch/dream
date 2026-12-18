@@ -1,9 +1,11 @@
 import { get, update, replaceAll, snapshotBeforeImport } from './store.js';
 import { ymd, daysBetween } from './calc.js';
 import { toast } from './ui.js';
+import { allImages, replaceImages } from './theme.js';
 
 export function backupBlob() {
-  const data = JSON.stringify({ app: 'dream-fitness', exportedAt: new Date().toISOString(), data: get() });
+  // themeImages: pictures from a personal theme pack (IndexedDB), so a restore brings them back too.
+  const data = JSON.stringify({ app: 'dream-fitness', exportedAt: new Date().toISOString(), data: get(), themeImages: allImages() });
   return new Blob([data], { type: 'application/json' });
 }
 
@@ -55,6 +57,7 @@ export async function importBackup(file) {
   if (!confirm(`Restore backup from ${obj.exportedAt?.slice(0, 10)}? (${days} food days, ${obj.data.weights.length} weigh-ins, ${obj.data.sessions.length} workouts). This replaces what's on this phone now.`)) return;
   snapshotBeforeImport();
   replaceAll(obj.data);
+  if (obj.themeImages && typeof obj.themeImages === 'object') { try { await replaceImages(obj.themeImages); } catch (e) { console.warn(e); } }
   toast('Backup restored.');
   setTimeout(() => location.reload(), 600);
 }
