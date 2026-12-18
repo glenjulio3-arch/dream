@@ -76,22 +76,32 @@ export function renderFood(params, rerender) {
   <div class="row gap wrap tools">
     <button class="btn sm" data-act="scan">▦ Scan barcode</button>
     <button class="btn sm" data-act="saved">☆ Saved meals</button>
-    <button class="btn sm" data-act="copyday">⟳ Repeat yesterday</button>
+    <button class="btn sm" data-act="copyfrom">⟳ Copy from a day</button>
     <button class="btn sm" data-act="custom">＋ Custom food</button>
   </div>
+  ${entries.length ? '<p class="small muted swipe-tip">Swipe an item left to delete, right to edit.</p>' : ''}
   ${MEALS.map(([key, label]) => {
     const list = entries.filter((e) => e.meal === key);
     const t = sumEntries(list);
+    const quick = savedFor(key);
     return `<section class="card meal">
       <div class="meal-h"><h2>${label}</h2><span class="muted">${n0(t.kcal)} kcal · ${t.p} g P</span></div>
-      ${list.map((e) => `<button class="entry" data-act="edit" data-id="${e.id}"><span>${esc(e.name)}<small class="muted">${n1(e.qty)} ${esc(e.unit)}${e.unit === 'g' ? '' : ` (${n0(e.grams)} g)`}</small></span><span>${n0(e.kcal)}<small class="muted">${n1(e.p)} P</small></span></button>`).join('')}
+      ${list.map((e) => `<div class="swipe-row"><button class="entry" data-act="edit" data-id="${e.id}"><span>${esc(e.name)}<small class="muted">${n1(e.qty)} ${esc(e.unit)}${e.unit === 'g' ? '' : ` (${n0(e.grams)} g)`}</small></span><span>${n0(e.kcal)}<small class="muted">${n1(e.p)} P</small></span></button></div>`).join('')}
+      ${quick.length ? `<div class="chips quick-meals">${quick.map((m) => `<button class="chip" data-act="usesaved" data-id="${m.id}" data-meal="${key}">☆ ${esc(m.name)} <small class="muted">${n0(sumEntries(m.items).kcal)}</small></button>`).join('')}</div>` : ''}
       <div class="row gap"><button class="btn add" data-act="add" data-meal="${key}">＋ Add</button>
       <button class="btn ghost sm" data-act="copymeal" data-meal="${key}" title="Copy from yesterday">⟳ Yesterday</button>
       ${list.length ? `<button class="btn ghost sm" data-act="savemeal" data-meal="${key}">☆ Save</button>` : ''}</div>
     </section>`;
   }).join('')}`;
 
-  const mount = (root) => delegate(root, {
+  const mount = (root) => {
+  attachSwipe(root, {
+    left: (id) => deleteEntry(date, id, rerender),
+    right: (id) => root.querySelector(`.entry[data-id="${id}"]`)?.click(),
+  });
+  // Home-screen "Log food" shortcut lands here with ?add=1.
+  if (params.add) { history.replaceState(null, '', '#/food'); openAdd(date, date === ymd() ? guessMeal() : 'snack', rerender); }
+  delegate(root, {
     prev: () => { location.hash = `#/food?d=${addDays(date, -1)}`; },
     next: () => { location.hash = `#/food?d=${addDays(date, 1)}`; },
     add: (el) => openAdd(date, el.dataset.meal, rerender),
@@ -101,13 +111,15 @@ export function renderFood(params, rerender) {
       openPortion(food, { date, meal: e.meal, entry: e }, rerender);
     },
     copymeal: (el) => copyFrom(addDays(date, -1), date, el.dataset.meal, rerender),
-    copyday: () => copyFrom(addDays(date, -1), date, null, rerender),
+    copyfrom: () => openCopyFrom(date, rerender),
+    usesaved: (el) => useSaved(date, el.dataset.id, el.dataset.meal, rerender),
     savemeal: (el) => saveMeal(date, el.dataset.meal, rerender),
     saved: () => openSavedMeals(date, rerender),
     scan: () => scanFlow(date, rerender),
     custom: () => openCustomFood({}, (food) => openPortion(food, { date, meal: guessMeal() }, rerender)),
     pickfood: (el) => openPortion(foodById(el.dataset.id), { date, meal: date === ymd() ? guessMeal() : 'snack' }, rerender),
   });
+  };
   return { html, mount };
 }
 
@@ -119,16 +131,145 @@ export function guessMeal() {
 function copyFrom(src, dst, meal, rerender) {
   const items = dayEntries(src).filter((e) => !meal || e.meal === meal);
   if (!items.length) return toast(`Nothing logged ${meal ? 'for that meal ' : ''}on ${prettyDate(src).toLowerCase()}.`);
-  update((s) => { s.foodLog[dst] = [...(s.foodLog[dst] || []), ...items.map((e) => ({ ...e, id: uid() }))]; });
-  toast(`Copied ${items.length} item${items.length > 1 ? 's' : ''}.`);
+  addEntries(dst, items, `Copied ${items.length} item${items.length > 1 ? 's' : ''}.`, rerender);
+}
+
+// Add copies of entries to a day, with an Undo toast. into: force all items into one meal.
+export function addEntries(date, items, msg, rerender, into = null) {
+  const recs = items.map(({ id: _id, ...e }) => ({ ...e, id: uid(), meal: into || e.meal }));
+  const ids = new Set(recs.map((r) => r.id));
+  update((s) => { s.foodLog[date] = [...(s.foodLog[date] || []), ...recs]; });
+  toast(msg, 0, { label: 'Undo', fn: () => { update((s) => { s.foodLog[date] = (s.foodLog[date] || []).filter((e) => !ids.has(e.id)); }); rerender(); } });
   rerender();
+}
+
+// Delete one logged item, with an Undo toast that puts it back in the same place.
+export function deleteEntry(date, id, rerender) {
+  const list = get().foodLog[date] || [];
+  const idx = list.findIndex((e) => e.id === id);
+  if (idx < 0) return;
+  const entry = list[idx];
+  update((s) => { s.foodLog[date] = (s.foodLog[date] || []).filter((e) => e.id !== id); });
+  toast(`Deleted ${entry.name}.`, 0, { label: 'Undo', fn: () => {
+    update((s) => { const l = [...(s.foodLog[date] || [])]; l.splice(Math.min(idx, l.length), 0, entry); s.foodLog[date] = l; });
+    rerender();
+  } });
+  rerender();
+}
+
+// Saved meals shown as one-tap chips under a meal: ones saved from that meal (older ones without a meal show everywhere).
+export function savedFor(meal, limit = 4) {
+  return get().savedMeals.filter((m) => !m.meal || m.meal === meal).slice(0, limit);
+}
+
+function useSaved(date, id, meal, rerender) {
+  const m = get().savedMeals.find((x) => x.id === id);
+  if (!m) return;
+  addEntries(date, m.items, `Added "${m.name}".`, rerender, meal);
+}
+
+// Pick any earlier day, tick the items, copy them into `dst`.
+function openCopyFrom(dst, rerender) {
+  let src = addDays(dst, -1);
+  sheet(`<h2>Copy from a day</h2>
+    <div class="row gap cp-nav"><button class="btn icon" data-act="cprev" aria-label="Earlier day">‹</button>
+    <input type="date" class="cp-d" max="${addDays(ymd(), 0)}"><button class="btn icon" data-act="cnext" aria-label="Later day">›</button></div>
+    <div class="cp-list"></div>
+    ${field('Put them in', `<select class="cp-into"><option value="">The same meals</option>${MEALS.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select>`)}
+    <button class="btn primary grow cp-go" data-act="go">Copy</button>`, (el, close) => {
+    const list = el.querySelector('.cp-list'), di = el.querySelector('.cp-d'), go = el.querySelector('.cp-go');
+    const items = () => dayEntries(src);
+    const count = () => {
+      const n = el.querySelectorAll('.cp-i:checked').length;
+      go.textContent = n ? `Copy ${n} item${n > 1 ? 's' : ''} to ${prettyDate(dst).toLowerCase()}` : 'Nothing selected';
+      go.disabled = !n;
+    };
+    const draw = () => {
+      di.value = src;
+      const es = items();
+      list.innerHTML = es.length ? MEALS.map(([k, l]) => {
+        const g = es.filter((e) => e.meal === k);
+        if (!g.length) return '';
+        const t = sumEntries(g);
+        return `<div class="cp-meal"><label class="cp-h"><input type="checkbox" class="cp-m" data-meal="${k}" checked> <b>${l}</b> <span class="muted small">${n0(t.kcal)} kcal · ${t.p} g P</span></label>
+          ${g.map((e) => `<label class="cp-row"><input type="checkbox" class="cp-i" data-id="${e.id}" data-meal="${k}" checked><span>${esc(e.name)} <small class="muted">${n1(e.qty)} ${esc(e.unit)} · ${n0(e.kcal)} kcal</small></span></label>`).join('')}</div>`;
+      }).join('') : `<p class="muted">Nothing logged on ${esc(prettyDate(src).toLowerCase())}.</p>`;
+      count();
+    };
+    list.onchange = (e) => {
+      if (e.target.classList.contains('cp-m')) list.querySelectorAll(`.cp-i[data-meal="${e.target.dataset.meal}"]`).forEach((c) => { c.checked = e.target.checked; });
+      count();
+    };
+    di.onchange = () => { if (di.value) { src = di.value; draw(); } };
+    delegate(el, {
+      cprev: () => { src = addDays(src, -1); draw(); },
+      cnext: () => { if (src < ymd()) { src = addDays(src, 1); draw(); } },
+      go: () => {
+        const ids = new Set([...el.querySelectorAll('.cp-i:checked')].map((c) => c.dataset.id));
+        const picked = items().filter((e) => ids.has(e.id));
+        if (!picked.length) return;
+        close();
+        addEntries(dst, picked, `Copied ${picked.length} item${picked.length > 1 ? 's' : ''} from ${prettyDate(src).toLowerCase()}.`, rerender, el.querySelector('.cp-into').value || null);
+      },
+    });
+    draw();
+  });
+}
+
+// Swipe a .swipe-row left/right past 35% of its width. Vertical scrolling still works (touch-action: pan-y).
+export function attachSwipe(root, { left, right }) {
+  let st = null, swallowClick = false;
+  // #app is reused across screens: drop the previous screen's listeners first.
+  root._swipeAbort?.abort();
+  const ac = new AbortController(); root._swipeAbort = ac;
+  const on = (type, fn, capture = false) => root.addEventListener(type, fn, { signal: ac.signal, capture });
+  on('pointerdown', (e) => {
+    const row = e.target.closest('.swipe-row');
+    if (!row || e.button > 0) return;
+    st = { row, el: row.firstElementChild, x: e.clientX, y: e.clientY, dx: 0, on: false, id: row.firstElementChild.dataset.id, pid: e.pointerId };
+  });
+  on('pointermove', (e) => {
+    if (!st || e.pointerId !== st.pid) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { st = null; return; }
+      if (Math.abs(dx) < 12) return;
+      st.on = true; st.row.classList.add('swiping');
+      try { st.row.setPointerCapture(e.pointerId); } catch {}
+    }
+    st.dx = dx;
+    st.el.style.transform = `translateX(${dx}px)`;
+    st.row.dataset.dir = dx < 0 ? 'left' : 'right';
+    st.row.classList.toggle('armed', Math.abs(dx) > st.row.offsetWidth * 0.35);
+  });
+  const end = () => {
+    if (!st) return;
+    const s = st; st = null;
+    if (!s.on) return;
+    swallowClick = true; setTimeout(() => { swallowClick = false; }, 350);
+    const w = s.row.offsetWidth, go = Math.abs(s.dx) > w * 0.35;
+    s.row.classList.remove('swiping', 'armed');
+    if (go && s.dx < 0) {
+      s.el.style.transition = 'transform .18s ease-in';
+      s.el.style.transform = `translateX(${-w}px)`;
+      setTimeout(() => left(s.id), 170);
+    } else {
+      s.el.style.transition = 'transform .18s ease-out';
+      s.el.style.transform = '';
+      setTimeout(() => { s.el.style.transition = ''; delete s.row.dataset.dir; }, 200);
+      if (go) setTimeout(() => { swallowClick = false; right(s.id); }, 120);
+    }
+  };
+  on('pointerup', end);
+  on('pointercancel', end);
+  on('click', (e) => { if (swallowClick && e.target.closest('.swipe-row')) { e.stopPropagation(); e.preventDefault(); } }, true);
 }
 
 function saveMeal(date, meal, rerender) {
   const items = dayEntries(date).filter((e) => e.meal === meal);
   const name = prompt('Name this meal (e.g. "Usual breakfast")', '');
   if (!name) return;
-  update((s) => { s.savedMeals.unshift({ id: uid(), name: name.trim(), items: items.map(({ id, meal: _m, ...rest }) => rest) }); });
+  update((s) => { s.savedMeals.unshift({ id: uid(), name: name.trim(), meal, items: items.map(({ id, meal: _m, ...rest }) => rest) }); });
   toast('Meal saved.');
   rerender();
 }
@@ -141,9 +282,7 @@ function openSavedMeals(date, rerender) {
     <div class="row gap wrap">${MEALS.map(([k, l]) => `<button class="btn sm" data-act="use" data-id="${m.id}" data-meal="${k}">${l}</button>`).join('')}<button class="btn sm ghost danger" data-act="del" data-id="${m.id}">Delete</button></div></div>`;
   }).join('') : '<p class="muted">No saved meals yet. Log a meal, then tap ☆ Save under it.</p>'}`, (el, close) => delegate(el, {
     use: (b) => {
-      const m = meals.find((x) => x.id === b.dataset.id);
-      update((s) => { s.foodLog[date] = [...(s.foodLog[date] || []), ...m.items.map((i) => ({ ...i, id: uid(), meal: b.dataset.meal }))]; });
-      toast(`Added "${m.name}".`); close(); rerender();
+      close(); useSaved(date, b.dataset.id, b.dataset.meal, rerender);
     },
     del: (b) => {
       if (!confirm('Delete this saved meal?')) return;
@@ -282,10 +421,7 @@ export function openPortion(food, { date, meal, entry }, rerender) {
         });
         close(); rerender();
       },
-      del: () => {
-        update((s) => { s.foodLog[date] = (s.foodLog[date] || []).filter((e) => e.id !== entry.id); });
-        close(); rerender();
-      },
+      del: () => { close(); deleteEntry(date, entry.id, rerender); },
     });
   });
 }

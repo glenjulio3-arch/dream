@@ -39,7 +39,7 @@ export const targetsActions = (rerender) => ({
   formula: () => { update((s) => { s.tdee = { value: null, source: 'formula', date: ymd() }; }); rerender(); },
 });
 
-export function renderProgress(_p, rerender) {
+export function renderProgress(params, rerender) {
   const st = get();
   const end = ymd();
   const from = range ? addDays(end, -range) : '0000';
@@ -71,7 +71,7 @@ export function renderProgress(_p, rerender) {
   <section class="card"><h2>Recent entries</h2>
     ${[...st.weights].reverse().slice(0, 10).map((w) => `<div class="row between li"><span>${prettyDate(w.date)}</span><span>${n1(w.v)} kg ${(st.waists.find((x) => x.date === w.date) || {}).v ? `· ${n1(st.waists.find((x) => x.date === w.date).v)} cm` : ''}</span><button class="btn icon ghost sm" data-act="del" data-d="${w.date}" aria-label="Delete">✕</button></div>`).join('') || '<p class="muted small">None yet.</p>'}
   </section>`;
-  const mount = (root) => delegate(root, {
+  const mount = (root) => { mountLog(root); delegate(root, {
     log: () => {
       const d = root.querySelector('.d').value || end;
       const w = parseFloat(root.querySelector('.w').value);
@@ -86,6 +86,12 @@ export function renderProgress(_p, rerender) {
     range: (b) => { range = +b.dataset.v; rerender(); },
     del: (b) => { if (!confirm('Delete this entry?')) return; update((s) => { s.weights = s.weights.filter((x) => x.date !== b.dataset.d); s.waists = s.waists.filter((x) => x.date !== b.dataset.d); }); rerender(); },
     ...targetsActions(rerender),
-  });
+  }); };
+  // Home-screen "Log weight" shortcut lands here with ?focus=1: open the keyboard on the weight box.
+  const mountLog = (root) => {
+    if (!params?.focus) return;
+    history.replaceState(null, '', '#/progress');
+    const w = root.querySelector('.w'); w.focus(); w.scrollIntoView({ block: 'center' });
+  };
   return { html, mount };
 }

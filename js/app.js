@@ -3,7 +3,7 @@ import { loadData } from './data.js';
 import { ymd } from './calc.js';
 import { esc, toast, delegate } from './ui.js';
 import { renderFood, totalsCard, openAdd, guessMeal, feedbackCard } from './food.js';
-import { renderTrain, renderSession, nextDayName, deloadDue } from './train.js';
+import { renderTrain, renderSession, nextDayName, deloadDue, quickStart } from './train.js';
 import { renderGuides, renderGuide } from './guides.js';
 import { renderProgress, targetsCard, targetsActions, weightWarnings } from './progress.js';
 import { renderMore, renderOnboarding } from './more.js';
@@ -95,7 +95,14 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
     root.innerHTML = '<p class="pad">Could not load app data. Check your connection and reload.</p>';
     return;
   }
+  // Home-screen shortcuts (manifest "shortcuts") open ./?s=log|workout|weight.
+  const sc = new URLSearchParams(location.search).get('s');
+  if (sc) {
+    const to = { log: '#/food?add=1', weight: '#/progress?focus=1' }[sc] || '#/today';
+    history.replaceState(null, '', location.pathname + to);
+  }
   render();
+  if (sc === 'workout' && get().profile) quickStart();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     navigator.serviceWorker.register('sw.js').then((reg) => {
       reg.addEventListener('updatefound', () => {
