@@ -345,3 +345,11 @@ html:not([data-skin="plain"]) .loot .gear-ic.big { animation: hydra-in .6s cubic
 html:not([data-skin="plain"]) .gslot, html:not([data-skin="plain"]) .citem { border-radius: 2px; }
 @keyframes node-pulse { 50% { stroke-opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .smap .node.next circle, .loot .gear-ic.big { animation: none !important; } }
+
+/* weekly cardio goal */
+.bar.cardiobar b { background: var(--g-cardio); }
+.cardio-goal .row.between h2 { margin: 0; }
+label.radio { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+label.radio input[type="radio"] { width: 20px; height: 20px; min-height: 0; flex: 0 0 auto; accent-color: var(--acc); }
+.hrz { text-transform: capitalize; } .hrz-moderate { color: var(--g-legs); } .hrz-vigorous { color: var(--g-cardio); } .hrz-light, .hrz-very-light { color: var(--g-pull); } .hrz-near-max { color: var(--bad); }
+.ex .row label.inline input.min, .ex .row label.inline input.hr { width: 70px; }

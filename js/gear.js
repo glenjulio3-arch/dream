@@ -22,7 +22,7 @@ export const SECTOR_KG = 5;
 export const OPS = [
   { id: 'scout', cat: 'train', key: 'newEx', need: () => 1, text: () => 'Try an exercise you have never logged' },
   { id: 'strike', cat: 'train', key: 'prs', need: () => 1, text: () => 'Set a new best lift' },
-  { id: 'march', cat: 'train', key: 'cardio', need: () => 60, text: () => '60 minutes of cardio this week', unit: 'min' },
+  { id: 'march', cat: 'train', key: 'cardio', need: (g) => g.cardio ?? 60, text: (g) => `Hit your weekly cardio goal (${g.cardio ?? 60} min)`, unit: 'min' },
   { id: 'muster', cat: 'train', key: 'workouts', need: (g) => g.workouts, text: (g) => `Reach your workout goal (${g.workouts})` },
   { id: 'rations', cat: 'food', key: 'protein', need: () => 4, text: () => 'Protein minimum on 4 days' },
   { id: 'ledger', cat: 'food', key: 'log', need: () => 5, text: () => 'Log 2+ meals on 5 days' },

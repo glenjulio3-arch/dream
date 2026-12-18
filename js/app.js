@@ -12,6 +12,7 @@ import { recalcStatus, currentKg } from './targets.js';
 import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
 import { loadImages, applyStyle } from './theme.js';
 import { goalCard } from './goal.js';
+import { cardioCard } from './cardio.js';
 import { renderReview, reviewBanner } from './review.js';
 import { renderPhotos } from './pphotos.js';
 import { pruneMealPhotos } from './photos.js';
@@ -43,6 +44,7 @@ function renderToday(_p, rerender) {
     <a class="btn ${loggedWeightToday ? 'ghost' : ''}" href="#/progress">⚖ ${loggedWeightToday ? 'Weighed ✓' : 'Log weight'}</a>
   </div>
   ${goalCard()}
+  ${cardioCard()}
   ${targetsCard()}`;
   const mount = (r) => delegate(r, {
     log: () => openAdd(today, guessMeal(), rerender),

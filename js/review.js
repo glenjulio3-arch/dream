@@ -79,7 +79,7 @@ function reviewHtml(w) {
     <p class="small muted">${w.weighIns} weigh-in${w.weighIns === 1 ? '' : 's'} this week.</p>
   </section>
   <section class="card"><h2>Training</h2>
-    <div class="stats">${tile(`${w.workouts}/${w.workoutGoal}`, 'workouts')}${tile(w.cardioMin, 'cardio min')}${tile(w.prs.length, 'new bests')}</div>
+    <div class="stats">${tile(`${w.workouts}/${w.workoutGoal}`, 'workouts')}${tile(w.cardioGoal ? `${w.cardioMin}/${w.cardioGoal}` : w.cardioMin, 'cardio min')}${tile(w.prs.length, 'new bests')}</div>
     ${w.prs.length ? `<p class="small">New bests: ${w.prs.map((id) => esc(exById(id)?.name || id)).join(', ')}</p>` : ''}
   </section>
   <section class="card feedback"><h2>Suggestions</h2>
@@ -132,7 +132,7 @@ export async function buildWeekPdf(ws) {
   h2('Daily targets');
   para(`${tg?.kcal ?? '?'} kcal, protein at least ${tg?.protein ?? '?'} g (up to ${tg?.proteinMax ?? '?'} g), carbs about ${tg?.carbs ?? '?'} g, fat about ${tg?.fat ?? '?'} g. Maintenance estimate ${tg?.tdee ?? '?'} kcal.`);
   h2('This week (from my log)');
-  para(`${w.logged} of 7 days logged with 2+ meals. Average ${w.avgKcal ?? '?'} kcal, protein ${w.avgP ?? '?'} g, carbs ${w.avgC ?? '?'} g, fat ${w.avgF ?? '?'} g. Workouts ${w.workouts}/${w.workoutGoal}, cardio ${w.cardioMin} min. ${w.mealPhotos} meal photos.`);
+  para(`${w.logged} of 7 days logged with 2+ meals. Average ${w.avgKcal ?? '?'} kcal, protein ${w.avgP ?? '?'} g, carbs ${w.avgC ?? '?'} g, fat ${w.avgF ?? '?'} g. Workouts ${w.workouts}/${w.workoutGoal}, cardio ${w.cardioMin}${w.cardioGoal ? `/${w.cardioGoal}` : ''} min. ${w.mealPhotos} meal photos.`);
   h2('Instructions for the AI');
   para(aiPrompt(), { size: 9.5 });
 

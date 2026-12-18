@@ -7,6 +7,7 @@ import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
 import { exToolsHtml, trainToolsHtml, mountGym } from './gymtools.js';
 import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
+import { cardioCard, cardioActions } from './cardio.js';
 
 // Group colour chip, e.g. "Legs · Machine".
 export const exChip = (ex) => `<i class="gchip g-${exGroup(ex)}">${EX_GROUPS[exGroup(ex)].label}</i>`;
@@ -93,6 +94,7 @@ export function renderTrain() {
   <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
   ${st.active ? `<a class="card cta" href="#/session"><b>Workout in progress: ${esc(st.active.name)}</b><span>Continue ›</span></a>` : ''}
   ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${weeksSince(p.blockStart, ymd())} weeks in this block. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
+  ${cardioCard({ full: true })}
   ${trainToolsHtml()}
   ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
   <section class="card">
@@ -107,7 +109,7 @@ export function renderTrain() {
     ${hist.length ? hist.map((s) => {
       const vol = s.items.reduce((a, it) => a + (it.sets || []).filter((x) => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.reps || 0), 0), 0);
       const flags = s.items.filter((it) => it.pain > (st.profile?.painLimit ?? 3)).length;
-      return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}${flags ? ` · ⚠️ ${flags} pain flag${flags > 1 ? 's' : ''}` : ''}</small></span><span>${n0(vol)}<small class="muted">kg vol.</small></span></button>`;
+      return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}${flags ? ` · ⚠️ ${flags} pain flag${flags > 1 ? 's' : ''}` : ''}</small></span>${s.kind === 'cardio' ? `<span>${n0(s.items.reduce((a, it) => a + (+it.min || 0), 0))}<small class="muted">min</small></span>` : `<span>${n0(vol)}<small class="muted">kg vol.</small></span>`}</button>`;
     }).join('') : '<p class="muted small">No workouts yet.</p>'}
   </section>`;
   const mount = (root) => {
@@ -118,6 +120,7 @@ export function renderTrain() {
       location.reload();
     };
     delegate(root, {
+      ...cardioActions(() => location.reload()),
       start: (b) => {
         if (st.active && !confirm('Discard the workout in progress and start a new one?')) return;
         startSession(+b.dataset.i);
@@ -136,7 +139,7 @@ function setsSummary(it) {
 function viewSession(id) {
   const s = get().sessions.find((x) => x.id === id);
   sheet(`<h2>${esc(s.name)} · ${prettyDate(s.date)}</h2>
-    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min` : setsSummary(it)}${it.pain ? ` · pain ${it.pain}/10` : ''}</small></div>`).join('')}
+    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min${it.hr ? ` · avg ${it.hr} bpm` : ''}` : setsSummary(it)}${it.pain ? ` · pain ${it.pain}/10` : ''}</small></div>`).join('')}
     <button class="btn danger sm" data-act="del">Delete this workout</button>`,
   (el, close) => delegate(el, {
     del: () => { if (!confirm('Delete this workout?')) return; update((st) => { st.sessions = st.sessions.filter((x) => x.id !== id); }); close(); location.reload(); },
@@ -151,7 +154,7 @@ export function renderSession(_p, rerender) {
   const day = PROGRAMS[a.days].days[a.dayIdx];
   const html = `
   <header class="top"><a class="icon" href="#/train">‹</a><h1>${esc(a.name)}</h1><span></span></header>
-  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Stop each set with 2-3 reps still in the tank. If a knee or heel hurts more than ' + painLimit + '/10, log it and swap.</p>'}
+  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank. If a knee or heel hurts more than ' + painLimit + '/10, log it and swap.</p>'}
   ${a.items.map((it, ii) => {
     const ex = exById(it.ex);
     const slot = day.slots[it.slot];
@@ -159,8 +162,9 @@ export function renderSession(_p, rerender) {
       return `<section class="card ex g-${exGroup(ex)}"><div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
         ${exPics(ex)}
         <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
+        <label class="inline">Avg HR <input type="number" inputmode="numeric" class="hr" data-i="${ii}" value="${it.hr || ''}" placeholder="opt."></label>
         <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
-        <p class="small muted">Moderate pace: you can still talk.</p></section>`;
+        <p class="small muted">Moderate pace: you can still talk. Heart rate from your watch or the machine (optional).</p></section>`;
     }
     const last = lastPerformance(it.ex);
     const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
@@ -187,6 +191,7 @@ export function renderSession(_p, rerender) {
       const t = e.target;
       if (t.dataset.k) mutate((x) => { x.items[+t.dataset.i].sets[+t.dataset.s][t.dataset.k] = t.value; });
       if (t.classList.contains('min')) mutate((x) => { x.items[+t.dataset.i].min = +t.value || 0; });
+      if (t.classList.contains('hr')) mutate((x) => { const v = Math.round(+t.value || 0); x.items[+t.dataset.i].hr = v >= 40 && v <= 230 ? v : null; });
     };
     root.onchange = (e) => {
       const t = e.target;
