@@ -22,7 +22,7 @@ export function blankState() {
     lastBackup: null,
     aiNotes: '', // optional context printed on the weekly AI-review PDF
     targetLog: {}, // 'YYYY-MM-DD' -> {kcal, protein}: the targets that applied that day (so old XP never changes)
-    rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null }, // game layer settings
+    rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null, opSwaps: {}, equip: {}, seenLoot: null, seenStats: null }, // game layer settings
     haptics: true, // short vibrations on set done, XP and promotion
     skin: 'subtle', // look: plain | subtle | full
     theme: null, // personal theme pack text (pictures live in IndexedDB); null = default theme

@@ -4,6 +4,7 @@
 // your own backup files.
 import { get, update } from './store.js';
 import { RANKS, BADGES } from './rpgcore.js';
+import { ITEMS, SECTORS } from './gear.js';
 
 export const DEFAULT_THEME = {
   name: 'Serpent Cell (default)',
@@ -11,7 +12,9 @@ export const DEFAULT_THEME = {
   labels: {
     xp: 'XP', level: 'Level', streak: 'Week streak', shields: 'Shields', missions: "Today's missions", thisWeek: 'This week',
     badges: 'Commendations', record: 'Service record', log: 'Supply log', protein: 'Protein ration', onTarget: 'On target',
-    weigh: 'Recon', workout: 'Field op', workout2: 'Extra op', cardio: 'Long march (20+ min cardio)', pr: 'New best lift',
+    weigh: 'Recon', workout: 'Field op',
+    ops: 'Weekly operations', op: 'Operation complete', opsAll: 'All three operations', loot: 'Loot recovered', armoury: 'Armoury', salvage: 'Salvage',
+    sectors: 'Worlds liberated', sector: 'Sector liberated', stats: 'Attributes', str: 'Strength', end: 'Endurance', dis: 'Discipline', cun: 'Cunning', workout2: 'Extra op', cardio: 'Long march (20+ min cardio)', pr: 'New best lift',
     week: 'Week held', levelUp: 'Promotion', sweep: 'Clean sweep', cache: 'Supply cache', campaign: 'Campaign', newBadge: 'Commendation earned',
   },
   ranks: RANKS,
@@ -26,6 +29,8 @@ export const DEFAULT_THEME = {
     'No one sees the training. Everyone sees the result.',
   ],
   badges: {}, // badge id -> custom name
+  items: {}, // item id -> custom name
+  sectors: [], // custom sector names, in order
 };
 
 // Image slots a pack can fill. rank_<minLevel> slots come from the rank list.
@@ -45,6 +50,28 @@ export function theme() {
 
 export const label = (k) => theme().labels[k] || DEFAULT_THEME.labels[k] || k;
 export const badgeName = (b) => theme().badges?.[b.id] || b.name;
+export const itemName = (it) => (it && (theme().items?.[it.id] || it.name)) || '';
+export const sectorName = (i) => theme().sectors?.[i] || SECTORS[i]?.[0] || `Sector ${i + 1}`;
+
+// "Default name = my name" lines for items and sectors.
+export function namesToText(t) {
+  const it = ITEMS.filter((x) => t.items?.[x.id]).map((x) => `${x.name} = ${t.items[x.id]}`);
+  const se = SECTORS.map(([n], i) => (t.sectors?.[i] ? `${n} = ${t.sectors[i]}` : null)).filter(Boolean);
+  return [...it, ...se].join('\n');
+}
+export function parseNames(text) {
+  const items = {}, sectors = [];
+  for (const line of String(text || '').split('\n')) {
+    const m = line.match(/^(.+?)\s*=\s*(.+)$/);
+    if (!m) continue;
+    const from = m[1].trim().toLowerCase(), to = m[2].trim().slice(0, 40);
+    const it = ITEMS.find((x) => x.name.toLowerCase() === from || x.id === from);
+    if (it) { items[it.id] = to; continue; }
+    const si = SECTORS.findIndex(([n]) => n.toLowerCase() === from);
+    if (si >= 0) sectors[si] = to;
+  }
+  return { items, sectors: Array.from(sectors, (x) => x || '') };
+}
 
 export function quoteFor(date) {
   const q = theme().quotes;
@@ -114,7 +141,7 @@ export async function setImage(slot, dataUrl) {
 
 // Only plain base64 pictures under known slot names are accepted from files.
 export const SAFE_IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
-export const SAFE_SLOT = /^(avatar|banner|levelup|texture|rank_\d{1,3})$/;
+export const SAFE_SLOT = /^(avatar|banner|levelup|texture|rank_\d{1,3}|item_[a-z]_[a-z]{1,16})$/;
 
 export async function replaceImages(map) {
   const ok = Object.entries(map || {}).filter(([k, v]) => SAFE_SLOT.test(k) && typeof v === 'string' && SAFE_IMG.test(v));
@@ -193,6 +220,8 @@ export async function importPack(obj) {
     quotes: (t.quotes || []).filter((q) => typeof q === 'string').map((q) => q.slice(0, 240)).slice(0, 200),
     style: cleanStyle(t.style).style,
     badges: Object.fromEntries(Object.entries(t.badges || {}).filter(([k, v]) => BADGES.some((b) => b.id === k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 40)])),
+    items: Object.fromEntries(Object.entries(t.items || {}).filter(([k, v]) => ITEMS.some((x) => x.id === k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 40)])),
+    sectors: (Array.isArray(t.sectors) ? t.sectors : []).slice(0, SECTORS.length).map((x) => (typeof x === 'string' ? x.slice(0, 40) : '')),
   };
   saveThemeText(clean);
   await replaceImages(obj.images || {});

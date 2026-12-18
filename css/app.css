@@ -251,3 +251,41 @@ html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ea
 .cmp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cmp-grid .field select { font-size: .8rem; }
 .ainotes { margin-top: 4px; } .review-body .field { margin-top: 10px; }
+
+/* ---------- operations, gear, sectors, attributes ---------- */
+.btn.xs { min-height: 30px; padding: 0 8px; font-size: .8rem; border-radius: 8px; margin-left: 4px; }
+.missions.ops li { align-items: center; }
+.gear-ic { width: 30px; height: 30px; color: var(--steel); flex-shrink: 0; border-radius: 4px; }
+.gear-ic.big { width: 72px; height: 72px; }
+img.gear-ic { object-fit: cover; border: 1px solid currentColor; }
+.gear-ic.empty { color: #3a5258; }
+.r-common { color: var(--steel); } .r-fine { color: var(--acc); } .r-master { color: var(--brass); } .r-artefact { color: #c9a7ff; }
+.rr { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; }
+.paperdoll { display: flex; flex-direction: column; gap: 6px; margin: 6px 0 8px; }
+.pd-row { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.gslot { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; color: var(--text); font: inherit; width: 112px; min-height: 64px; cursor: pointer; }
+.gslot small { font-size: .7rem; color: var(--muted); max-width: 110px; text-align: center; line-height: 1.15; }
+.coll { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px; }
+.citem { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 6px 2px; border-radius: 8px; background: var(--card2); opacity: .45; }
+.citem.got { opacity: 1; } .citem b { font-size: .68rem; line-height: 1.15; margin-top: 2px; }
+.equip-list { display: flex; flex-direction: column; gap: 6px; }
+.eq { display: flex; gap: 10px; align-items: center; text-align: left; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--text); font: inherit; cursor: pointer; }
+.eq.on { border-color: var(--acc); } .eq span { display: flex; flex-direction: column; }
+.stat { margin: 6px 0 10px; } .statlv { font-family: var(--hfont); font-size: 1.15rem; color: var(--acc); }
+.sbar { height: 6px; border-radius: 4px; background: var(--deep); margin: 4px 0 2px; overflow: hidden; }
+.sbar b { display: block; height: 100%; background: var(--acc); transition: width .6s ease-out; }
+.smap { width: 100%; height: auto; margin: 4px 0 6px; }
+.smap .route { fill: none; stroke: #2a4146; stroke-width: 2; stroke-dasharray: 4 4; }
+.smap .route.done { stroke: var(--acc); stroke-dasharray: none; }
+.smap .node circle { fill: var(--deep); stroke: #3a5258; stroke-width: 1.5; }
+.smap .node text { fill: var(--muted); font: 600 10px var(--hfont); }
+.smap .node.freed circle { fill: #12372f; stroke: var(--acc); } .smap .node.freed text { fill: var(--acc); }
+.smap .node.next circle { stroke: var(--brass); stroke-width: 2; } .smap .node.next text { fill: var(--brass); }
+.sectors { list-style: none; padding: 0; margin: 8px 0; } .sectors li { padding: 2px 0; }
+.loot .drop { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 10px 0 14px; }
+.loot .drop b { font-size: 1.1rem; }
+html:not([data-skin="plain"]) .smap .node.next circle { animation: node-pulse 2s ease-in-out infinite; }
+html:not([data-skin="plain"]) .loot .gear-ic.big { animation: hydra-in .6s cubic-bezier(.2,.8,.2,1.2) both; filter: drop-shadow(0 0 8px currentColor); }
+html:not([data-skin="plain"]) .gslot, html:not([data-skin="plain"]) .citem { border-radius: 2px; }
+@keyframes node-pulse { 50% { stroke-opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .smap .node.next circle, .loot .gear-ic.big { animation: none !important; } }

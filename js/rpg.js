@@ -3,9 +3,11 @@ import { get, update } from './store.js';
 import { ymd, addDays } from './calc.js';
 import { targets } from './targets.js';
 import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
-import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME, STYLE_KEYS } from './theme.js';
+import { theme, label, badgeName, itemName, namesToText, parseNames, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME, STYLE_KEYS } from './theme.js';
 import { esc, n0, sheet, toast, delegate, field, SIGIL, buzz, decrypt } from './ui.js';
 import { prettyDate } from './food.js';
+import { ITEMS } from './gear.js';
+import { opsToday, opsCard, loadoutCard, statsCard, sectorsCard, openEquip, swapOp, howItWorks, itemLine, gearNews } from './gearui.js';
 
 export const rpgOn = () => !get().rpg?.off;
 
@@ -70,6 +72,7 @@ export function rpgCard() {
     ${campaignBar(r)}
     <h3>${esc(label('missions'))}</h3>
     <ul class="missions">${missions(r).map(([ok, name, hint, xp]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓' : '○'}</span><span class="grow">${esc(name)} <small class="muted">${esc(hint)}</small></span><small>+${xp}</small></li>`).join('')}</ul>
+    ${opsToday(r)}
     ${cacheLine(r)}
     <p class="quote small">“${esc(quoteFor(ymd()))}”</p>
   </section>`;
@@ -97,6 +100,8 @@ function itemText([k, xp, extra]) {
   if (k === 'week') return `${label('week')} (streak ${extra})`;
   if (k === 'cache') return `${extra === 'rare' ? '✨ Rare ' : '🎁 '}${label('cache')}`;
   if (k === 'campaign') return `🎖 ${label('campaign')}: day ${extra}`;
+  const g = itemLine(k, extra);
+  if (g) return esc(g);
   return esc(label(k));
 }
 
@@ -116,6 +121,10 @@ export function renderRank(_p, rerender) {
     <p class="small muted">${n0(r.into)}/${n0(r.need)} to ${esc(label('level'))} ${r.level + 1}${r.rank.next ? `. Next rank: <b>${esc(r.rank.next[1])}</b> at ${esc(label('level'))} ${r.rank.next[0]}` : '. Highest rank reached.'}</p>
   </section>
 
+  ${loadoutCard(r, emblem('big'))}
+  ${statsCard(r)}
+  ${opsCard(r)}
+  ${sectorsCard(r)}
   <section class="card">${campaignBar(r)}</section>
   <section class="card"><h2>${esc(label('thisWeek'))}</h2>
     <div class="stats"><div><b>${r.thisWeek.workouts}/${r.goal.workouts}</b><small>workouts</small></div><div><b>${r.thisWeek.logDays}/${r.goal.logDays}</b><small>days logged</small></div><div><b>${r.streak}</b><small>${esc(label('streak'))}</small></div></div>
@@ -148,6 +157,7 @@ export function renderRank(_p, rerender) {
       <li>${esc(label('sweep'))} (supply log, protein, on target and weigh-in on the same day): +${XP.sweep}</li>
       <li>${esc(label('cache'))}: on every active day there's a chance of a bonus of +15, +25, +50 or a rare +100. It's fixed by the date, so it can't be re-rolled.</li>
       <li>${esc(label('campaign'))}: 66 active days (2+ meals logged or a workout), with rewards at day ${CAMPAIGN.map(([d, x]) => `${d} (+${x})`).join(', ')}.</li>
+      ${howItWorks()}
       <li>Only the first ${WORKOUT_XP_PER_WEEK} workouts each week earn workout XP. Rest days are part of the plan.</li>
       <li>${esc(label('week'))}: +${XP.weekBase} + ${XP.weekPerStreak} per streak week (up to 5)</li>
       <li>XP is worked out from your logs, so editing a log updates it. Nothing is ever taken away for a bad day.</li>
@@ -156,6 +166,8 @@ export function renderRank(_p, rerender) {
   </section>`;
   const mount = (root) => delegate(root, {
     pause: () => { update((s) => { const l = new Set(s.rpg.pausedWeeks); if (l.has(cw)) l.delete(cw); else l.add(cw); s.rpg.pausedWeeks = [...l]; }); rerender(); },
+    equip: (b) => openEquip(r, b.dataset.slot, rerender),
+    opswap: (b) => { swapOp(r, b.dataset.i); buzz(15); rerender(); },
     off: () => { update((s) => { s.rpg.off = true; }); toast('Game layer hidden. Turn it back on in More.'); location.hash = '#/today'; },
   });
   return { html, mount };
@@ -170,13 +182,15 @@ export function checkLevelUp() {
   const seenB = get().rpg.seenBadges;
   const seenXp = get().rpg.seenXp;
   // small, immediate rewards: "+N XP" and new commendations after any action
+  const statNews = gearNews(r);
   if (seenB && seenXp != null && r.total - seenXp < 1000) { // a big jump is a restore or import, not an action
     const fresh = r.badges.filter((b) => b.got && !seenB.includes(b.id));
     const gain = r.total - seenXp;
     const show = (m, ms) => (document.querySelector('.toast') ? setTimeout(() => toast(m, ms), 3600) : toast(m, ms));
     if (fresh.length || gain > 0) buzz(fresh.length ? [20, 50, 20] : 20);
     if (fresh.length) show(`${fresh[0].icon} ${label('newBadge')}: ${badgeName(fresh[0])}${gain > 0 ? ` · +${gain} XP` : ''}`, 3500);
-    else if (gain > 0) toast(`+${gain} ${label('xp')}`, 1800);
+    else if (gain > 0) toast(`+${gain} ${label('xp')}${statNews ? ` · ▲ ${statNews}` : ''}`, statNews ? 2600 : 1800);
+    else if (statNews) toast(`▲ ${statNews}`, 2200);
   }
   if (!seenB || seenXp !== r.total || got.length !== seenB.length) update((s) => { s.rpg.seenBadges = got; s.rpg.seenXp = r.total; });
   if (seen == null || r.level < seen) { update((s) => { s.rpg.seenLevel = r.level; }); return; }
@@ -204,16 +218,18 @@ export function renderTheme(_p, rerender) {
   const custom = !!get().theme;
   const rankSlots = [...t.ranks].sort((a, b) => a[0] - b[0]).map(([l, n]) => [`rank_${l}`, `Rank: ${n} (level ${l})`]);
   const slot = ([k, name]) => { const src = image(k); return `<div class="slot">${src ? `<img src="${src}" alt="">` : '<span class="ph">＋</span>'}<div class="grow"><b class="small">${esc(name)}</b><div class="row gap"><button class="btn sm" data-act="pick" data-k="${k}">${src ? 'Change' : 'Choose picture'}</button>${src ? `<button class="btn sm ghost" data-act="clear" data-k="${k}">Remove</button>` : ''}</div></div></div>`; };
-  const L = ['log', 'protein', 'onTarget', 'weigh', 'workout', 'pr', 'sweep', 'cache', 'campaign', 'week', 'missions', 'badges', 'streak', 'levelUp', 'newBadge', 'xp', 'level'];
+  const L = ['log', 'protein', 'onTarget', 'weigh', 'workout', 'pr', 'sweep', 'cache', 'campaign', 'week', 'missions', 'badges', 'streak', 'levelUp', 'newBadge', 'xp', 'level', 'ops', 'opsAll', 'loot', 'armoury', 'salvage', 'sectors', 'sector', 'stats', 'str', 'end', 'dis', 'cun'];
   const html = `<header class="top"><a class="icon" href="#/rank">‹</a><h1>Theme</h1><span></span></header>
   <p class="small muted pad">Make the game layer your own: names, quotes and pictures. Everything here stays on this phone and inside your own backup files. It is never uploaded or added to the app's code, so keep packs with other people's art to yourself.</p>
   <section class="card"><h2>Pictures</h2>${[...IMAGE_SLOTS, ...rankSlots].map(slot).join('')}
+    <details><summary class="small">Gear pictures (${ITEMS.length})</summary>${ITEMS.map((x) => [`item_${x.id}`, `${x.slot}: ${itemName(x)}`]).map(slot).join('')}</details>
     <input type="file" accept="image/*" class="hidden" id="imgpick"></section>
   <form class="card" id="tf"><h2>Words</h2>
     ${field('Theme name', `<input name="name" value="${esc(custom ? t.name : 'My theme')}">`)}
     ${field('Page title (what you are called)', `<input name="title" value="${esc(t.title)}">`)}
     ${field('Ranks (one per line: level then name)', `<textarea name="ranks" rows="8">${esc(ranksToText(t.ranks))}</textarea>`, 'Example: 5 Infiltrator')}
     ${field('Quotes (one per line, one shown per day)', `<textarea name="quotes" rows="6">${esc(t.quotes.join('\n'))}</textarea>`)}
+    ${field('Gear and sector names (one per line: default name = your name)', `<textarea name="names" rows="4" placeholder="Recon Hood = Infiltrator's Cowl">${esc(namesToText(t))}</textarea>`, 'Pictures for gear: use a theme pack file with item_<id> images, e.g. item_h_hood.')}
     <details><summary class="small">Mission and screen labels</summary>
       ${L.map((k) => field(esc(DEFAULT_THEME.labels[k]), `<input name="l_${k}" value="${esc(t.labels[k])}">`)).join('')}
     </details>
@@ -253,7 +269,7 @@ export function renderTheme(_p, rerender) {
       for (const k of L) { const v = String(fd.get(`l_${k}`) || '').trim(); if (v && v !== DEFAULT_THEME.labels[k]) labels[k] = v.slice(0, 60); }
       saveThemeText({
         name: String(fd.get('name') || 'My theme').slice(0, 60), title: String(fd.get('title') || 'Operative').slice(0, 40), labels, ranks,
-        quotes: String(fd.get('quotes') || '').split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 200), badges: get().theme?.badges || {}, style: get().theme?.style,
+        quotes: String(fd.get('quotes') || '').split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 200), badges: get().theme?.badges || {}, style: get().theme?.style, ...parseNames(fd.get('names')),
       });
       toast('Saved.'); rerender();
     };
