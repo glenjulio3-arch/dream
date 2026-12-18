@@ -59,6 +59,7 @@ export function renderProgress(params, rerender) {
     <button class="btn primary" data-act="log">Save</button>
     <p class="small muted">Weigh in the morning after the toilet, before eating. Waist: at the belly button, relaxed, once a week.</p>
   </section>
+  <div class="row gap link-row"><a class="card cta grow" href="#/review"><span>📅 Weekly review</span><span>›</span></a><a class="card cta grow" href="#/photos"><span>📸 Photos</span><span>›</span></a></div>
   ${weightWarnings().map((w) => `<p class="card banner warn small">${esc(w)}</p>`).join('')}
   <section class="card">
     <div class="row between"><h2>Weight</h2><div class="chips">${[[30, '30d'], [90, '90d'], [0, 'All']].map(([v, l]) => `<button class="chip ${range === v ? 'on' : ''}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div></div>

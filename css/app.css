@@ -228,3 +228,26 @@ html:not([data-skin="plain"]) .levelup .emblem .sigil, html:not([data-skin="plai
 html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); }
+
+/* Batch B: weekly review, meal photos, progress photos */
+.center { text-align: center; }
+.wkt { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; margin: 4px 0; }
+.wkt th, .wkt td { text-align: center; padding: 4px 1px; border-bottom: 1px solid var(--line); }
+.wkt th { color: var(--muted); font-weight: 600; }
+.wkt td:first-child { text-align: left; color: var(--muted); }
+.wkt td.ok { color: var(--acc); } .wkt td.warn { color: var(--warn); }
+.steps { padding-left: 18px; margin: 8px 0; }
+.review-body textarea, .card textarea { width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: .9rem; }
+.link-row { margin-bottom: 12px; } .link-row .card { margin: 0; }
+.meal-photos { display: flex; gap: 6px; overflow-x: auto; }
+.meal-photos:not(:empty) { padding-top: 8px; }
+.thumb { flex: 0 0 auto; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--card2); width: 64px; height: 64px; position: relative; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb small { position: absolute; left: 0; right: 0; bottom: 0; font-size: .65rem; background: rgba(0,0,0,.55); color: #fff; text-align: center; }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 0 10px; }
+.photo-full { width: 100%; max-height: 65vh; object-fit: contain; border-radius: 8px; background: #000; display: block; margin-bottom: 8px; }
+.cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cmp-img { padding: 0; border: 0; background: #000; border-radius: 8px; overflow: hidden; width: 100%; aspect-ratio: 3 / 4; display: block; }
+.cmp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cmp-grid .field select { font-size: .8rem; }
+.ainotes { margin-top: 4px; } .review-body .field { margin-top: 10px; }
