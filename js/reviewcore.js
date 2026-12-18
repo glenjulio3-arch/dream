@@ -10,11 +10,21 @@ export function mondayOf(d) {
   return addDays(d, -dow);
 }
 
-// Sat/Sun: review the week you're in. Mon-Fri: review last week.
-export function defaultWeek(today = ymd()) {
-  const dow = (parseYmd(today).getDay() + 6) % 7;
-  return dow >= 5 ? mondayOf(today) : addDays(mondayOf(today), -7);
+// Tracking officially starts on a Monday: the saved setting, else the first Monday on/after the profile start.
+export function trackStartOf(st) {
+  if (st.trackStart) return mondayOf(st.trackStart) === st.trackStart ? st.trackStart : addDays(mondayOf(st.trackStart), 7);
+  const d = st.profile?.startDate;
+  if (!d) return null;
+  return mondayOf(d) === d ? d : addDays(mondayOf(d), 7);
 }
+
+// The review is a Monday-morning report on the previous Mon-Sun. Null until the first full tracked week ends.
+export function defaultWeek(today = ymd(), trackStart = null) {
+  const last = addDays(mondayOf(today), -7);
+  return trackStart && last < trackStart ? null : last;
+}
+
+export const firstReviewDay = (trackStart) => (trackStart ? addDays(trackStart, 7) : null);
 
 const trendAt = (series, d) => {
   let v = null;
