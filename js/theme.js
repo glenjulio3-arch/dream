@@ -29,7 +29,7 @@ export const DEFAULT_THEME = {
 };
 
 // Image slots a pack can fill. rank_<minLevel> slots come from the rank list.
-export const IMAGE_SLOTS = [['avatar', 'Avatar / portrait'], ['banner', 'Card background'], ['levelup', 'Promotion picture']];
+export const IMAGE_SLOTS = [['avatar', 'Avatar / portrait'], ['banner', 'Card background'], ['levelup', 'Promotion picture'], ['texture', 'Texture (small tile, repeats behind the game card)']];
 
 // ---------- text part (small, kept in state so it is in every backup) ----------
 export function theme() {
@@ -114,7 +114,7 @@ export async function setImage(slot, dataUrl) {
 
 // Only plain base64 pictures under known slot names are accepted from files.
 export const SAFE_IMG = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/;
-export const SAFE_SLOT = /^(avatar|banner|levelup|rank_\d{1,3})$/;
+export const SAFE_SLOT = /^(avatar|banner|levelup|texture|rank_\d{1,3})$/;
 
 export async function replaceImages(map) {
   const ok = Object.entries(map || {}).filter(([k, v]) => SAFE_SLOT.test(k) && typeof v === 'string' && SAFE_IMG.test(v));
@@ -141,6 +141,36 @@ export function fileToDataUrl(file, max = 512) {
   });
 }
 
+// ---------- style: colours (validated for readability) ----------
+// Pack colours override the default skin. Each must be a #rrggbb colour and keep text readable,
+// otherwise it is dropped. Keys map to CSS variables in css/app.css.
+export const STYLE_KEYS = { bg: '--bg', card: '--card', accent: '--acc', gold: '--brass', steel: '--steel' };
+const TEXT = '#e6efee', INK = '#04221c';
+function lum(hex) {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+}
+export function contrast(a, b) { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); }
+
+export function cleanStyle(raw) {
+  const style = {}, dropped = [];
+  for (const [k, v] of Object.entries(raw || {})) if (k in STYLE_KEYS) { if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) style[k] = v.toLowerCase(); else dropped.push(k); }
+  for (const k of ['bg', 'card']) if (style[k] && contrast(TEXT, style[k]) < 7) { delete style[k]; dropped.push(k); }
+  const bg = style.bg || '#0a1214', card = style.card || '#111c1f';
+  for (const k of ['accent', 'gold', 'steel']) if (style[k] && Math.min(contrast(style[k], card), contrast(style[k], bg)) < 4.5) { delete style[k]; dropped.push(k); }
+  if (style.accent && contrast(style.accent, INK) < 4.5) { delete style.accent; dropped.push('accent'); }
+  return { style: Object.keys(style).length ? style : undefined, dropped: [...new Set(dropped)] };
+}
+
+export function applyStyle() {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement.style, st = theme().style || {};
+  for (const [k, v] of Object.entries(STYLE_KEYS)) { if (st[k]) root.setProperty(v, st[k]); else root.removeProperty(v); }
+  const tex = image('texture');
+  if (tex) { root.setProperty('--scales', `url("${tex}")`); root.setProperty('--scales-size', '40px auto'); } else { root.removeProperty('--scales'); root.removeProperty('--scales-size'); }
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', st.bg || '#0a1214');
+}
+
 // ---------- whole pack as one file ----------
 export function exportPack() {
   return { app: 'dream-theme-pack', version: 1, text: get().theme || DEFAULT_THEME, images: allImages() };
@@ -161,10 +191,12 @@ export async function importPack(obj) {
     labels: Object.fromEntries(Object.entries(t.labels || {}).filter(([k, v]) => k in DEFAULT_THEME.labels && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 60)])),
     ranks: (t.ranks || []).filter((r) => Array.isArray(r) && isFinite(r[0]) && typeof r[1] === 'string').map((r) => [+r[0], r[1].slice(0, 60)]),
     quotes: (t.quotes || []).filter((q) => typeof q === 'string').map((q) => q.slice(0, 240)).slice(0, 200),
+    style: cleanStyle(t.style).style,
     badges: Object.fromEntries(Object.entries(t.badges || {}).filter(([k, v]) => BADGES.some((b) => b.id === k) && typeof v === 'string').map(([k, v]) => [k, v.slice(0, 40)])),
   };
   saveThemeText(clean);
   await replaceImages(obj.images || {});
+  return cleanStyle(t.style).dropped;
 }
 
 export async function resetTheme() {

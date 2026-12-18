@@ -178,7 +178,7 @@ details summary { padding: 8px 0; color: var(--acc); }
 html:not([data-skin="plain"]) :is(h1, h2, .big, .stats b, .nutrow b, .wk, .streak, .rpg-h b, .levelup h2, #nav a) { font-family: var(--hfont); font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 html:not([data-skin="plain"]) :is(.card.rpg, .btn.primary, .badge.got, .card.cta) { border-radius: 2px; clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
 html:not([data-skin="plain"]) .btn.primary:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--acc-ink); }
-html:not([data-skin="plain"]) .card.rpg { position: relative; background-image: linear-gradient(180deg, rgba(13,31,30,0) 0, rgba(13,31,30,.6) 55%, rgba(13,31,30,.75)), var(--scales), linear-gradient(160deg, #0f2a26, #0d1f1e 60%, #111a1d); background-size: cover, 16px 20px, cover; }
+html:not([data-skin="plain"]) .card.rpg { position: relative; background-image: linear-gradient(180deg, rgba(13,31,30,0) 0, rgba(13,31,30,.6) 55%, rgba(13,31,30,.75)), var(--scales), linear-gradient(160deg, #0f2a26, #0d1f1e 60%, #111a1d); background-size: cover, var(--scales-size, 16px 20px), cover; }
 html:not([data-skin="plain"]) :is(.avatar, .rankimg) { border-radius: 4px; }
 html:not([data-skin="plain"]) .card.rpg h3 { font-family: var(--hfont); letter-spacing: .14em; }
 html:not([data-skin="plain"]) .xpbar b { background: var(--scales-dark) 0 0 / 8px 10px, linear-gradient(90deg, #8a6d2c, var(--brass)); }
@@ -195,10 +195,11 @@ html[data-skin="full"] .top { border-bottom: 1px solid var(--line); margin-botto
 html[data-skin="full"] .top h1 { text-transform: uppercase; letter-spacing: .08em; }
 html[data-skin="full"] .btn, html[data-skin="full"] input, html[data-skin="full"] select { border-radius: 3px; }
 html:not([data-skin="plain"]) .sheet { border-top: 2px solid var(--edge); background-image: linear-gradient(var(--card), var(--card)); }
-html:not([data-skin="plain"]) .levelup .emblem { background: var(--scales) 0 0 / 16px 20px; border-radius: 4px; padding: 10px 0; }
+html:not([data-skin="plain"]) .levelup .emblem { background: var(--scales) 0 0 / var(--scales-size, 16px 20px); border-radius: 4px; padding: 10px 0; }
 .sheet .levelup h2 { padding-right: 0; }
 @keyframes hydra-in { from { opacity: 0; transform: scale(.7) translateY(8px); filter: blur(3px); } }
 @keyframes scales-sweep { from { background-position: 0 -40px; } }
 html:not([data-skin="plain"]) .levelup .emblem .sigil, html:not([data-skin="plain"]) .levelup > img { animation: hydra-in .6s cubic-bezier(.2,.8,.2,1.2) both; }
 html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+.swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); }

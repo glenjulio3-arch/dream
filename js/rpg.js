@@ -3,7 +3,7 @@ import { get, update } from './store.js';
 import { ymd, addDays } from './calc.js';
 import { targets } from './targets.js';
 import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
-import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME } from './theme.js';
+import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME, STYLE_KEYS } from './theme.js';
 import { esc, n0, sheet, toast, delegate, field, SIGIL, buzz, decrypt } from './ui.js';
 import { prettyDate } from './food.js';
 
@@ -36,7 +36,9 @@ const emblem = (cls = '') => {
 };
 const bannerStyle = () => {
   const b = image('banner');
-  return b ? ` style="background-image:linear-gradient(rgba(6,20,18,.78),rgba(6,20,18,.9)),url('${b}');background-size:cover"` : '';
+  if (!b) return '';
+  const tex = image('texture') ? ',var(--scales)' : '';
+  return ` style="background-image:linear-gradient(rgba(6,20,18,.78),rgba(6,20,18,.9))${tex},url('${b}');background-size:cover${tex ? ',var(--scales-size)' : ''},cover"`;
 };
 
 function missions(r) {
@@ -217,6 +219,9 @@ export function renderTheme(_p, rerender) {
     </details>
     <button class="btn primary" type="submit">Save words</button>
   </form>
+  ${t.style ? `<section class="card"><h2>Colours</h2><p class="small muted">From your theme pack. Colours that would make text hard to read are skipped.</p>
+    <div class="row gap wrap">${Object.keys(STYLE_KEYS).filter((k) => t.style[k]).map((k) => `<span class="row gap small"><i class="swatch" style="background:${t.style[k]}"></i>${k}</span>`).join('')}</div>
+    <div class="row gap" style="margin-top:10px"><button class="btn sm ghost" data-act="nostyle">Use default colours</button></div></section>` : ''}
   <section class="card"><h2>Theme pack file</h2>
     <p class="small muted">One file with the words and pictures, to keep or move to another phone.</p>
     <div class="row gap wrap"><button class="btn sm" data-act="export">Export pack</button><button class="btn sm" data-act="import">Import pack…</button><button class="btn sm danger" data-act="reset">Back to default</button></div>
@@ -237,7 +242,7 @@ export function renderTheme(_p, rerender) {
       let obj; try { obj = JSON.parse(await f.text()); } catch { return toast('Could not read that file.'); }
       const err = validatePack(obj); if (err) return toast(err);
       if (!confirm(`Load theme "${obj.text?.name || 'pack'}"? It replaces your current theme.`)) return;
-      await importPack(obj); toast('Theme loaded.'); rerender();
+      const dropped = await importPack(obj); toast(dropped.length ? `Theme loaded. Skipped colours that were hard to read: ${dropped.join(', ')}.` : 'Theme loaded.', dropped.length ? 5000 : 2600); rerender();
     };
     root.querySelector('#tf').onsubmit = (e) => {
       e.preventDefault();
@@ -248,7 +253,7 @@ export function renderTheme(_p, rerender) {
       for (const k of L) { const v = String(fd.get(`l_${k}`) || '').trim(); if (v && v !== DEFAULT_THEME.labels[k]) labels[k] = v.slice(0, 60); }
       saveThemeText({
         name: String(fd.get('name') || 'My theme').slice(0, 60), title: String(fd.get('title') || 'Operative').slice(0, 40), labels, ranks,
-        quotes: String(fd.get('quotes') || '').split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 200), badges: get().theme?.badges || {},
+        quotes: String(fd.get('quotes') || '').split('\n').map((q) => q.trim()).filter(Boolean).slice(0, 200), badges: get().theme?.badges || {}, style: get().theme?.style,
       });
       toast('Saved.'); rerender();
     };
@@ -257,6 +262,7 @@ export function renderTheme(_p, rerender) {
       clear: async (b) => { await setImage(b.dataset.k, null); rerender(); },
       export: () => sharePack(),
       import: () => pp.click(),
+      nostyle: () => { update((s) => { if (s.theme) delete s.theme.style; }); rerender(); },
       reset: async () => { if (!confirm('Remove your theme words and pictures and go back to the default?')) return; await resetTheme(); toast('Default theme restored.'); rerender(); },
     });
   };
