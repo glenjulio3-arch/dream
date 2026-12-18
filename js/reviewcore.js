@@ -21,7 +21,7 @@ const trendAt = (series, d) => {
 };
 
 // st: app state. ws: Monday 'YYYY-MM-DD'. targetFor(date) -> {kcal, protein}. lossKgWk: planned loss per week.
-export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null } = {}) {
+export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null } = {}) {
   const we = addDays(ws, 6);
   const days = DOW.map((name, i) => {
     const date = addDays(ws, i);
@@ -69,7 +69,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
   const out = {
     ws, we, days, logged: full.length, avgKcal: avg('kcal'), avgP: avg('p'), avgC: avg('c'), avgF: avg('f'),
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
-    workouts: week.length, workoutGoal, cardioMin, prs: [...new Set(prs)], mealPhotos, lastProgressPhoto,
+    workouts: week.length, workoutGoal, cardioMin, prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
     complete: we < today,
   };
   out.suggestions = suggestions(out, today);
@@ -97,6 +97,9 @@ export function suggestions(w, today = ymd()) {
   }
   if (w.workouts < w.workoutGoal) add('tip', `${w.workouts} of ${w.workoutGoal} planned workouts. Put next week's sessions in your calendar now, and a short session beats a skipped one.`);
   else add('good', `${w.workouts} workouts done${w.prs.length ? `, ${w.prs.length} new best lift${w.prs.length > 1 ? 's' : ''}` : ''}.`);
+  if (w.weightFlat) add('warn', `Plateau: weight trend flat for 3 weeks (${w.weightFlat.perWeek > 0 ? '+' : ''}${w.weightFlat.perWeek} kg/week) on ${w.weightFlat.avg} kcal average. Check for unlogged items first, then lower the target by 100 kcal or add a cardio session (Progress screen).`);
+  if (w.stalled?.length >= 3) add('warn', `${w.stalled.length} lifts stalled (${w.stalled.join(', ')}). Take the deload week now, then build back up.`);
+  else if (w.stalled?.length) add('tip', `Stalled lift${w.stalled.length > 1 ? 's' : ''}: ${w.stalled.join(', ')}. Drop ~10% and build back up, or swap the exercise.`);
   if (!w.mealPhotos) add('tip', 'No meal photos this week. Snap each meal next week (📷 on the Food screen) to get an AI review of what you actually ate.');
   if (!w.lastProgressPhoto || daysBetween(w.lastProgressPhoto, today) >= 28) add('tip', 'Time for progress photos (front, side, back). Monthly photos show changes the scale misses.');
   return s;

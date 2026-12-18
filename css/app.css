@@ -286,3 +286,13 @@ i.gchip { color: var(--gc); border: 1px solid color-mix(in srgb, var(--gc) 45%, 
 .cmp-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cmp-grid .field select { font-size: .8rem; }
 .ainotes { margin-top: 4px; } .review-body .field { margin-top: 10px; }
+
+/* Batch C: gym tools */
+.ex-tools { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+.ex-tools:empty { display: none; }
+.chip.warn { border-color: var(--warn); color: var(--warn); }
+.chips.wrap { flex-wrap: wrap; }
+.plate-viz { display: flex; align-items: center; gap: 3px; min-height: 90px; padding: 6px 0; overflow-x: auto; }
+.plate-viz .bar-end { width: 26px; height: 10px; background: var(--muted); border-radius: 2px; flex: 0 0 auto; }
+.plate { display: flex; align-items: center; justify-content: center; width: 22px; flex: 0 0 auto; background: var(--acc); color: var(--acc-ink); border-radius: 3px; font-style: normal; font-size: .62rem; font-weight: 700; writing-mode: vertical-rl; }
+.e1-list { margin: 8px 0; }

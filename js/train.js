@@ -5,6 +5,7 @@ import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
 import { esc, n0, n1, sheet, toast, delegate, buzz } from './ui.js';
 import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
+import { exToolsHtml, trainToolsHtml, mountGym } from './gymtools.js';
 import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
 
 // Group colour chip, e.g. "Legs · Machine".
@@ -92,6 +93,7 @@ export function renderTrain() {
   <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
   ${st.active ? `<a class="card cta" href="#/session"><b>Workout in progress: ${esc(st.active.name)}</b><span>Continue ›</span></a>` : ''}
   ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${weeksSince(p.blockStart, ymd())} weeks in this block. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
+  ${trainToolsHtml()}
   ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
   <section class="card">
     <div class="row between"><h2>${esc(P.label)}</h2><select class="days" aria-label="Days per week">${[3, 4, 5].map((d) => `<option value="${d}" ${d === p.days ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
@@ -109,6 +111,7 @@ export function renderTrain() {
     }).join('') : '<p class="muted small">No workouts yet.</p>'}
   </section>`;
   const mount = (root) => {
+    mountGym(root, () => location.reload());
     root.querySelector('.days').onchange = (e) => {
       if (st.active) { toast('Finish or discard the current workout first.'); e.target.value = p.days; return; }
       update((s) => { s.program.days = +e.target.value; s.program.next = 0; });
@@ -171,6 +174,7 @@ export function renderSession(_p, rerender) {
         <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
       <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button>
       <label class="inline small">Knee/heel pain <select data-act-change="pain" data-i="${ii}">${Array.from({ length: 11 }, (_, k) => `<option ${k === (it.pain || 0) ? 'selected' : ''}>${k}</option>`).join('')}</select>/10</label></div>
+      ${exToolsHtml(it.ex, ii)}
       ${it.pain > painLimit ? `<p class="small warn">Pain above ${painLimit}/10: stop this exercise today and tap ⇄ Swap. It will be flagged in your history.</p>` : ''}
     </section>`;
   }).join('')}
@@ -178,6 +182,7 @@ export function renderSession(_p, rerender) {
 
   const mutate = (fn) => update((s) => fn(s.active));
   const mount = (root) => {
+    mountGym(root, rerender);
     root.oninput = (e) => {
       const t = e.target;
       if (t.dataset.k) mutate((x) => { x.items[+t.dataset.i].sets[+t.dataset.s][t.dataset.k] = t.value; });

@@ -3,6 +3,7 @@ import { trendSeries, ymd, addDays } from './calc.js';
 import { targets, currentKg, weeklyRateKg, recalcStatus, applyRecalc } from './targets.js';
 import { esc, n0, n1, delegate, lineChart, toast, field } from './ui.js';
 import { prettyDate } from './food.js';
+import { plateauHtml, mountGym } from './gymtools.js';
 import { goalCard, mountGoal } from './goal.js';
 
 let range = 90;
@@ -62,6 +63,7 @@ export function renderProgress(params, rerender) {
   </section>
   <div class="row gap link-row"><a class="card cta grow" href="#/review"><span>📅 Weekly review</span><span>›</span></a><a class="card cta grow" href="#/photos"><span>📸 Photos</span><span>›</span></a></div>
   ${weightWarnings().map((w) => `<p class="card banner warn small">${esc(w)}</p>`).join('')}
+  ${plateauHtml()}
   <section class="card">
     <div class="row between"><h2>Weight</h2><div class="chips">${[[30, '30d'], [90, '90d'], [0, 'All']].map(([v, l]) => `<button class="chip ${range === v ? 'on' : ''}" data-act="range" data-v="${v}">${l}</button>`).join('')}</div></div>
     <div class="stats"><div><b>${kg ? n1(kg) : '–'}</b><small>trend kg</small></div><div><b>${r == null ? '–' : (r > 0 ? '+' : '') + n1(r)}</b><small>kg / week</small></div><div><b>${kg && goal ? n1(kg - goal) : '–'}</b><small>kg to ${goal ?? '?'}</small></div></div>
@@ -74,7 +76,7 @@ export function renderProgress(params, rerender) {
   <section class="card"><h2>Recent entries</h2>
     ${[...st.weights].reverse().slice(0, 10).map((w) => `<div class="row between li"><span>${prettyDate(w.date)}</span><span>${n1(w.v)} kg ${(st.waists.find((x) => x.date === w.date) || {}).v ? `· ${n1(st.waists.find((x) => x.date === w.date).v)} cm` : ''}</span><button class="btn icon ghost sm" data-act="del" data-d="${w.date}" aria-label="Delete">✕</button></div>`).join('') || '<p class="muted small">None yet.</p>'}
   </section>`;
-  const mount = (root) => { mountLog(root); mountGoal(root); delegate(root, {
+  const mount = (root) => { mountLog(root); mountGoal(root); mountGym(root, rerender); delegate(root, {
     log: () => {
       const d = root.querySelector('.d').value || end;
       const w = parseFloat(root.querySelector('.w').value);

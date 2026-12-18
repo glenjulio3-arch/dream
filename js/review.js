@@ -9,6 +9,7 @@ import { esc, n0, n1, delegate, toast } from './ui.js';
 import { MEALS } from './food.js';
 import { allPhotos } from './photos.js';
 import { weekStats, defaultWeek, aiPrompt, mondayOf } from './reviewcore.js';
+import { stalledLifts, weightPlateau } from './gymcore.js';
 import { Pdf, A4, wrap } from './pdf.js';
 
 const fmt = (d, o = { day: 'numeric', month: 'short' }) => parseYmd(d).toLocaleDateString('en-GB', o);
@@ -23,6 +24,8 @@ async function stats(ws) {
     w: weekStats(st, ws, {
       today: ymd(), targetFor, lossKgWk: targets()?.lossKgWk, workoutGoal: weeklyGoal(st.program?.days).workouts,
       mealPhotos: meal.length, lastProgressPhoto: prog[prog.length - 1] || null,
+      stalled: stalledLifts(st.sessions, ymd()).map((id) => exById(id)?.name || id),
+      weightFlat: targets() ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal }) : null,
     }),
     photos: meal,
   };
