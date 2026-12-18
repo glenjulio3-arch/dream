@@ -173,23 +173,27 @@ details summary { padding: 8px 0; color: var(--acc); }
 @font-face { font-family: "Chakra Petch"; src: url(../fonts/chakra-petch-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
 .sigil { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.12em; }
 .avatar.emblem .sigil { width: 70%; height: 70%; color: var(--acc); }
-.emblem.huge .sigil { width: 96px; height: 96px; color: var(--acc); }
+.emblem.huge .sigil { width: 120px; height: 120px; color: var(--acc); }
 /* subtle + full: heading font for titles and big numbers, cut corners on game parts */
 html:not([data-skin="plain"]) :is(h1, h2, .big, .stats b, .nutrow b, .wk, .streak, .rpg-h b, .levelup h2, #nav a) { font-family: var(--hfont); font-weight: 600; letter-spacing: .02em; font-variant-numeric: tabular-nums; }
 html:not([data-skin="plain"]) :is(.card.rpg, .btn.primary, .badge.got, .card.cta) { border-radius: 2px; clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
 html:not([data-skin="plain"]) .btn.primary:focus-visible { outline: 0; box-shadow: inset 0 0 0 3px var(--acc-ink); }
-html:not([data-skin="plain"]) .card.rpg { position: relative; background-image: var(--scales), linear-gradient(160deg, #0f2a26, #0d1f1e 60%, #111a1d); background-size: 24px 12px, cover; }
+html:not([data-skin="plain"]) .card.rpg { position: relative; background-image: linear-gradient(180deg, rgba(13,31,30,0) 0, rgba(13,31,30,.6) 55%, rgba(13,31,30,.75)), var(--scales), linear-gradient(160deg, #0f2a26, #0d1f1e 60%, #111a1d); background-size: cover, 16px 20px, cover; }
 html:not([data-skin="plain"]) :is(.avatar, .rankimg) { border-radius: 4px; }
 html:not([data-skin="plain"]) .card.rpg h3 { font-family: var(--hfont); letter-spacing: .14em; }
-html:not([data-skin="plain"]) .xpbar b { background: linear-gradient(90deg, #8a6d2c, var(--brass)); }
+html:not([data-skin="plain"]) .xpbar b { background: var(--scales-dark) 0 0 / 8px 10px, linear-gradient(90deg, #8a6d2c, var(--brass)); }
+html:not([data-skin="plain"]) .xpbar { height: 12px; }
 html:not([data-skin="plain"]) .toast { background: #0f1e20; color: var(--text); border: 1px solid var(--edge); border-left: 3px solid var(--brass); border-radius: 4px; font-family: var(--hfont); letter-spacing: .02em; }
-html:not([data-skin="plain"]) #nav a.on::before { content: ""; position: absolute; top: 0; left: calc(50% - 14px); width: 28px; height: 2px; background: var(--acc); }
+html:not([data-skin="plain"]) #nav a.on::before { content: ""; position: absolute; top: 0; left: calc(50% - 7px); width: 14px; height: 7px; background: var(--acc); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 #nav a { position: relative; }
-:root { --scales: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12a12 12 0 0 1 12-12a12 12 0 0 1 12 12M-12 12a12 12 0 0 1 12-6M12 6a12 12 0 0 1 12 6' fill='none' stroke='%233ec9b0' stroke-opacity='.06'/%3E%3C/svg%3E"); }
+:root { --scales: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='.1' r='1'%3E%3Cstop offset='0' stop-color='%233ec9b0' stop-opacity='0.12'/%3E%3Cstop offset='.8' stop-color='%233ec9b0' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29' stroke='%233ec9b0' stroke-opacity='0.2' stroke-width='.9'%3E%3Cpath d='M-8 0Q-8 8 0 11Q8 8 8 0M8 0Q8 8 16 11Q24 8 24 0'/%3E%3Cpath d='M0 10Q0 18 8 21Q16 18 16 10'/%3E%3Cpath d='M-8 20Q-8 28 0 31Q8 28 8 20M8 20Q8 28 16 31Q24 28 24 20'/%3E%3C/g%3E%3C/svg%3E"); --scales-faint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='.1' r='1'%3E%3Cstop offset='0' stop-color='%233ec9b0' stop-opacity='0.05'/%3E%3Cstop offset='.8' stop-color='%233ec9b0' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29' stroke='%233ec9b0' stroke-opacity='0.09' stroke-width='.9'%3E%3Cpath d='M-8 0Q-8 8 0 11Q8 8 8 0M8 0Q8 8 16 11Q24 8 24 0'/%3E%3Cpath d='M0 10Q0 18 8 21Q16 18 16 10'/%3E%3Cpath d='M-8 20Q-8 28 0 31Q8 28 8 20M8 20Q8 28 16 31Q24 28 24 20'/%3E%3C/g%3E%3C/svg%3E"); --scales-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='20'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.5' cy='.1' r='1'%3E%3Cstop offset='0' stop-color='%23000000' stop-opacity='0'/%3E%3Cstop offset='.8' stop-color='%23000000' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cg fill='url%28%23g%29' stroke='%23000000' stroke-opacity='0.35' stroke-width='.9'%3E%3Cpath d='M-8 0Q-8 8 0 11Q8 8 8 0M8 0Q8 8 16 11Q24 8 24 0'/%3E%3Cpath d='M0 10Q0 18 8 21Q16 18 16 10'/%3E%3Cpath d='M-8 20Q-8 28 0 31Q8 28 8 20M8 20Q8 28 16 31Q24 28 24 20'/%3E%3C/g%3E%3C/svg%3E"); }
 /* full: the same look on every card, faint scale texture behind everything, ruled headings */
-html[data-skin="full"] body { background-image: var(--scales); background-size: 24px 12px; }
+html[data-skin="full"] body { background-image: var(--scales-faint); background-size: 16px 20px; }
 html[data-skin="full"] .card { border-radius: 2px; border: 1px solid #1a2c30; clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut)); }
 html[data-skin="full"] .card h2 { text-transform: uppercase; font-size: .92rem; letter-spacing: .12em; color: var(--steel); border-bottom: 1px solid var(--line); padding-bottom: 6px; }
 html[data-skin="full"] .top { border-bottom: 1px solid var(--line); margin-bottom: 10px; background: linear-gradient(var(--bg), var(--bg)) padding-box; }
 html[data-skin="full"] .top h1 { text-transform: uppercase; letter-spacing: .08em; }
 html[data-skin="full"] .btn, html[data-skin="full"] input, html[data-skin="full"] select { border-radius: 3px; }
+html:not([data-skin="plain"]) .sheet { border-top: 2px solid var(--edge); background-image: linear-gradient(var(--card), var(--card)); }
+html:not([data-skin="plain"]) .levelup .emblem { background: var(--scales) 0 0 / 16px 20px; border-radius: 4px; padding: 10px 0; }
+.sheet .levelup h2 { padding-right: 0; }
