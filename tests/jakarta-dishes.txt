@@ -1,0 +1,202 @@
+# Coverage check: each line must return at least one food in search (see tests/foods.test.mjs).
+nasi mandi
+nasi mandhi
+nasi kebuli
+nasi biryani
+briyani
+kambing guling
+gulai kambing
+sate kambing
+martabak telur
+martabak manis
+roti maryam
+roti canai
+kebab
+shawarma
+hummus
+falafel
+nasi padang
+rendang
+gulai ayam
+ayam pop
+dendeng balado
+gulai otak
+gulai tunjang
+gulai nangka
+sayur nangka
+daun singkong
+perkedel
+telur balado
+terong balado
+sambal ijo
+ayam bakar padang
+soto padang
+sate padang
+nasi uduk
+kerak telor
+soto betawi
+gado-gado
+ketoprak
+asinan betawi
+nasi ulam
+semur jengkol
+semur daging
+laksa betawi
+gabus pucung
+sayur asem
+pecel lele
+ayam penyet
+ayam geprek
+ayam bakar
+ayam goreng kremes
+bebek goreng
+nasi pecel
+pecel
+rawon
+soto ayam
+soto lamongan
+rujak cingur
+gudeg
+tahu gimbal
+lontong sayur
+lontong balap
+tahu tek
+tahu campur
+nasi rawon
+sate ayam
+sate madura
+sate kelinci
+tongseng
+tengkleng
+bakso
+mie ayam
+mie bakso
+bakso urat
+batagor
+siomay
+cilok
+seblak
+cireng
+cimol
+karedok
+lotek
+nasi timbel
+sayur lodeh
+tumis kangkung
+cap cay
+tinutuan
+bubur manado
+cakalang fufu
+ayam rica-rica
+woku
+paniki
+babi panggang
+bakmi
+kwetiau goreng
+nasi campur
+nasi hainam
+nasi ayam hainan
+bakpao
+lumpia
+pempek
+tekwan
+otak-otak
+mie aceh
+mie kocok
+mie celor
+nasi goreng kambing
+nasi goreng
+mie goreng
+indomie goreng
+indomie
+mi instan
+nasi kuning
+bubur ayam
+lontong
+ketupat
+opor ayam
+sambal goreng ati
+nasi liwet
+nasi bakar
+nasi tutug oncom
+oncom
+tempe mendoan
+tempe goreng
+tahu goreng
+tahu isi
+bakwan
+pisang goreng
+ubi goreng
+singkong goreng
+gorengan
+risoles
+lemper
+klepon
+onde-onde
+serabi
+kue cubit
+kue pancong
+es cendol
+es doger
+es campur
+es teler
+es kelapa
+es teh manis
+teh tarik
+kopi susu
+jus alpukat
+jus jeruk
+nasi telur
+telur dadar
+telur ceplok
+sop buntut
+sop iga
+konro
+coto makassar
+pallubasa
+sop kambing
+sop ayam
+nasi tim
+ayam kecap
+ikan bakar
+ikan goreng
+cumi goreng tepung
+udang goreng
+pepes ikan
+sate lilit
+ayam betutu
+babi guling
+nasi jinggo
+pizza
+burger
+spaghetti
+steak
+fried chicken
+chicken katsu
+ramen
+udon
+gyoza
+takoyaki
+okonomiyaki
+tteokbokki
+bibimbap
+kimchi jjigae
+korean fried chicken
+jjajangmyeon
+dimsum
+hakau
+siu mai
+char siu
+bebek peking
+mapo tofu
+butter chicken
+chicken tikka masala
+nasi briyani ayam
+dal
+naan
+samosa
+salad
+oatmeal
+roti bakar
+roti tawar
+sereal

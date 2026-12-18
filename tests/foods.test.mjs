@@ -68,3 +68,18 @@ test('fuzzy helpers', () => {
   assert.equal(data.editDistance('kitten', 'sitting'), 3);
   assert.equal(data.soundKey('bookenpoetjes'), data.soundKey('bokkenpoetjes'));
 });
+
+test('every common Jakarta dish in the coverage list is findable', () => {
+  const dishes = readFileSync(new URL('./jakarta-dishes.txt', import.meta.url), 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
+  const missing = dishes.filter((q) => !data.searchFoods(q).length);
+  assert.deepEqual(missing, []);
+});
+
+test('synonyms and partial matches', () => {
+  const top = (q) => data.searchFoods(q)[0]?.name || '';
+  assert.match(top('nasi mandhi'), /Nasi mandi/);
+  assert.match(top('nasi rawon'), /rawon/i);
+  assert.match(top('nasi briyani ayam'), /biryani/i);
+  assert.match(top('egg'), /Telur/);
+  assert.match(top('sop ayam'), /ayam/i);
+});
