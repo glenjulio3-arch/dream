@@ -3,6 +3,7 @@
 // Rules (research doc): reward logging, workouts, PRs and protein; never reward eating less;
 // weekly (not daily) streaks with shields; no XP is ever taken away.
 import { addDays, epley, parseYmd, trendSeries, ymd } from './calc.js';
+import { cardioGoalFor, OLD_MARCH_MIN, isCardioOnly } from './cardiocore.js';
 import { hash, OP_XP, OPS_ALL_XP, SALVAGE_XP, SECTOR_XP, SECTORS, opsForWeek, dropRarity, pickDrop, sectorPlan, STAT_POINTS, STATS, statLevel, itemById } from './gear.js';
 
 export const XP = {
@@ -120,12 +121,15 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   for (const s of sessions) {
     const done = (s.items || []).some((it) => (it.cardio ? it.done : (it.sets || []).some((x) => x.done)));
     if (!done) continue;
-    perDay[s.date] = (perDay[s.date] || 0) + 1;
+    const cardioOnly = isCardioOnly(s); // separate cardio log: minutes count, it is not a plan workout
     workoutDays[s.date] = true;
-    rec.workouts++;
     const wk = weekStart(s.date);
-    perWeek[wk] = (perWeek[wk] || 0) + 1;
-    const paidWorkout = perWeek[wk] <= WORKOUT_XP_PER_WEEK;
+    if (!cardioOnly) {
+      perDay[s.date] = (perDay[s.date] || 0) + 1;
+      rec.workouts++;
+      perWeek[wk] = (perWeek[wk] || 0) + 1;
+    }
+    const paidWorkout = !cardioOnly && perWeek[wk] <= WORKOUT_XP_PER_WEEK;
     if (paidWorkout) add(s.date, perDay[s.date] === 1 ? 'workout' : 'workout2', perDay[s.date] === 1 ? XP.workout : XP.workout2, s.name);
     let prs = 0, cardio = 0;
     for (const it of s.items || []) {
@@ -197,7 +201,8 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   const drops = []; // {date, seed, bonus} in order; resolved into items below
   for (let ws = weekStart(start); ws <= curWeek; ws = addDays(ws, 7)) {
     const list = opsForWeek(ws, swaps[ws] ?? null).map((op) => {
-      const need = op.need(goal);
+      const g = { ...goal, cardio: cardioGoalFor(st.cardioGoal, ws) ?? OLD_MARCH_MIN };
+      const need = op.need(g);
       let got = 0, doneOn = null;
       for (let i = 0; i < 7; i++) {
         const d = addDays(ws, i);
@@ -205,7 +210,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
         got += counters[op.key](d);
         if (!doneOn && got >= need) doneOn = d;
       }
-      return { id: op.id, text: op.text(goal), unit: op.unit || '', need, got: Math.min(got, need), doneOn };
+      return { id: op.id, text: op.text(g), unit: op.unit || '', need, got: Math.min(got, need), doneOn };
     });
     const done = list.filter((o) => o.doneOn).sort((a, b) => (a.doneOn < b.doneOn ? -1 : 1));
     done.forEach((o, i) => {

@@ -346,8 +346,16 @@ html:not([data-skin="plain"]) .gslot, html:not([data-skin="plain"]) .citem { bor
 @keyframes node-pulse { 50% { stroke-opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .smap .node.next circle, .loot .gear-ic.big { animation: none !important; } }
 
+/* weekly cardio goal */
+.bar.cardiobar b { background: var(--g-cardio); }
+.cardio-goal .row.between h2 { margin: 0; }
+label.radio { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+label.radio input[type="radio"] { width: 20px; height: 20px; min-height: 0; flex: 0 0 auto; accent-color: var(--acc); }
+.hrz { text-transform: capitalize; } .hrz-moderate { color: var(--g-legs); } .hrz-vigorous { color: var(--g-cardio); } .hrz-light, .hrz-very-light { color: var(--g-pull); } .hrz-near-max { color: var(--bad); }
+.ex .row label.inline input.min, .ex .row label.inline input.hr { width: 70px; }
+
 /* Food flags: Low value / Watch */
-.flag { display: inline-block; width: max-content; align-self: flex-start; font-size: 0.72rem; line-height: 1.2; padding: 1px 6px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+span.flag { display: inline-block; width: max-content; align-self: flex-start; font-size: 0.72rem; line-height: 1.2; padding: 1px 6px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
 .flag.low { background: rgba(230, 120, 40, 0.18); color: #f0a060; }
 .flag.watch { background: rgba(200, 180, 60, 0.15); color: #d8c56a; }
 .flagnote { border-left: 3px solid #d8c56a; padding: 6px 10px; margin: 6px 0; border-radius: 6px; background: rgba(200, 180, 60, 0.08); }
