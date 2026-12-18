@@ -1,0 +1,175 @@
+# Estimates (Claude, typical Jakarta recipe and portion; NOT official). Added after the 2026-12-18 coverage audit.
+# cui;name;unit;grams;kcal;protein;fat;carbs;aka
+ID;Nasi mandi kambing (rice + lamb);porsi;450;850;38;32;100;mandhi arab rice lamb goat timur tengah
+ID;Nasi mandi ayam;porsi;450;760;40;22;100;mandhi arab rice chicken timur tengah
+ID;Nasi mandi (rice only);porsi;250;400;7;10;70;mandhi arab rice
+ID;Nasi kebuli kambing;porsi;400;780;30;30;98;kabuli arab goat lamb
+ID;Nasi kebuli ayam;porsi;400;700;32;22;94;kabuli arab chicken
+ID;Nasi biryani kambing;porsi;400;760;30;28;98;briyani beriani mutton goat
+ID;Kambing guling;porsi;150;380;36;26;0;goat roast lamb
+ID;Kari kambing;mangkuk;250;420;24;30;12;gulai kari goat curry
+ID;Marak kambing (sup kambing Arab);mangkuk;350;300;24;18;10;marag goat soup arab
+ASIA;Kebab daging (wrap);buah;200;480;20;22;50;kebab turki doner beef wrap
+ASIA;Kebab ayam (wrap);buah;200;440;22;17;50;kebab turki chicken wrap
+ASIA;Shawarma ayam;buah;250;550;30;22;56;syawarma chicken wrap arab
+ASIA;Shawarma daging;buah;250;600;28;28;56;syawarma beef lamb wrap arab
+ASIA;Roti maryam (plain);lembar;100;330;6;15;43;roti canai prata cane
+ASIA;Roti maryam + kari kambing;porsi;250;560;20;30;50;roti canai cane curry
+ASIA;Hummus;sdm;30;50;2;3;4;humus chickpea
+ID;Nasi padang (rice, rendang, sayur, sambal);porsi;450;850;32;38;95;padang rendang
+ID;Nasi padang ayam pop;porsi;450;760;35;28;92;padang
+ID;Ayam pop;potong;120;250;28;14;2;padang chicken
+ID;Dendeng balado;porsi;60;250;18;16;9;padang beef jerky
+ID;Dendeng batokok;porsi;60;220;20;13;6;padang beef
+ID;Gulai otak;porsi;100;210;9;18;3;padang brain otak sapi
+ID;Gulai tunjang (kikil);porsi;120;260;16;20;4;padang kikil tendon
+ID;Gulai nangka;porsi;150;170;3;12;14;padang jackfruit
+ID;Gulai ikan kakap;porsi;200;300;26;20;5;padang fish curry
+ID;Gulai cincang;porsi;120;260;20;18;4;padang beef
+ID;Terong balado;porsi;100;140;1.5;11;10;eggplant padang
+ID;Sambal ijo (sambal hijau);sdm;15;35;0.3;3.3;1.5;padang green chili
+ID;Ayam bakar padang;potong;120;270;26;16;5;padang grilled chicken
+ID;Sate padang (10 tusuk + kuah + ketupat);porsi;350;560;30;22;60;satay padang
+ID;Paru goreng;potong;40;140;9;10;3;padang lung
+ID;Telur dadar padang;potong;100;260;12;20;8;telor dadar barendo padang omelette
+ID;Kerupuk kulit (jangek);genggam;20;110;10;7;1;jangek cracker skin
+ID;Kerak telor;buah;180;380;14;16;45;kerak telur betawi
+ID;Asinan betawi;porsi;300;250;7;12;29;asinan sayur betawi
+ID;Nasi ulam;porsi;300;480;14;14;72;betawi
+ID;Laksa betawi;mangkuk;400;450;18;20;48;betawi
+ID;Gabus pucung;mangkuk;300;260;28;12;8;ikan gabus betawi
+ID;Soto tangkar;mangkuk;350;380;22;26;12;betawi beef soup
+ID;Sop kaki kambing;mangkuk;350;400;24;30;8;soto kaki kambing betawi goat soup
+ID;Nasi uduk komplit (ayam goreng, telur, tempe, sambal);porsi;400;780;35;35;80;betawi
+ID;Bir pletok;gelas;250;100;0;0;25;betawi
+ID;Kue rangi;porsi;100;270;3;12;38;betawi
+ID;Ayam goreng kremes;potong;130;380;26;24;14;kremesan fried chicken
+ID;Soto lamongan;mangkuk;400;380;24;16;34;soto ayam koya
+ID;Tahu gimbal;porsi;350;550;20;26;58;semarang
+ID;Lontong sayur;porsi;400;420;10;20;50;labu siam
+ID;Lontong balap;porsi;400;450;16;18;55;surabaya
+ID;Lontong medan;porsi;400;480;14;22;56;medan
+ID;Tahu tek;porsi;350;480;18;26;44;tahu telor surabaya
+ID;Tahu campur;porsi;400;450;22;22;40;lamongan
+ID;Nasi rawon;porsi;450;620;28;22;76;rawon beef black soup
+ID;Sate madura (10 tusuk + lontong + bumbu kacang);porsi;300;520;30;24;45;sate ayam madura satay
+ID;Sate kelinci (10 tusuk);porsi;150;330;30;20;8;rabbit satay
+ID;Tongseng kambing;mangkuk;300;420;24;28;18;tongseng goat
+ID;Tengkleng kambing;mangkuk;350;400;26;28;10;tengkleng solo goat
+ID;Sate buntel;tusuk;100;280;18;22;3;solo goat satay
+ID;Nasi liwet solo;porsi;350;560;18;22;72;liwet
+ID;Bakmi jawa godhok (kuah);mangkuk;400;420;16;14;58;mie jawa rebus noodle
+ID;Bakmi jawa goreng;piring;350;560;18;22;72;mie jawa fried noodle
+ID;Brongkos;mangkuk;250;300;18;20;12;jogja
+ID;Garang asem ayam;porsi;250;280;24;16;10;chicken
+ID;Sego sambel;porsi;300;480;14;16;68;nasi sambal surabaya
+ID;Nasi krawu;porsi;300;520;22;18;66;gresik
+ID;Soto kudus;mangkuk;300;230;14;8;26;soto ayam
+ID;Soto babat;mangkuk;350;380;20;24;20;tripe soup
+ID;Sambal goreng krecek;porsi;80;150;6;11;7;krecek gudeg
+ID;Oseng mercon;porsi;150;380;18;32;5;jogja
+ID;Sambal goreng ati ampela;porsi;100;200;14;13;7;liver gizzard
+ID;Seblak;mangkuk;300;430;10;18;56;kerupuk bandung
+ID;Cilok (10 butir + bumbu kacang);porsi;150;330;6;10;54;aci bandung
+ID;Cimol;porsi;100;300;1;14;43;aci bandung
+ID;Lotek;porsi;300;380;14;18;40;sunda peanut sauce vegetables
+ID;Nasi timbel komplit (ayam, tahu, tempe, lalap, sambal);porsi;450;750;35;30;82;sunda
+ID;Nasi tutug oncom;porsi;300;460;12;14;72;sunda
+ID;Nasi liwet sunda;porsi;300;480;12;14;76;liwet sunda
+ID;Mie kocok bandung;mangkuk;450;450;24;16;52;mi kocok kikil
+ID;Soto bandung;mangkuk;350;220;16;10;16;lobak
+ID;Pepes ayam;bungkus;120;200;20;12;3;sunda chicken
+ID;Pepes tahu;bungkus;100;120;8;8;4;sunda tofu
+ID;Surabi oncom;buah;70;130;3;3;22;serabi sunda
+ID;Serabi kuah kinca;buah;100;210;3;7;34;surabi solo
+ID;Combro;buah;60;150;2;7;20;sunda singkong
+ID;Misro;buah;50;150;1;7;21;sunda singkong
+ID;Lalapan + sambal terasi;porsi;100;60;2;3;7;lalap sambal
+ID;Cakalang fufu (masak rica);porsi;100;220;26;12;3;cakalang asap skipjack manado
+ID;Ayam rica-rica;potong;150;330;28;22;5;rica manado chicken
+ID;Ayam woku;potong;150;300;27;19;5;woku manado chicken
+ID;Ikan woku belanga;porsi;200;280;32;15;5;woku manado fish
+ID;Nasi kuning manado (with cakalang);porsi;350;620;24;24;78;manado
+ID;Brenebon;mangkuk;300;300;14;12;34;manado kidney bean soup
+ID;Mie titi;piring;300;560;22;26;58;makassar
+ID;Coto makassar (+ ketupat);mangkuk;400;520;30;24;44;coto beef offal soup
+ID;Pallubasa;mangkuk;350;480;28;32;18;makassar
+ID;Sop saudara;mangkuk;350;380;24;24;16;makassar
+ID;Pisang epe;porsi;150;300;2;8;56;makassar banana
+ID;Pisang ijo;porsi;200;320;4;10;54;es pisang ijo makassar
+ID;Ayam betutu;porsi;200;380;34;24;6;bali chicken
+ID;Sate lilit ikan (5 tusuk);porsi;125;260;20;15;10;bali fish satay
+ID;Babi guling (with rice and lawar);porsi;400;780;32;40;72;bali pork
+ID;Nasi jinggo;bungkus;180;300;8;10;45;bali
+ID;Nasi campur bali;porsi;400;700;30;28;80;bali
+ID;Lawar;porsi;100;150;8;10;7;bali
+ID;Plecing kangkung;porsi;150;90;4;5;8;lombok water spinach
+ID;Soto medan;mangkuk;400;400;22;24;24;medan
+ID;Arsik ikan mas;porsi;200;300;30;17;6;batak fish
+ID;Mie gomak;piring;300;450;14;14;66;batak
+ID;Nasi goreng kambing;piring;350;720;24;30;88;nasgor kambing kebon sirih goat fried rice
+ID;Nasi goreng gila;piring;350;700;22;30;84;nasgor gila fried rice
+CN;Bakmi ayam pangsit (bakmi bangka);mangkuk;350;500;22;18;62;mie ayam bangka noodle
+CN;Kwetiau siram sapi;piring;450;560;22;20;72;kwetiau beef
+CN;Pangsit kuah;mangkuk;250;180;10;6;22;wonton soup
+CN;Ayam koloke (asam manis);porsi;200;440;24;22;36;kluyuk sweet sour chicken
+CN;Sapo tahu;porsi;300;330;20;20;18;claypot tofu
+CN;Ayam kecap;potong;150;320;26;18;12;chicken soy sauce
+CN;Udang goreng mentega;porsi;150;330;22;22;12;butter prawn shrimp
+CN;Cumi goreng tepung;porsi;150;380;20;20;30;calamari squid fried
+CN;Ikan asam manis;porsi;200;400;26;18;34;sweet sour fish
+CN;Bakso urat;mangkuk;350;380;22;20;28;meatball soup
+CN;Kepiting saus padang;porsi;250;400;30;22;20;crab
+CN;Bebek peking (3 wraps);porsi;150;380;18;22;28;peking duck
+ID;Nasi telur (nasi, telur ceplok, kecap);porsi;300;520;14;18;74;nasi telor egg rice
+ID;Ubi goreng;potong;50;100;0.6;4;16;fried sweet potato gorengan
+ID;Kue cubit;buah;15;50;1;2;7;
+ID;Kue pancong;buah;30;100;1.5;5;13;bandros
+ID;Es doger;gelas;300;350;4;12;56;
+ID;Es teler;mangkuk;350;420;5;18;60;
+ID;Es buah;mangkuk;300;220;1.5;3;48;fruit ice
+ID;Nasi bakar ayam suwir;bungkus;250;420;16;12;62;
+ID;Sop ayam bening;mangkuk;350;200;16;8;14;sup ayam chicken soup
+ID;Roti bakar bandung (coklat keju);porsi;150;520;12;22;68;toast
+ID;Telur gulung;tusuk;30;60;3;4;3;egg roll street
+ID;Sempol ayam;tusuk;40;100;4;5;10;
+ID;Sosis bakar;tusuk;50;140;5;11;5;sausage
+ID;Corndog mozzarella;buah;120;330;10;16;36;corn dog korean
+ID;Otak-otak (5 pcs + sambal);porsi;100;180;8;8;19;otak otak fish cake
+ID;Kupat tahu;porsi;350;450;16;18;56;ketupat tahu
+ID;Nasi kucing;bungkus;120;180;4;4;32;angkringan
+ID;Sate usus;tusuk;20;60;3;4;3;angkringan intestine
+ID;Sate ati ampela;tusuk;30;55;6;3;1;angkringan liver gizzard
+ID;Sate telur puyuh;tusuk;40;90;6;6;3;angkringan quail egg
+ID;Ayam bakar madu;potong;130;300;26;15;14;honey grilled chicken
+ID;Pecel ayam (ayam, nasi, lalap, sambal);porsi;400;720;32;30;80;
+ID;Lele goreng;ekor;100;240;18;16;6;catfish fried
+ID;Tahu bacem;potong;50;90;5;5;7;tofu
+ID;Tempe bacem;potong;50;120;7;6;10;
+ID;Bakwan jagung (perkedel jagung);buah;40;110;2;6;12;corn fritter gorengan
+ID;Kolak pisang;mangkuk;250;300;2;10;52;
+ID;Bubur sumsum;mangkuk;200;250;3;10;37;
+ID;Kerupuk putih;buah;10;50;0.5;2.5;6.5;cracker
+ID;Emping;genggam;20;100;2;4;14;melinjo
+ID;Rempeyek kacang;buah;25;130;3;8;12;peyek
+ID;Rice bowl ayam sambal matah;porsi;350;650;28;24;80;gofood grabfood
+ID;Dimsum mentai (4 pcs);porsi;120;320;12;20;24;mentai gofood
+ID;Bakso aci (baso aci);mangkuk;300;380;8;12;60;boci
+ID;Kerang hijau saus padang;porsi;250;280;22;14;16;mussel seafood
+JP;Chicken katsu curry rice;porsi;450;850;32;34;100;katsu kare
+JP;Gyoza (5 pcs);porsi;125;280;12;12;30;dumpling
+JP;Okonomiyaki;porsi;250;450;16;22;46;
+JP;Chicken karaage (5 pcs);porsi;150;400;26;24;18;
+KR;Jjajangmyeon;mangkuk;450;700;20;20;108;jajangmyeon black bean noodles
+KR;Jjamppong;mangkuk;600;600;30;20;72;jjampong spicy seafood noodle
+KR;Kimbap (1 roll);roll;230;380;12;10;60;gimbap
+KR;Ramyeon (Korean instant noodles);bungkus;120;500;10;16;80;ramyun shin
+KR;Odeng (fish cake skewer);tusuk;60;100;6;4;10;eomuk
+IN;Chicken tikka masala;porsi;250;400;30;24;14;
+WEST;Chicken steak (crispy, sauce, fries);porsi;400;850;40;44;72;waroeng steak
+WEST;Beef steak sirloin (sauce, fries);porsi;400;850;48;46;56;
+WEST;Spaghetti aglio olio;porsi;300;520;14;20;70;pasta
+WEST;Chicken cordon bleu;potong;150;400;28;24;18;
+WEST;Fish and chips;porsi;350;800;32;44;68;
+WEST;Croffle;buah;70;290;4;17;30;
+WEST;Smash burger (double, cheese);buah;250;700;38;42;40;

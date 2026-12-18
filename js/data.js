@@ -95,6 +95,31 @@ function hayOf(f) {
   return h;
 }
 
+// Words that mean the same thing (Indonesian/English, spelling variants). A query word matches any of its group.
+const SYN_GROUPS = [
+  ['ayam', 'chicken'], ['sapi', 'beef'], ['kambing', 'goat', 'lamb', 'mutton', 'domba'], ['ikan', 'fish'],
+  ['udang', 'shrimp', 'prawn'], ['cumi', 'squid', 'calamari', 'sotong'], ['telur', 'telor', 'egg'], ['nasi', 'rice'],
+  ['mie', 'mi', 'mee', 'bakmi', 'noodle'], ['babi', 'pork'], ['bebek', 'duck'], ['tahu', 'tofu'], ['kentang', 'potato'],
+  ['sup', 'sop', 'soup'], ['goreng', 'fried'], ['bakar', 'grilled', 'panggang'], ['rebus', 'boiled'], ['kukus', 'steamed'],
+  ['biryani', 'briyani', 'beriani'], ['mandi', 'mandhi'], ['kebuli', 'kabuli'], ['sate', 'satay', 'satai'],
+  ['kopi', 'coffee'], ['teh', 'tea'], ['susu', 'milk'], ['jus', 'juice'], ['pisang', 'banana'], ['keju', 'cheese'],
+  ['roti', 'bread'], ['sayur', 'vegetable'], ['jagung', 'corn'], ['bubur', 'porridge', 'congee'], ['kepiting', 'crab'],
+  ['kerang', 'clam', 'mussel'], ['serabi', 'surabi'], ['kwetiau', 'kwetiaw', 'kway teow'], ['bakso', 'baso', 'meatball'],
+  ['dimsum', 'dim sum'], ['shawarma', 'syawarma'], ['tempe', 'tempeh'], ['kari', 'curry'], ['manis', 'sweet'],
+];
+const SYN = new Map();
+for (const g of SYN_GROUPS) for (const w of g) SYN.set(w, g);
+// Too common to decide a match on their own when falling back to partial matches.
+const WEAK = new Set(['nasi', 'rice', 'ayam', 'chicken', 'es', 'kue', 'sup', 'sop', 'soup', 'goreng', 'fried', 'mie', 'mi', 'dan', 'with', 'pakai', 'porsi']);
+
+function hit(all, w) {
+  for (const alt of SYN.get(w) || [w]) {
+    const i = all.indexOf(alt);
+    if (i >= 0) return all[i - 1] === ' ' ? 2 : 1;
+  }
+  return 0;
+}
+
 export function searchFoods(q, cuisine = '', limit = 60) {
   const qs = norm(q).split(/\s+/).filter(Boolean);
   const recentIds = get().recent;
@@ -115,20 +140,34 @@ export function searchFoods(q, cuisine = '', limit = 60) {
     let s = 0;
     let ok = true;
     for (const w of qs) {
-      const i = h.all.indexOf(w);
-      if (i < 0) { ok = false; break; }
-      if (h.all[i - 1] === ' ') s += 1; // word start
+      const m = hit(h.all, w);
+      if (!m) { ok = false; break; }
+      if (m === 2) s += 1; // word start
     }
     if (!ok) continue;
-    if (h.name.startsWith(qs[0])) s += 3;
+    if ((SYN.get(qs[0]) || [qs[0]]).some((a) => h.name.startsWith(a))) s += 3;
     if (recent.has(f.id)) s += 4;
     s += f._rank ?? 3; // my foods / core list first, then chains, TKPI, USDA
     s -= Math.min(h.name.length, 80) / 40; // shorter, more generic names first
     scored.push([s, f]);
   }
+  if (!scored.length && qs.length > 1) scored.push(...partial(list, qs));
   if (!scored.length) scored.push(...fuzzy(list, qs, new Set(scored.map((x) => x[1]))));
   scored.sort((a, b) => b[0] - a[0]);
   return scored.slice(0, limit).map((x) => x[1]);
+}
+
+// ---- No food has every word: show the ones missing only one word, as long as a distinctive word matched
+// (e.g. "nasi rawon" -> Rawon, "nasi briyani ayam" -> Chicken biryani). ----
+function partial(list, qs) {
+  const out = [];
+  for (const f of list) {
+    const h = hayOf(f);
+    let n = 0, strong = false;
+    for (const w of qs) if (hit(h.all, w)) { n++; if (!WEAK.has(w)) strong = true; }
+    if (strong && n >= qs.length - 1) out.push([n - qs.length + (f._rank ?? 3) - Math.min(h.name.length, 80) / 40, f]);
+  }
+  return out;
 }
 
 // ---- Misspelling-tolerant fallback (e.g. "bookenpoetjes" -> "bokkenpootjes") ----

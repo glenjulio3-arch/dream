@@ -87,6 +87,13 @@ def chains():
             'per100': per100(g, float(k), float(p), float(f), float(c)), 'units': [{'u': unit, 'g': g}],
             'src': {'type': 'est', 'label': 'Estimate (typical recipe and piece size, not official)'},
         })
+    for cui, name, unit, g, k, p, f, c, aka in rows(os.path.join(SRC, 'dishes_est.txt')):
+        g = float(g)
+        out.append({
+            'id': 'est_' + slug(name), 'name': name, 'aka': aka.lower(), 'cui': cui,
+            'per100': per100(g, float(k), float(p), float(f), float(c)), 'units': [{'u': unit, 'g': g}],
+            'src': {'type': 'est', 'label': 'Estimate (typical Jakarta recipe and portion, not official)'},
+        })
     return out
 
 
