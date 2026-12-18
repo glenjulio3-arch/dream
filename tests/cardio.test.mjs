@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardioGoalFor, rampWeek, cardioMinutes, CARDIO_DEFAULT, RAMP_EXAMPLE, hrZone } from '../js/cardiocore.js';
+import { cardioGoalFor, rampWeek, cardioMinutes, CARDIO_DEFAULT, RAMP_EXAMPLE, hrZone, targetHr } from '../js/cardiocore.js';
 import { computeRpg } from '../js/rpgcore.js';
 import { weekStats } from '../js/reviewcore.js';
 import { addDays } from '../js/calc.js';
@@ -60,7 +60,13 @@ test('default goal is a flat 150 min (WHO minimum)', () => {
 });
 
 test('HR zone: 145 bpm at age 27 = 75% of est. max 193 = moderate (ACSM 64-76%)', () => {
-  assert.deepEqual(hrZone(145, 27), { pct: 75, max: 193, zone: 'moderate' });
+  assert.deepEqual(hrZone(145, 27), { pct: 75, max: 193, zone: 'moderate', of: 'max' });
+  // Karvonen with resting 70: reserve 123; 145 bpm = 61% of reserve = vigorous
+  assert.deepEqual(hrZone(145, 27, 70), { pct: 61, max: 193, zone: 'vigorous', of: 'reserve' });
+  assert.deepEqual(targetHr(27).moderate, [124, 147]);
+  assert.deepEqual(targetHr(27, 70).moderate, [119, 143]);
+  assert.deepEqual(targetHr(27, 70).vigorous, [144, 173]);
+  assert.equal(targetHr(27, 20).method, 'max');
   assert.equal(hrZone(155, 27).zone, 'vigorous');
   assert.equal(hrZone(0, 27), null);
 });

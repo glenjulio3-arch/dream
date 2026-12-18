@@ -61,8 +61,6 @@ test('double progression', () => {
   assert.equal(up.w, 42.5); assert.equal(up.reps, 8);
   const same = suggestNext(slot, [{ w: 40, reps: 12 }, { w: 40, reps: 10 }, { w: 40, reps: 9 }]);
   assert.equal(same.w, 40); assert.equal(same.reps, 10);
-  const pain = suggestNext(slot, [{ w: 40, reps: 12 }], { pain: 5, painLimit: 3 });
-  assert.ok(pain.flag); assert.equal(pain.w, 32);
 });
 
 test('nutrients scale by grams', () => {

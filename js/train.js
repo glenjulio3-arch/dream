@@ -7,15 +7,24 @@ import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
 import { exToolsHtml, trainToolsHtml, mountGym } from './gymtools.js';
 import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
-import { cardioCard, cardioActions } from './cardio.js';
+import { cardioCard, cardioActions, targetLine, impactTag } from './cardio.js';
 
 // Group colour chip, e.g. "Legs · Machine".
 export const exChip = (ex) => `<i class="gchip g-${exGroup(ex)}">${EX_GROUPS[exGroup(ex)].label}</i>`;
 
+// Key points (do) and common mistakes (don't), folded so the set inputs stay close.
+export function formTips(ex, open = false) {
+  if (!ex.keys?.length) return '';
+  return `<details class="form-tips" ${open ? 'open' : ''}><summary>Form tips: ${ex.keys.length} key points, ${ex.mistakes.length} common mistakes</summary>
+    <ul class="tips do">${ex.keys.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>
+    <ul class="tips dont">${ex.mistakes.map((k) => `<li>${esc(k)}</li>`).join('')}</ul></details>`;
+}
+
 // Start/end pictures + where to find it. Tap opens the full guide.
 function exPics(ex) {
   return `<a class="ex-pics" href="#/guide/${ex.id}" aria-label="How to do ${esc(ex.name)}">${ex.imgs.map((src, i) => `<img src="${src}" alt="${esc(ex.name)}: ${i ? 'end' : 'start'} position" loading="lazy">`).join('')}</a>
-    <p class="small look">${exChip(ex)} <span class="muted">${esc(equipLabel(ex))}</span><br>📍 ${esc(LOOK_FOR[ex.id] || '')}</p>`;
+    <p class="small look">${exChip(ex)} ${ex.kind === 'cardio' ? impactTag(ex) : ''} <span class="muted">${esc(equipLabel(ex))}</span><br>📍 ${esc(LOOK_FOR[ex.id] || '')}</p>
+    ${formTips(ex)}`;
 }
 
 function prog() { return get().program; }
@@ -50,7 +59,7 @@ export function lastPerformance(exId, beforeId = null) {
     const it = s.items.find((x) => x.ex === exId && !x.cardio);
     if (it) {
       const sets = it.sets.filter((x) => x.done && +x.reps > 0);
-      if (sets.length) return { sets, pain: it.pain || 0, date: s.date };
+      if (sets.length) return { sets, date: s.date };
     }
   }
   return null;
@@ -72,14 +81,13 @@ function startSession(dayIdx) {
   const p = prog();
   const day = days()[dayIdx];
   const deload = inDeload();
-  const painLimit = get().profile?.painLimit ?? 3;
   const items = day.slots.map((slot, si) => {
     const ex = slotExercise(p.days, dayIdx, si, slot);
     if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
     const last = lastPerformance(ex);
-    const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
+    const sg = suggestNext(slot, last?.sets);
     const n = deload ? Math.ceil(slot.sets / 2) : slot.sets;
-    return { ex, slot: si, pain: 0, sets: Array.from({ length: n }, () => ({ w: sg.w ?? '', reps: '', done: false })) };
+    return { ex, slot: si, sets: Array.from({ length: n }, () => ({ w: sg.w ?? '', reps: '', done: false })) };
   });
   update((s) => { s.active = { id: uid(), date: ymd(), days: p.days, dayIdx, name: day.name, deload, items }; });
   location.hash = '#/session';
@@ -108,8 +116,7 @@ export function renderTrain() {
   <section class="card"><h2>History</h2>
     ${hist.length ? hist.map((s) => {
       const vol = s.items.reduce((a, it) => a + (it.sets || []).filter((x) => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.reps || 0), 0), 0);
-      const flags = s.items.filter((it) => it.pain > (st.profile?.painLimit ?? 3)).length;
-      return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}${flags ? ` · ⚠️ ${flags} pain flag${flags > 1 ? 's' : ''}` : ''}</small></span>${s.kind === 'cardio' ? `<span>${n0(s.items.reduce((a, it) => a + (+it.min || 0), 0))}<small class="muted">min</small></span>` : `<span>${n0(vol)}<small class="muted">kg vol.</small></span>`}</button>`;
+      return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}</small></span>${s.kind === 'cardio' ? `<span>${n0(s.items.reduce((a, it) => a + (+it.min || 0), 0))}<small class="muted">min</small></span>` : `<span>${n0(vol)}<small class="muted">kg vol.</small></span>`}</button>`;
     }).join('') : '<p class="muted small">No workouts yet.</p>'}
   </section>`;
   const mount = (root) => {
@@ -139,7 +146,7 @@ function setsSummary(it) {
 function viewSession(id) {
   const s = get().sessions.find((x) => x.id === id);
   sheet(`<h2>${esc(s.name)} · ${prettyDate(s.date)}</h2>
-    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min${it.hr ? ` · avg ${it.hr} bpm` : ''}` : setsSummary(it)}${it.pain ? ` · pain ${it.pain}/10` : ''}</small></div>`).join('')}
+    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min${it.hr ? ` · avg ${it.hr} bpm` : ''}` : setsSummary(it)}</small></div>`).join('')}
     <button class="btn danger sm" data-act="del">Delete this workout</button>`,
   (el, close) => delegate(el, {
     del: () => { if (!confirm('Delete this workout?')) return; update((st) => { st.sessions = st.sessions.filter((x) => x.id !== id); }); close(); location.reload(); },
@@ -150,11 +157,10 @@ export function renderSession(_p, rerender) {
   const st = get();
   const a = st.active;
   if (!a) { location.hash = '#/train'; return { html: '' }; }
-  const painLimit = st.profile?.painLimit ?? 3;
   const day = PROGRAMS[a.days].days[a.dayIdx];
   const html = `
   <header class="top"><a class="icon" href="#/train">‹</a><h1>${esc(a.name)}</h1><span></span></header>
-  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank. If a knee or heel hurts more than ' + painLimit + '/10, log it and swap.</p>'}
+  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank.</p>'}
   ${a.items.map((it, ii) => {
     const ex = exById(it.ex);
     const slot = day.slots[it.slot];
@@ -164,11 +170,11 @@ export function renderSession(_p, rerender) {
         <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
         <label class="inline">Avg HR <input type="number" inputmode="numeric" class="hr" data-i="${ii}" value="${it.hr || ''}" placeholder="opt."></label>
         <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
-        <p class="small muted">Moderate pace: you can still talk. Heart rate from your watch or the machine (optional).</p></section>`;
+        ${targetLine()}</section>`;
     }
     const last = lastPerformance(it.ex);
-    const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
-    return `<section class="card ex g-${exGroup(ex)} ${it.pain > painLimit ? 'flag' : ''}">
+    const sg = suggestNext(slot, last?.sets);
+    return `<section class="card ex g-${exGroup(ex)}">
       <div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
       ${exPics(ex)}
       <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${ex.id === 'plank' ? ' sec' : ''} · last: ${last ? setsSummary({ sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
@@ -176,10 +182,8 @@ export function renderSession(_p, rerender) {
         <input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">
         <input type="number" inputmode="numeric" placeholder="${ex.id === 'plank' ? 'sec' : 'reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps}">
         <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
-      <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button>
-      <label class="inline small">Knee/heel pain <select data-act-change="pain" data-i="${ii}">${Array.from({ length: 11 }, (_, k) => `<option ${k === (it.pain || 0) ? 'selected' : ''}>${k}</option>`).join('')}</select>/10</label></div>
+      <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button></div>
       ${exToolsHtml(it.ex, ii)}
-      ${it.pain > painLimit ? `<p class="small warn">Pain above ${painLimit}/10: stop this exercise today and tap ⇄ Swap. It will be flagged in your history.</p>` : ''}
     </section>`;
   }).join('')}
   <div class="row gap pad"><button class="btn primary grow" data-act="finish">Finish workout</button><button class="btn danger" data-act="discard">Discard</button></div>`;
@@ -192,10 +196,6 @@ export function renderSession(_p, rerender) {
       if (t.dataset.k) mutate((x) => { x.items[+t.dataset.i].sets[+t.dataset.s][t.dataset.k] = t.value; });
       if (t.classList.contains('min')) mutate((x) => { x.items[+t.dataset.i].min = +t.value || 0; });
       if (t.classList.contains('hr')) mutate((x) => { const v = Math.round(+t.value || 0); x.items[+t.dataset.i].hr = v >= 40 && v <= 230 ? v : null; });
-    };
-    root.onchange = (e) => {
-      const t = e.target;
-      if (t.dataset.actChange === 'pain') { mutate((x) => { x.items[+t.dataset.i].pain = +t.value; }); rerender(); }
     };
     delegate(root, {
       done: (b) => {
@@ -223,7 +223,7 @@ function openSwap(ii, rerender) {
   const slotEx = PROGRAMS[a.days].days[a.dayIdx].slots[it.slot].ex;
   const opts = [...new Set([slotEx, ...exById(slotEx).swaps, ...cur.swaps])].filter((x) => x !== it.ex);
   sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">Pick a knee/foot-friendly alternative. Your choice sticks for this slot until you change it.</p>
-    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
+    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${e.kind === 'cardio' ? impactTag(e) : exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
   (el, close) => delegate(el, {
     pick: (b) => {
       const id = b.dataset.id;

@@ -116,15 +116,12 @@ export function sumEntries(entries) {
 
 // ---------- training ----------
 // Double progression. slot: {sets, lo, hi, inc}. last: [{w, reps}] working sets of the latest session.
-export function suggestNext(slot, last, { pain = 0, painLimit = 3 } = {}) {
+export function suggestNext(slot, last) {
   if (!last || !last.length) {
     return { w: null, reps: slot.lo, note: 'First time: pick a light weight you could lift 3+ more reps with. Start easy.' };
   }
   const w = Math.max(...last.map((s) => +s.w || 0));
   const top = last.filter((s) => (+s.w || 0) === w);
-  if (pain > painLimit) {
-    return { w: w ? Math.round(w * 0.8 * 2) / 2 : null, reps: slot.lo, note: `Pain ${pain}/10 last time: drop ~20% or tap Swap.`, flag: true };
-  }
   const allTop = top.length >= slot.sets && top.every((s) => (+s.reps || 0) >= slot.hi);
   if (allTop) return { w: +(w + slot.inc).toFixed(2), reps: slot.lo, note: `Hit ${slot.hi} reps on every set: add ${slot.inc} kg.`, up: true };
   const minReps = Math.min(...top.map((s) => +s.reps || 0));
