@@ -20,7 +20,11 @@ test('every exercise has a group, a "look for" line and two pictures', () => {
   for (const e of exercises) {
     assert.ok(['legs', 'push', 'pull', 'core', 'cardio'].includes(exGroup(e)), e.id);
     assert.ok(LOOK_FOR[e.id], `look-for missing: ${e.id}`);
-    assert.equal(e.imgs.length, 2, e.id);
+    assert.ok(e.keys?.length >= 2 && e.mistakes?.length >= 2, `form tips missing: ${e.id}`);
+    if (e.kind === 'cardio') assert.ok(['low', 'high'].includes(e.impact), `impact missing: ${e.id}`);
+    for (const s of e.swaps) assert.ok(exercises.some((x) => x.id === s), `bad swap ${e.id} -> ${s}`);
+    assert.equal(e.imgs.length, e.kind === 'cardio' ? e.imgs.length : 2, e.id);
+    assert.ok(e.kind === 'cardio' || e.imgs.length === 2, e.id);
   }
 });
 
@@ -55,4 +59,10 @@ test('goalPlan: weekly target from last Sunday trend', () => {
   const g3 = goalPlan({ weights, profile: { ...profile, ratePct: 0 }, today: '2026-12-18' });
   assert.equal(g3.planDate, null);
   assert.equal(goalPlan({ weights: [{ date: '2026-12-01', v: 74 }], profile, today: '2026-12-18' }).reached, true);
+});
+
+test('high-impact cardio is marked (running, jump rope, step mill); main machines are low impact', () => {
+  const hi = exercises.filter((e) => e.impact === 'high').map((e) => e.id).sort();
+  assert.deepEqual(hi, ['jump_rope', 'step_mill', 'treadmill_jog', 'treadmill_run']);
+  for (const id of ['elliptical', 'bike', 'recumbent', 'rower', 'swim']) assert.equal(exercises.find((e) => e.id === id).impact, 'low');
 });

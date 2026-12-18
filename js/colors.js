@@ -92,9 +92,22 @@ export const LOOK_FOR = {
   elliptical: 'Cardio area: elliptical cross-trainer (moving handles and foot pedals).',
   bike: 'Cardio area: upright exercise bike.',
   recumbent: 'Cardio area: recumbent bike (seat with a backrest).',
+  rower: 'Cardio area: rowing machine (sliding seat, foot straps, handle on a chain or strap).',
+  incline_walk: 'Cardio area: treadmill. Raise the incline instead of the speed.',
+  stair_climber: 'Cardio area: stair climber (two foot pedals that sink as you step).',
+  arm_bike: 'Cardio or rehab corner: arm bike (handles you crank in circles, seat in front). Not every gym has one.',
+  air_bike: 'Cardio or functional area: air bike with a big fan wheel and moving handles.',
+  swim: 'Swimming pool (lap lanes).',
+  aqua_jog: 'Swimming pool, deep end (a float belt helps).',
+  outdoor_walk: 'Outdoors: park, track or mall loop.',
+  cycling: 'Outdoors: road or park bike path.',
+  step_mill: 'Cardio area: step mill (a small rotating staircase).',
+  treadmill_jog: 'Cardio area: treadmill.',
+  treadmill_run: 'Cardio area: treadmill.',
+  jump_rope: 'Open floor or functional area; bring or borrow a rope.',
 };
 
-const EQUIP = { machine: 'Machine', cable: 'Cable', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebells: 'Kettlebell / dumbbell', 'body only': 'Body weight' };
+const EQUIP = { other: 'Pool / outdoors', machine: 'Machine', cable: 'Cable', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebells: 'Kettlebell / dumbbell', 'body only': 'Body weight' };
 export const equipLabel = (ex) => EQUIP[ex?.equipment] || ex?.equipment || '';
 
 // ---------- contrast (WCAG 2.x) ----------

@@ -2,11 +2,23 @@
 import { get, update, uid } from './store.js';
 import { ymd } from './calc.js';
 import { weekStart } from './rpgcore.js';
-import { exById } from './data.js';
-import { CARDIO_DEFAULT, cardioGoalFor, rampWeek, cardioMinutes, hrZone } from './cardiocore.js';
+import { exercises } from './data.js';
+import { CARDIO_DEFAULT, cardioGoalFor, rampWeek, cardioMinutes, hrZone, targetHr } from './cardiocore.js';
 import { esc, n0, bar, sheet, toast, delegate, field } from './ui.js';
 
-const MACHINES = ['elliptical', 'bike', 'recumbent'];
+
+// Cardio options: low impact first (plantar fasciitis + knees), high impact last and marked.
+const cardioList = () => [...exercises().filter((e) => e.kind === 'cardio')].sort((a, b) => (a.impact === 'high') - (b.impact === 'high'));
+export const impactTag = (e) => (e?.impact === 'high' ? '<i class="ft imp-high">High impact</i>' : '<i class="ft imp-low">Low impact</i>');
+
+// "Target 124-147 bpm (moderate)" for this person. All numbers are estimates.
+export function targetLine() {
+  const p = get().profile || {};
+  const t = targetHr(p.age, p.restHr);
+  if (!t) return '';
+  const how = t.method === 'karvonen' ? `Karvonen: resting ${t.rest}, est. max ${t.max}` : `est. max ${t.max} = 220 − age; add your resting HR in More for a personal range`;
+  return `<p class="small hr-target">🎯 Target <b>${t.moderate[0]}-${t.moderate[1]} bpm</b> (moderate) · vigorous ${t.vigorous[0]}-${t.vigorous[1]}<br><span class="muted">${how}. Estimates: real max can differ by 10+ bpm.</span></p>`;
+}
 
 // The goal starts the first time the card is shown (this week, 150 min).
 function cfg() {
@@ -22,7 +34,7 @@ export function cardioWeek(today = ymd()) {
   let hm = 0, mm = 0;
   for (const s of get().sessions) if (s.date >= ws && s.date <= today) for (const it of s.items || []) if (it.cardio && it.done && +it.hr > 0) { hm += +it.hr * (+it.min || 0); mm += +it.min || 0; }
   const hr = mm ? Math.round(hm / mm) : null;
-  return { goal: cardioGoalFor(c, ws), done: cardioMinutes(get().sessions, ws), ramp: (c.weeks || 1) > 1 ? rampWeek(c, ws) : null, cfg: c, hr, zone: hr ? hrZone(hr, get().profile?.age) : null };
+  return { goal: cardioGoalFor(c, ws), done: cardioMinutes(get().sessions, ws), ramp: (c.weeks || 1) > 1 ? rampWeek(c, ws) : null, cfg: c, hr, zone: hr ? hrZone(hr, get().profile?.age, get().profile?.restHr) : null };
 }
 
 export function cardioCard({ full = false } = {}) {
@@ -30,14 +42,15 @@ export function cardioCard({ full = false } = {}) {
   const w = cardioWeek();
   const left = Math.max(0, w.goal - w.done);
   const sub = w.ramp ? `Week ${w.ramp} of ${w.cfg.weeks}: building up to ${w.cfg.to} min` : 'WHO: 150-300 min a week';
-  const hrLine = w.zone ? `<p class="small">Avg heart rate ${w.hr} bpm = ${w.zone.pct}% of est. max ${w.zone.max} · <b class="hrz hrz-${w.zone.zone.replace(' ', '-')}">${w.zone.zone}</b></p>` : '';
+  const hrLine = w.zone ? `<p class="small">Avg heart rate ${w.hr} bpm = ${w.zone.pct}% of ${w.zone.of === 'reserve' ? 'heart-rate reserve' : `est. max ${w.zone.max}`} · <b class="hrz hrz-${w.zone.zone.replace(' ', '-')}">${w.zone.zone}</b></p>` : '';
   const head = `<div class="row between"><h2>Cardio this week</h2><span><b>${n0(w.done)}</b><span class="muted"> / ${w.goal} min</span></span></div>
     ${bar(w.done, w.goal, { cls: 'cardiobar' })}
     <p class="small muted">${left ? `${left} min to go · ` : '✓ Goal hit · '}${esc(sub)}</p>${hrLine}`;
   if (!full) return `<a class="card cardio-goal" href="#/train">${head}</a>`;
   return `<section class="card cardio-goal">${head}
     <div class="row gap wrap"><button class="btn sm primary" data-act="logcardio">＋ Log cardio</button><button class="btn sm ghost" data-act="cardiogoal">Change goal</button></div>
-    <p class="small muted">Moderate = 64-76% of max heart rate (about ${Math.round(0.64 * (220 - (get().profile?.age || 30)))}-${Math.round(0.76 * (220 - (get().profile?.age || 30)))} bpm for you; max estimated as 220 − age, can be off by 10+ bpm). No monitor? You can talk but not sing. Elliptical or bike only (easy on knees and heels). On gym days: 5-10 min easy warm-up, then weights, then the cardio block. Cardio in your workout counts automatically.</p>
+    ${targetLine()}
+    <p class="small muted">No monitor? Moderate = you can talk but not sing. Pick low-impact options first (heels and knees). On gym days: 5-10 min easy warm-up, then weights, then the cardio block. Cardio in your workout counts automatically.</p>
   </section>`;
 }
 
@@ -48,12 +61,14 @@ export const cardioActions = (rerender) => ({
 
 function openLogCardio(rerender) {
   sheet(`<h2>Log cardio</h2>
-    <div class="chips mach">${MACHINES.map((id, i) => `<button class="chip ${i ? '' : 'on'}" data-act="m" data-id="${id}">${esc(exById(id)?.name || id)}</button>`).join('')}</div>
+    <div class="mach">${cardioList().map((e, i) => `<button class="chip ${i ? '' : 'on'} ${e.impact === 'high' ? 'hi' : ''}" data-act="m" data-id="${e.id}">${esc(e.name)}${e.impact === 'high' ? ' ⚠' : ''}</button>`).join('')}</div>
+    <p class="small muted">⚠ = high impact (running, jumping): hardest on plantar fasciitis and knees.</p>
+    ${targetLine()}
     <div class="grid3">${field('Minutes', '<input type="number" inputmode="numeric" class="cmin" value="35" min="1" max="240">')}${field('Avg HR', '<input type="number" inputmode="numeric" class="chr" placeholder="optional" min="40" max="230">')}${field('Date', `<input type="date" class="cdate" value="${ymd()}" max="${ymd()}">`)}</div>
     <button class="btn primary" data-act="save">Save</button>
     <p class="small muted">For cardio on a non-gym day. It counts toward your cardio goal and Endurance, not toward your workout count.</p>`,
   (el, close) => {
-    let ex = MACHINES[0];
+    let ex = cardioList()[0].id;
     delegate(el, {
       m: (b) => { ex = b.dataset.id; el.querySelectorAll('.mach .chip').forEach((c) => c.classList.toggle('on', c === b)); },
       save: () => {

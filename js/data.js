@@ -1,6 +1,7 @@
 import { get } from './store.js';
 
 let FOODS = [];
+const NO_PIC = 'img/ex/none.svg';
 let EXERCISES = [];
 let EX_BY_ID = new Map();
 let FOOD_BY_ID = new Map();
@@ -17,8 +18,8 @@ export async function loadData() {
     fetch('data/exercises.json').then((r) => r.json()),
   ]);
   setFoods(f.map((x) => ({ ...x, _rank: 3 })));
-  EXERCISES = e;
-  EX_BY_ID = new Map(e.map((x) => [x.id, x]));
+  EXERCISES = e.map((x) => (x.imgs?.length ? x : { ...x, imgs: [NO_PIC], noPic: true })); // a few cardio options have no open-licence picture
+  EX_BY_ID = new Map(EXERCISES.map((x) => [x.id, x]));
   loadPacks();
 }
 

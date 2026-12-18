@@ -20,7 +20,7 @@ export function profileForm(p = {}) {
   ${field('Weight loss per week (% of body weight)', `<input name="ratePct" type="number" inputmode="decimal" step="0.1" min="0" max="1" value="${p.ratePct ?? 0.7}">`, 'Default 0.7%. Capped at 1% to protect muscle.')}
   <div class="grid2">
     ${field('Protein minimum g/day', `<input name="proteinMin" type="number" inputmode="numeric" value="${p.proteinMin ?? ''}" placeholder="auto: 1.6 g × goal kg">`)}
-    ${field('Pain flag above (0-10)', `<input name="painLimit" type="number" inputmode="numeric" min="1" max="9" value="${p.painLimit ?? 3}">`)}
+    ${field('Resting heart rate', `<input name="restHr" type="number" inputmode="numeric" min="35" max="110" value="${p.restHr ?? ''}" placeholder="optional">`, 'Count for 60 s right after waking, before getting up. Makes cardio targets personal.')}
   </div>`;
 }
 
@@ -30,9 +30,11 @@ export function readProfile(form, old = {}) {
   const p = {
     ...old,
     sex: fd.get('sex'), age: num('age'), heightCm: num('heightCm'), goalKg: num('goalKg'), goalBf: num('goalBf'),
-    activity: num('activity'), ratePct: Math.min(Math.max(num('ratePct') ?? 0.7, 0), 1), painLimit: num('painLimit') ?? 3,
+    activity: num('activity'), ratePct: Math.min(Math.max(num('ratePct') ?? 0.7, 0), 1),
   };
   if (fd.has('startKg')) p.startKg = num('startKg');
+  const rh = num('restHr');
+  p.restHr = rh >= 35 && rh <= 110 ? Math.round(rh) : null;
   p.proteinMin = num('proteinMin') ?? Math.max(Math.round(1.6 * p.goalKg), 0);
   if (!(p.age > 10 && p.heightCm > 100 && p.goalKg > 30 && (p.startKg ?? 1) > 30)) return null;
   return p;
@@ -100,7 +102,7 @@ export function renderMore(_p, rerender) {
       <li>Exercise pictures and steps: free-exercise-db (Unlicense, public domain).</li>
       <li>Game layer: XP for logging, protein, workouts and new bests; weekly streaks with shields; no penalties and no reward for eating less. Inspired by habit-RPG apps such as Habitica, and by research showing broken streaks demotivate (Silverman &amp; Barasch, Journal of Consumer Research).</li>
       <li>Food feedback: fixed rules on your own targets (protein minimum, ±10% calories, resting-energy floor, fat share, sweet drinks). No AI.</li>
-      <li>Training: double progression, deload every 5 weeks, pain flag. Not medical advice; follow your physio.</li>
+      <li>Training: double progression, deload every 5 weeks. Not medical advice; follow your physio.</li>
     </ul>
   </section>`;
   const mount = (root) => {

@@ -5,7 +5,7 @@ export const SCHEMA = 1;
 export function blankState() {
   return {
     schema: SCHEMA,
-    profile: null, // {sex, age, heightCm, goalKg, goalBf, activity, ratePct, proteinMin, painLimit, days}
+    profile: null, // {sex, age, heightCm, goalKg, goalBf, activity, ratePct, proteinMin, days}
     tdee: null, // {value, source: 'formula'|'trend', date}
     foodLog: {}, // 'YYYY-MM-DD' -> [{id, meal, foodId, name, qty, unit, grams, kcal, p, c, f}]
     customFoods: [], // same shape as data/foods.json entries, plus barcode
@@ -16,7 +16,7 @@ export function blankState() {
     waists: [], // {date, v} cm
     program: { days: 4, next: 0, blockStart: null, deloadUntil: null },
     swaps: {}, // 'days:dayIdx:slotIdx' -> exercise id
-    sessions: [], // {id, date, days, dayIdx, name, deload, items:[{ex, slot, sets:[{w,reps,done}], pain}], cardio:[{ex,min}]}
+    sessions: [], // {id, date, days, dayIdx, name, deload, items:[{ex, slot, sets:[{w,reps,done}]}], cardio:[{ex,min}]}
     active: null, // workout in progress
     videos: {}, // exercise id -> YouTube video id pasted by the user
     lastBackup: null,

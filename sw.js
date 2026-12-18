@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v17';
+const VERSION = 'dream-v18';
 const SHELL = [
   './',
   'index.html',
@@ -11,6 +11,25 @@ const SHELL = [
   'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js', 'js/reminders.js',
   'data/foods.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/sc-log.png', 'icons/sc-workout.png', 'icons/sc-weight.png',
+  "img/ex/none.svg",
+  "img/ex/cycling_0.jpg",
+  "img/ex/cycling_1.jpg",
+  "img/ex/incline_walk_0.jpg",
+  "img/ex/incline_walk_1.jpg",
+  "img/ex/jump_rope_0.jpg",
+  "img/ex/jump_rope_1.jpg",
+  "img/ex/outdoor_walk_0.jpg",
+  "img/ex/outdoor_walk_1.jpg",
+  "img/ex/rower_0.jpg",
+  "img/ex/rower_1.jpg",
+  "img/ex/stair_climber_0.jpg",
+  "img/ex/stair_climber_1.jpg",
+  "img/ex/step_mill_0.jpg",
+  "img/ex/step_mill_1.jpg",
+  "img/ex/treadmill_jog_0.jpg",
+  "img/ex/treadmill_jog_1.jpg",
+  "img/ex/treadmill_run_0.jpg",
+  "img/ex/treadmill_run_1.jpg",
   "img/ex/bike_0.jpg",
   "img/ex/bike_1.jpg",
   "img/ex/cable_chest_press_0.jpg",

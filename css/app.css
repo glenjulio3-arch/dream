@@ -243,7 +243,6 @@ i.gchip { color: var(--gc); border: 1px solid color-mix(in srgb, var(--gc) 45%, 
 .ft-legend { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 10px; }
 .ft-legend i.ft { margin: 0; }
 .card.ex[class*="g-"] { box-shadow: inset 4px 0 0 var(--gc); }
-.card.ex.flag { box-shadow: inset 4px 0 0 var(--bad); }
 .gdot { white-space: nowrap; margin-right: 6px; }
 .gdot::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: var(--gc); margin-right: 4px; vertical-align: 1px; transform: rotate(45deg); }
 .day-ex { display: block; line-height: 1.6; }
@@ -362,3 +361,15 @@ span.flag { display: inline-block; width: max-content; align-self: flex-start; f
 .flagnote.low { border-color: #f0a060; background: rgba(230, 120, 40, 0.08); }
 .flaglist { list-style: none; padding: 0; margin: 4px 0 8px; }
 .flaglist li { margin: 6px 0; }
+.ex-pics img:only-child { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+.mach { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.mach .chip.hi { border-style: dashed; }
+i.ft.imp-low { --tc: var(--t-light); } i.ft.imp-high { --tc: var(--bad); }
+.hr-target { margin: 6px 0; line-height: 1.45; }
+.form-tips { margin: 0 0 8px; }
+.form-tips summary { cursor: pointer; font-size: .85rem; color: var(--acc); padding: 4px 0; }
+ul.tips { list-style: none; padding: 0; margin: 4px 0 8px; font-size: .9rem; }
+ul.tips li { position: relative; padding-left: 22px; margin: 4px 0; line-height: 1.4; }
+ul.tips.do li::before { content: "✓"; position: absolute; left: 2px; color: var(--t-light); font-weight: 700; }
+ul.tips.dont li::before { content: "✕"; position: absolute; left: 2px; color: var(--bad); font-weight: 700; }
+.guide-imgs img:only-child { grid-column: 1 / -1; }

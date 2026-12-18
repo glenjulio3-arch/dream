@@ -24,7 +24,19 @@
 "img/ex/leg_press_0.jpg",
 "img/ex/leg_press_1.jpg"
 ],
-"fedb": "Leg_Press"
+"fedb": "Leg_Press",
+"keys": [
+"Feet flat, about hip width, mid-to-high on the platform",
+"Lower slowly until knees reach about 90° or before your hips lift",
+"Push through the whole foot, mostly heels",
+"Knees track over your toes"
+],
+"mistakes": [
+"Locking the knees hard at the top",
+"Letting the lower back and hips curl off the pad at the bottom",
+"Knees caving inward",
+"Bouncing out of the bottom"
+]
 },
 {
 "id": "leg_extension",
@@ -49,7 +61,17 @@
 "img/ex/leg_extension_0.jpg",
 "img/ex/leg_extension_1.jpg"
 ],
-"fedb": "Leg_Extensions"
+"fedb": "Leg_Extensions",
+"keys": [
+"Line up the knee joint with the machine's pivot",
+"Pad sits just above the ankle",
+"Lift smoothly, pause, lower slowly"
+],
+"mistakes": [
+"Swinging the weight up with momentum",
+"Lifting the hips off the seat",
+"Going heavy: this one loads the kneecap; keep it light"
+]
 },
 {
 "id": "goblet_squat",
@@ -73,7 +95,18 @@
 "img/ex/goblet_squat_0.jpg",
 "img/ex/goblet_squat_1.jpg"
 ],
-"fedb": "Goblet_Squat"
+"fedb": "Goblet_Squat",
+"keys": [
+"Hold the weight close to your chest, elbows down",
+"Sit down between your heels, chest up",
+"Knees follow the toes",
+"Only as deep as knees are comfortable"
+],
+"mistakes": [
+"Heels lifting off the floor",
+"Knees caving in",
+"Rounding the back at the bottom"
+]
 },
 {
 "id": "split_squat",
@@ -96,7 +129,17 @@
 "img/ex/split_squat_0.jpg",
 "img/ex/split_squat_1.jpg"
 ],
-"fedb": "Split_Squats"
+"fedb": "Split_Squats",
+"keys": [
+"Long stance: front heel stays down",
+"Drop the back knee straight down",
+"Torso tall, weight mostly on the front leg"
+],
+"mistakes": [
+"Front knee shooting far past the toes with the heel lifting",
+"Stance too narrow (wobbling like a tightrope)",
+"Pushing off the back foot"
+]
 },
 {
 "id": "hip_thrust",
@@ -120,7 +163,18 @@
 "img/ex/hip_thrust_0.jpg",
 "img/ex/hip_thrust_1.jpg"
 ],
-"fedb": "Barbell_Hip_Thrust"
+"fedb": "Barbell_Hip_Thrust",
+"keys": [
+"Upper back on the bench edge, below the shoulder blades",
+"Feet flat, shins vertical at the top",
+"Chin tucked, ribs down",
+"Squeeze the glutes and pause at the top"
+],
+"mistakes": [
+"Arching the lower back instead of extending the hips",
+"Feet too far forward (hamstrings take over)",
+"Pushing through the toes"
+]
 },
 {
 "id": "glute_bridge",
@@ -144,7 +198,17 @@
 "img/ex/glute_bridge_0.jpg",
 "img/ex/glute_bridge_1.jpg"
 ],
-"fedb": "Barbell_Glute_Bridge"
+"fedb": "Barbell_Glute_Bridge",
+"keys": [
+"Feet flat near your hips",
+"Push through the heels and squeeze the glutes",
+"Straight line knees to shoulders at the top"
+],
+"mistakes": [
+"Over-arching the lower back",
+"Knees falling in or out",
+"Rushing the reps"
+]
 },
 {
 "id": "pull_through",
@@ -167,7 +231,17 @@
 "img/ex/pull_through_0.jpg",
 "img/ex/pull_through_1.jpg"
 ],
-"fedb": "Pull_Through"
+"fedb": "Pull_Through",
+"keys": [
+"Hinge at the hips: push the hips back",
+"Back flat, arms just hold the rope",
+"Drive the hips forward and squeeze the glutes"
+],
+"mistakes": [
+"Squatting down instead of hinging",
+"Pulling with the arms",
+"Leaning back at the top"
+]
 },
 {
 "id": "walking_lunge",
@@ -192,7 +266,17 @@
 "img/ex/walking_lunge_0.jpg",
 "img/ex/walking_lunge_1.jpg"
 ],
-"fedb": "Bodyweight_Walking_Lunge"
+"fedb": "Bodyweight_Walking_Lunge",
+"keys": [
+"Step long enough that the front heel stays down",
+"Lower the back knee toward the floor",
+"Torso tall, step through smoothly"
+],
+"mistakes": [
+"Short steps that push the front knee far forward",
+"Knee caving inward",
+"Slamming the back knee into the floor"
+]
 },
 {
 "id": "seated_leg_curl",
@@ -218,7 +302,17 @@
 "img/ex/seated_leg_curl_0.jpg",
 "img/ex/seated_leg_curl_1.jpg"
 ],
-"fedb": "Seated_Leg_Curl"
+"fedb": "Seated_Leg_Curl",
+"keys": [
+"Knee joint lined up with the pivot",
+"Thigh pad snug on top of the legs",
+"Curl down fully, return slowly"
+],
+"mistakes": [
+"Lifting the hips or arching to finish the rep",
+"Letting the weight slam back",
+"Cutting the range short"
+]
 },
 {
 "id": "lying_leg_curl",
@@ -243,7 +337,17 @@
 "img/ex/lying_leg_curl_0.jpg",
 "img/ex/lying_leg_curl_1.jpg"
 ],
-"fedb": "Lying_Leg_Curls"
+"fedb": "Lying_Leg_Curls",
+"keys": [
+"Hips pressed into the pad",
+"Knee just off the edge of the bench",
+"Curl smoothly, lower under control"
+],
+"mistakes": [
+"Hips lifting off the pad",
+"Jerking the weight up",
+"Dropping the weight on the way down"
+]
 },
 {
 "id": "rdl",
@@ -269,7 +373,18 @@
 "img/ex/rdl_0.jpg",
 "img/ex/rdl_1.jpg"
 ],
-"fedb": "Romanian_Deadlift"
+"fedb": "Romanian_Deadlift",
+"keys": [
+"Soft knees, push the hips back",
+"Bar or dumbbells slide close along the legs",
+"Back flat, chest proud",
+"Stop when you feel a strong hamstring stretch"
+],
+"mistakes": [
+"Rounding the back to reach lower",
+"Bending the knees into a squat",
+"Letting the weight drift away from the body"
+]
 },
 {
 "id": "seated_calf",
@@ -296,7 +411,17 @@
 "img/ex/seated_calf_0.jpg",
 "img/ex/seated_calf_1.jpg"
 ],
-"fedb": "Seated_Calf_Raise"
+"fedb": "Seated_Calf_Raise",
+"keys": [
+"Balls of feet on the platform edge",
+"Lower the heels fully for a stretch",
+"Rise high and pause"
+],
+"mistakes": [
+"Bouncing at the bottom",
+"Half reps",
+"Going too heavy on sore heels"
+]
 },
 {
 "id": "heel_raise_towel",
@@ -321,7 +446,17 @@
 "img/ex/heel_raise_towel_0.jpg",
 "img/ex/heel_raise_towel_1.jpg"
 ],
-"fedb": "Standing_Dumbbell_Calf_Raise"
+"fedb": "Standing_Dumbbell_Calf_Raise",
+"keys": [
+"Rolled towel under the toes (stretches the sole of the foot)",
+"Up in 2-3 seconds, hold 2 at the top, down in 3",
+"Hold something for balance"
+],
+"mistakes": [
+"Rushing: the slow tempo is the point",
+"Rolling onto the outside of the foot",
+"Pushing through sharp heel pain"
+]
 },
 {
 "id": "leg_press_calf",
@@ -347,7 +482,17 @@
 "img/ex/leg_press_calf_0.jpg",
 "img/ex/leg_press_calf_1.jpg"
 ],
-"fedb": "Calf_Press_On_The_Leg_Press_Machine"
+"fedb": "Calf_Press_On_The_Leg_Press_Machine",
+"keys": [
+"Only the balls of the feet on the platform",
+"Knees straight but not locked",
+"Full stretch, full rise"
+],
+"mistakes": [
+"Letting the feet slip off",
+"Bending the knees to help",
+"Bouncing"
+]
 },
 {
 "id": "standing_calf",
@@ -373,7 +518,17 @@
 "img/ex/standing_calf_0.jpg",
 "img/ex/standing_calf_1.jpg"
 ],
-"fedb": "Standing_Calf_Raises"
+"fedb": "Standing_Calf_Raises",
+"keys": [
+"Shoulders under the pads, body tall",
+"Heels drop below the step, then rise high",
+"Slow and controlled"
+],
+"mistakes": [
+"Bending the knees to move more weight",
+"Bouncing at the bottom",
+"Tiny range of motion"
+]
 },
 {
 "id": "chest_press",
@@ -398,7 +553,18 @@
 "img/ex/chest_press_0.jpg",
 "img/ex/chest_press_1.jpg"
 ],
-"fedb": "Leverage_Chest_Press"
+"fedb": "Leverage_Chest_Press",
+"keys": [
+"Handles at mid-chest height (adjust the seat)",
+"Shoulder blades back and down against the pad",
+"Press out, elbows about 45° from the body",
+"Control the way back"
+],
+"mistakes": [
+"Elbows flared straight out to the sides (shoulder strain)",
+"Shoulders rolling forward off the pad",
+"Locking the elbows hard"
+]
 },
 {
 "id": "db_bench",
@@ -424,7 +590,17 @@
 "img/ex/db_bench_0.jpg",
 "img/ex/db_bench_1.jpg"
 ],
-"fedb": "Dumbbell_Bench_Press"
+"fedb": "Dumbbell_Bench_Press",
+"keys": [
+"Feet planted, shoulder blades squeezed",
+"Lower to chest level with elbows about 45°",
+"Press up and slightly in"
+],
+"mistakes": [
+"Elbows flared to 90°",
+"Bouncing the weights off the chest",
+"Hips lifting off the bench"
+]
 },
 {
 "id": "incline_db",
@@ -452,7 +628,17 @@
 "img/ex/incline_db_0.jpg",
 "img/ex/incline_db_1.jpg"
 ],
-"fedb": "Incline_Dumbbell_Press"
+"fedb": "Incline_Dumbbell_Press",
+"keys": [
+"Low incline (about 15-30°)",
+"Shoulder blades back, elbows about 45°",
+"Lower to upper chest, press up"
+],
+"mistakes": [
+"Bench too steep (turns into a shoulder press)",
+"Arching hard off the bench",
+"Clanking the dumbbells together at the top"
+]
 },
 {
 "id": "cable_chest_press",
@@ -477,7 +663,17 @@
 "img/ex/cable_chest_press_0.jpg",
 "img/ex/cable_chest_press_1.jpg"
 ],
-"fedb": "Cable_Chest_Press"
+"fedb": "Cable_Chest_Press",
+"keys": [
+"Staggered stance, slight forward lean",
+"Handles at chest height",
+"Press forward and slightly together"
+],
+"mistakes": [
+"Elbows flaring high",
+"Twisting the torso",
+"Letting the cables yank the arms back"
+]
 },
 {
 "id": "pec_deck",
@@ -502,7 +698,17 @@
 "img/ex/pec_deck_0.jpg",
 "img/ex/pec_deck_1.jpg"
 ],
-"fedb": "Butterfly"
+"fedb": "Butterfly",
+"keys": [
+"Handles at chest height, slight bend in the elbows",
+"Bring the arms together in a hugging arc",
+"Return slowly to a light chest stretch"
+],
+"mistakes": [
+"Letting the arms go far behind the body",
+"Shoulders shrugging up",
+"Bending and straightening the elbows during the rep"
+]
 },
 {
 "id": "seated_row",
@@ -528,7 +734,17 @@
 "img/ex/seated_row_0.jpg",
 "img/ex/seated_row_1.jpg"
 ],
-"fedb": "Seated_Cable_Rows"
+"fedb": "Seated_Cable_Rows",
+"keys": [
+"Sit tall, slight knee bend",
+"Pull the handle to the lower ribs",
+"Squeeze shoulder blades together, then reach forward with control"
+],
+"mistakes": [
+"Rocking the torso back and forth",
+"Shrugging the shoulders up",
+"Rounding the back on the way forward"
+]
 },
 {
 "id": "machine_row",
@@ -552,7 +768,17 @@
 "img/ex/machine_row_0.jpg",
 "img/ex/machine_row_1.jpg"
 ],
-"fedb": "Leverage_Iso_Row"
+"fedb": "Leverage_Iso_Row",
+"keys": [
+"Chest on the pad",
+"Pull elbows back close to your sides",
+"Pause and squeeze the shoulder blades"
+],
+"mistakes": [
+"Chest coming off the pad",
+"Shrugging",
+"Jerking the weight"
+]
 },
 {
 "id": "db_row",
@@ -580,7 +806,17 @@
 "img/ex/db_row_0.jpg",
 "img/ex/db_row_1.jpg"
 ],
-"fedb": "One-Arm_Dumbbell_Row"
+"fedb": "One-Arm_Dumbbell_Row",
+"keys": [
+"Hand and knee on the bench, back flat",
+"Pull the dumbbell toward your hip",
+"Elbow close to the body"
+],
+"mistakes": [
+"Twisting the torso to lift",
+"Pulling to the chest with the elbow flared",
+"Rounding the back"
+]
 },
 {
 "id": "lat_pulldown",
@@ -607,7 +843,18 @@
 "img/ex/lat_pulldown_0.jpg",
 "img/ex/lat_pulldown_1.jpg"
 ],
-"fedb": "Wide-Grip_Lat_Pulldown"
+"fedb": "Wide-Grip_Lat_Pulldown",
+"keys": [
+"Thighs locked under the pads",
+"Grip a bit wider than shoulders",
+"Pull the bar to the upper chest, elbows down and back",
+"Slight lean back, chest up"
+],
+"mistakes": [
+"Pulling behind the neck",
+"Leaning way back and swinging",
+"Letting the bar fly up at the top"
+]
 },
 {
 "id": "close_pulldown",
@@ -634,7 +881,17 @@
 "img/ex/close_pulldown_0.jpg",
 "img/ex/close_pulldown_1.jpg"
 ],
-"fedb": "Close-Grip_Front_Lat_Pulldown"
+"fedb": "Close-Grip_Front_Lat_Pulldown",
+"keys": [
+"Chest up, slight lean back",
+"Pull the handle to the upper chest",
+"Elbows close to the body"
+],
+"mistakes": [
+"Swinging the torso",
+"Shrugging the shoulders to the ears",
+"Cutting the stretch at the top"
+]
 },
 {
 "id": "shoulder_press",
@@ -657,7 +914,17 @@
 "img/ex/shoulder_press_0.jpg",
 "img/ex/shoulder_press_1.jpg"
 ],
-"fedb": "Leverage_Shoulder_Press"
+"fedb": "Leverage_Shoulder_Press",
+"keys": [
+"Handles start about shoulder height",
+"Back against the pad, core tight",
+"Press up without locking hard"
+],
+"mistakes": [
+"Arching the lower back off the pad",
+"Shrugging the shoulders up",
+"Elbows flaring behind the body"
+]
 },
 {
 "id": "db_shoulder_press",
@@ -683,7 +950,17 @@
 "img/ex/db_shoulder_press_0.jpg",
 "img/ex/db_shoulder_press_1.jpg"
 ],
-"fedb": "Dumbbell_Shoulder_Press"
+"fedb": "Dumbbell_Shoulder_Press",
+"keys": [
+"Upright bench, back supported",
+"Start at shoulder height, forearms vertical",
+"Press up and slightly in"
+],
+"mistakes": [
+"Over-arching the lower back",
+"Lowering too fast",
+"Banging the dumbbells together"
+]
 },
 {
 "id": "lateral_raise",
@@ -707,7 +984,18 @@
 "img/ex/lateral_raise_0.jpg",
 "img/ex/lateral_raise_1.jpg"
 ],
-"fedb": "Side_Lateral_Raise"
+"fedb": "Side_Lateral_Raise",
+"keys": [
+"Light weights, slight elbow bend",
+"Lead with the elbows out to the sides",
+"Stop at shoulder height"
+],
+"mistakes": [
+"Swinging the body to lift",
+"Shrugging the traps up",
+"Lifting above shoulder height",
+"Going too heavy"
+]
 },
 {
 "id": "cable_lateral",
@@ -734,7 +1022,17 @@
 "img/ex/cable_lateral_0.jpg",
 "img/ex/cable_lateral_1.jpg"
 ],
-"fedb": "Cable_Seated_Lateral_Raise"
+"fedb": "Cable_Seated_Lateral_Raise",
+"keys": [
+"Stand side-on, handle in the far hand",
+"Raise out to shoulder height, slight elbow bend",
+"Slow on the way down"
+],
+"mistakes": [
+"Leaning away to cheat",
+"Shrugging",
+"Jerking the cable"
+]
 },
 {
 "id": "face_pull",
@@ -755,7 +1053,17 @@
 "img/ex/face_pull_0.jpg",
 "img/ex/face_pull_1.jpg"
 ],
-"fedb": "Face_Pull"
+"fedb": "Face_Pull",
+"keys": [
+"Rope at face height",
+"Pull toward the face, hands apart, elbows high",
+"Finish with the hands beside the ears"
+],
+"mistakes": [
+"Pulling down to the chest",
+"Leaning back to move more weight",
+"Shrugging"
+]
 },
 {
 "id": "reverse_pec_deck",
@@ -779,7 +1087,17 @@
 "img/ex/reverse_pec_deck_0.jpg",
 "img/ex/reverse_pec_deck_1.jpg"
 ],
-"fedb": "Reverse_Machine_Flyes"
+"fedb": "Reverse_Machine_Flyes",
+"keys": [
+"Chest against the pad, arms straight-ish",
+"Open the arms wide in an arc",
+"Squeeze the back of the shoulders"
+],
+"mistakes": [
+"Using momentum",
+"Shrugging the shoulders up",
+"Going too heavy and shortening the range"
+]
 },
 {
 "id": "db_curl",
@@ -804,7 +1122,17 @@
 "img/ex/db_curl_0.jpg",
 "img/ex/db_curl_1.jpg"
 ],
-"fedb": "Dumbbell_Bicep_Curl"
+"fedb": "Dumbbell_Bicep_Curl",
+"keys": [
+"Elbows pinned at your sides",
+"Curl up, turn the palms up",
+"Lower slowly all the way"
+],
+"mistakes": [
+"Swinging the body",
+"Elbows drifting forward",
+"Half reps at the bottom"
+]
 },
 {
 "id": "machine_curl",
@@ -829,7 +1157,17 @@
 "img/ex/machine_curl_0.jpg",
 "img/ex/machine_curl_1.jpg"
 ],
-"fedb": "Machine_Bicep_Curl"
+"fedb": "Machine_Bicep_Curl",
+"keys": [
+"Armpits snug against the pad",
+"Elbows lined up with the pivot",
+"Full range, slow lowering"
+],
+"mistakes": [
+"Lifting the elbows off the pad",
+"Dropping the weight",
+"Bouncing at the bottom"
+]
 },
 {
 "id": "hammer_curl",
@@ -855,7 +1193,17 @@
 "img/ex/hammer_curl_0.jpg",
 "img/ex/hammer_curl_1.jpg"
 ],
-"fedb": "Hammer_Curls"
+"fedb": "Hammer_Curls",
+"keys": [
+"Palms face each other the whole time",
+"Elbows tucked at your sides",
+"Slow on the way down"
+],
+"mistakes": [
+"Swinging",
+"Elbows moving forward",
+"Rushing the lowering"
+]
 },
 {
 "id": "pushdown",
@@ -880,7 +1228,17 @@
 "img/ex/pushdown_0.jpg",
 "img/ex/pushdown_1.jpg"
 ],
-"fedb": "Triceps_Pushdown_-_Rope_Attachment"
+"fedb": "Triceps_Pushdown_-_Rope_Attachment",
+"keys": [
+"Tuck your elbows in at your sides and keep them there",
+"Push down until the arms are straight",
+"Let the rope or bar rise to about chest height"
+],
+"mistakes": [
+"Elbows flaring out or moving forward",
+"Leaning over the bar to push with body weight",
+"Shrugging the shoulders"
+]
 },
 {
 "id": "overhead_ext",
@@ -905,7 +1263,17 @@
 "img/ex/overhead_ext_0.jpg",
 "img/ex/overhead_ext_1.jpg"
 ],
-"fedb": "Cable_Rope_Overhead_Triceps_Extension"
+"fedb": "Cable_Rope_Overhead_Triceps_Extension",
+"keys": [
+"Face away from the cable, rope behind the head",
+"Elbows point forward and stay close to the head",
+"Straighten the arms fully"
+],
+"mistakes": [
+"Elbows flaring wide",
+"Arching the lower back",
+"Moving the shoulders instead of the elbows"
+]
 },
 {
 "id": "dead_bug",
@@ -933,7 +1301,17 @@
 "img/ex/dead_bug_0.jpg",
 "img/ex/dead_bug_1.jpg"
 ],
-"fedb": "Dead_Bug"
+"fedb": "Dead_Bug",
+"keys": [
+"Lower back gently pressed into the floor",
+"Reach the opposite arm and leg out slowly",
+"Breathe out as you reach"
+],
+"mistakes": [
+"Lower back arching off the floor",
+"Moving fast",
+"Holding your breath"
+]
 },
 {
 "id": "plank",
@@ -956,7 +1334,17 @@
 "img/ex/plank_0.jpg",
 "img/ex/plank_1.jpg"
 ],
-"fedb": "Plank"
+"fedb": "Plank",
+"keys": [
+"Elbows under the shoulders",
+"Straight line head to heels",
+"Squeeze glutes and brace the stomach"
+],
+"mistakes": [
+"Hips sagging",
+"Hips piked up high",
+"Holding the breath"
+]
 },
 {
 "id": "pallof",
@@ -983,7 +1371,17 @@
 "img/ex/pallof_0.jpg",
 "img/ex/pallof_1.jpg"
 ],
-"fedb": "Pallof_Press"
+"fedb": "Pallof_Press",
+"keys": [
+"Stand side-on to the cable, feet hip width",
+"Press the handle straight out from the chest",
+"Resist the twist and hold"
+],
+"mistakes": [
+"Letting the torso rotate toward the cable",
+"Leaning away",
+"Standing too close (no tension)"
+]
 },
 {
 "id": "elliptical",
@@ -995,7 +1393,10 @@
 "note": "Main cardio: low impact. Keep the whole foot on the pedal; moderate pace you can talk at.",
 "swaps": [
 "bike",
-"recumbent"
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
 ],
 "steps": [
 "To begin, step onto the elliptical and select the desired option from the menu. Most ellipticals have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
@@ -1006,7 +1407,18 @@
 "img/ex/elliptical_0.jpg",
 "img/ex/elliptical_1.jpg"
 ],
-"fedb": "Elliptical_Trainer"
+"fedb": "Elliptical_Trainer",
+"impact": "low",
+"keys": [
+"Stand tall, light grip on the handles",
+"Whole foot on the pedal, push through the heel",
+"Steady rhythm you can talk at"
+],
+"mistakes": [
+"Leaning heavily on the handles",
+"Going up on the toes (strains calves and heels)",
+"Resistance so low you just bounce"
+]
 },
 {
 "id": "bike",
@@ -1018,7 +1430,10 @@
 "note": "Seat high enough that the knee is slightly bent at the bottom.",
 "swaps": [
 "elliptical",
-"recumbent"
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
 ],
 "steps": [
 "To begin, seat yourself on the bike and adjust the seat to your height.",
@@ -1029,7 +1444,18 @@
 "img/ex/bike_0.jpg",
 "img/ex/bike_1.jpg"
 ],
-"fedb": "Bicycling_Stationary"
+"fedb": "Bicycling_Stationary",
+"impact": "low",
+"keys": [
+"Seat height: slight knee bend at the bottom",
+"Knees track straight over the feet",
+"Smooth circles, moderate resistance"
+],
+"mistakes": [
+"Seat too low (more knee stress)",
+"Rocking the hips side to side",
+"Grinding very heavy resistance"
+]
 },
 {
 "id": "recumbent",
@@ -1041,7 +1467,10 @@
 "note": "Back supported; good if knees or heels are sore that day.",
 "swaps": [
 "elliptical",
-"bike"
+"bike",
+"rower",
+"incline_walk",
+"arm_bike"
 ],
 "steps": [
 "To begin, seat yourself on the bike and adjust the seat to your height.",
@@ -1053,6 +1482,501 @@
 "img/ex/recumbent_0.jpg",
 "img/ex/recumbent_1.jpg"
 ],
-"fedb": "Recumbent_Bike"
+"fedb": "Recumbent_Bike",
+"impact": "low",
+"keys": [
+"Seat so the knee is slightly bent at full reach",
+"Back against the rest",
+"Steady cadence"
+],
+"mistakes": [
+"Seat too close (knees bend a lot)",
+"Pushing with the toes only",
+"Resistance too heavy"
+]
+},
+{
+"id": "rower",
+"name": "Rowing machine",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "rowing machine technique",
+"note": "No impact on heels. Push with the legs first; keep knees in line with the feet. If deep knee bend hurts, shorten the slide (stop the seat earlier).",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, seat yourself on the rower. Make sure that your heels are resting comfortably against the base of the foot pedals and that the straps are secured. Select the program that you wish to use, if applicable. Sit up straight and bend forward at the hips.",
+"There are three phases of movement when using a rower. The first phase is when you come forward on the rower. Your knees are bent and against your chest. Your upper body is leaning slightly forward while still maintaining good posture. Next, push against the foot pedals and extend your legs while bringing your hands to your upper abdominal area, squeezing your shoulders back as you do so. To avoid straining your back, use primarily your leg and hip muscles.",
+"The recovery phase simply involves straightening your arms, bending the knees, and bringing your body forward again as you transition back into the first phase."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/rower_0.jpg",
+"img/ex/rower_1.jpg"
+],
+"fedb": "Rowing_Stationary",
+"impact": "low",
+"keys": [
+"Order: legs, then lean back slightly, then arms",
+"On the way back: arms, body, then knees",
+"Straight back, hinge from the hips"
+],
+"mistakes": [
+"Pulling with the arms first",
+"Rounding the back",
+"Shooting the seat back before the arms move",
+"Gripping too hard"
+]
+},
+{
+"id": "incline_walk",
+"name": "Treadmill incline walk",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "incline treadmill walk",
+"note": "Walk, don't run: low impact. Start at 3-6% incline and a pace you can talk at. Plantar fasciitis: stop if the heel sharpens; supportive shoes.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"arm_bike"
+],
+"steps": [
+"To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
+"Treadmills offer convenience, cardiovascular benefits, and usually have less impact than walking outside. When walking, you should move at a moderate to fast pace, not a leisurely one. Being an activity of lower intensity, walking doesn't burn as many calories as some other activities, but still provides great benefit. A 150 lb person will burn about 175 calories walking 4 miles per hour for 30 minutes, compared to 450 calories running twice as fast. Maintain proper posture as you walk, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/incline_walk_0.jpg",
+"img/ex/incline_walk_1.jpg"
+],
+"fedb": "Walking_Treadmill",
+"impact": "low",
+"keys": [
+"Raise the incline, keep the speed easy",
+"Stand tall and let go of the rails",
+"Normal heel-to-toe steps"
+],
+"mistakes": [
+"Holding the handrails and leaning back (cancels the incline)",
+"Too steep too soon (calf and heel strain)",
+"Tiny shuffling steps"
+]
+},
+{
+"id": "stair_climber",
+"name": "Stair climber",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "stair climber technique",
+"note": "Low impact but hard work for knees: short steps, whole foot on the pedal, slow speed to start. Hold the rails lightly, don't lean on them.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, step onto the stairmaster and select the desired option from the menu. You can choose a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise.",
+"Pump your legs up and down in an established rhythm, driving the pedals down but not all the way to the floor. It is recommended that you maintain your grip on the handles so that you don't fall. The handles can be used to monitor your heart rate to help you stay at an appropriate intensity.",
+"Stairmasters offer convenience, cardiovascular benefits, and usually have less impact than running outside. They are typically much harder than other cardio equipment. A 150 lb person will typically burn over 300 calories in 30 minutes, compared to about 175 calories walking."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/stair_climber_0.jpg",
+"img/ex/stair_climber_1.jpg"
+],
+"fedb": "Stairmaster",
+"impact": "low",
+"keys": [
+"Whole foot on each pedal",
+"Short, steady steps",
+"Stand upright, light touch on the rails"
+],
+"mistakes": [
+"Leaning on the rails with locked arms",
+"Stepping only on the toes",
+"Speed too high to keep good form"
+]
+},
+{
+"id": "arm_bike",
+"name": "Arm bike (upper-body ergometer)",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "arm ergometer",
+"note": "Zero load on knees and heels: good on flare-up days. Sit tall, steady circles, moderate resistance.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk"
+],
+"steps": [
+"Sit tall facing the machine with the handles at shoulder height.",
+"Turn the handles in smooth circles at a steady pace; change direction halfway if the machine allows."
+],
+"equipment": "machine",
+"imgs": [],
+"fedb": "",
+"impact": "low",
+"keys": [
+"Sit tall, feet flat",
+"Shoulders down, smooth circles",
+"Switch direction halfway"
+],
+"mistakes": [
+"Shrugging the shoulders",
+"Slouching",
+"Resistance so high you jerk the handles"
+]
+},
+{
+"id": "air_bike",
+"name": "Air bike (fan bike)",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "air bike",
+"note": "Arms and legs together, no impact. The harder you push, the harder it gets: easy to overdo, so keep it conversational.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"Sit on the fan bike and adjust the seat so your knees have a slight bend at full pedal extension. Grip the moving handles firmly.",
+"Push and pull the handles with your arms while pedaling with your legs at the same time, driving the fan blade to generate air resistance. The harder and faster you work, the more resistance the fan provides.",
+"Because resistance scales with effort, fan bikes are popular for high-intensity interval training. A 150 lb person can burn over 400 calories in 30 minutes of steady effort, more with intervals."
+],
+"equipment": "machine",
+"imgs": [],
+"fedb": "Fan_Bike",
+"impact": "low",
+"keys": [
+"Seat so the knee is slightly bent at the bottom",
+"Push and pull the handles in rhythm with the legs",
+"Keep it conversational for steady cardio"
+],
+"mistakes": [
+"Going all-out by accident (the fan gets harder fast)",
+"Hunching over the handles",
+"Seat too low"
+]
+},
+{
+"id": "swim",
+"name": "Swimming",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "swimming technique beginner",
+"note": "Weight-free for knees and heels. Any stroke; breaststroke kick can bother knees, so freestyle or backstroke are usually easier on them.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"Push off from the wall or shore into a horizontal position, face down in the water. Extend one arm forward while the other pulls back through the water in a continuous windmill motion, rotating your torso with each stroke.",
+"Kick continuously from the hips with relatively straight legs, and turn your head to the side to breathe every two or three strokes. Keep your body long and streamlined to minimize drag.",
+"Freestyle is the fastest and most efficient swimming stroke. A 150 lb person will burn around 400 calories swimming freestyle at a moderate pace for 30 minutes."
+],
+"equipment": "other",
+"imgs": [],
+"fedb": "Swimming_Freestyle",
+"impact": "low",
+"keys": [
+"Long body near the surface",
+"Steady breathing to the side or on your back",
+"Rest at the wall as needed"
+],
+"mistakes": [
+"Lifting the head high (sinks the legs)",
+"Holding your breath",
+"Breaststroke whip kick if knees complain"
+]
+},
+{
+"id": "aqua_jog",
+"name": "Pool walking / aqua jogging",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "aqua jogging",
+"note": "Running motion in water: no ground impact. Good if heels are sore.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"Wearing a flotation belt if needed, position yourself upright in deep water so your feet do not touch the bottom. Drive your knees up and pump your arms as if running, without any actual ground contact.",
+"Maintain an upright posture and a steady cadence, using the water's resistance in place of impact. This makes aqua jogging a popular low-impact option for injury rehabilitation and cross-training.",
+"A 150 lb person will burn about 300 calories aqua jogging at a moderate effort for 30 minutes, with far less joint stress than running on land."
+],
+"equipment": "other",
+"imgs": [],
+"fedb": "Aqua_Jogging",
+"impact": "low",
+"keys": [
+"Upright body, float belt if needed",
+"Running motion, knees drive forward",
+"Arms pump like running"
+],
+"mistakes": [
+"Leaning forward and doggy-paddling",
+"Toes touching the bottom (adds impact)",
+"Going too easy (the water hides effort)"
+]
+},
+{
+"id": "outdoor_walk",
+"name": "Brisk walk (outdoors)",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "brisk walking technique",
+"note": "Brisk pace you can talk at. Flat routes and cushioned shoes are easiest on the heels; avoid long downhills if knees complain.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"Running or hiking on trails will get the blood pumping and heart beating almost immediately. Make sure you have good shoes. While you use the muscles in your calves and buttocks to pull yourself up a hill, the knees, joints and ankles absorb the bulk of the pounding coming back down. Take smaller steps as you walk downhill, keep your knees bent to reduce the impact and slow down to avoid falling.",
+"A 150 lb person can burn over 200 calories for 30 minutes walking uphill, compared to 175 on a flat surface. If running the trail, a 150 lb person can burn well over 500 calories in 30 minutes."
+],
+"equipment": "body only",
+"imgs": [
+"img/ex/outdoor_walk_0.jpg",
+"img/ex/outdoor_walk_1.jpg"
+],
+"fedb": "Trail_Running_Walking",
+"impact": "low",
+"keys": [
+"Brisk pace you can talk at",
+"Stand tall, arms swing naturally",
+"Cushioned, supportive shoes"
+],
+"mistakes": [
+"Over-striding and landing hard on the heel",
+"Long downhill sections when knees are sore",
+"Worn-out shoes"
+]
+},
+{
+"id": "cycling",
+"name": "Cycling (outdoors)",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "bike fit saddle height",
+"note": "Same knee rule as the gym bike: seat high enough for a slight knee bend at the bottom.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, seat yourself on the bike and adjust the seat to your height."
+],
+"equipment": "other",
+"imgs": [
+"img/ex/cycling_0.jpg",
+"img/ex/cycling_1.jpg"
+],
+"fedb": "Bicycling",
+"impact": "low",
+"keys": [
+"Seat height: slight knee bend at the bottom",
+"Easy gears, steady cadence",
+"Helmet"
+],
+"mistakes": [
+"Pushing big gears up hills (knee strain)",
+"Seat too low",
+"Riding through knee pain"
+]
+},
+{
+"id": "step_mill",
+"name": "Step mill (moving stairs)",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "stepmill",
+"note": "Much harder than the stair climber and more knee load. Build up to it.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, step onto the stepmill and select the desired option from the menu. You can choose a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Use caution so that you don't trip as you climb the stairs. It is recommended that you maintain your grip on the handles so that you don't fall.",
+"Stepmills offer convenience, cardiovascular benefits, and usually have less impact than running outside while offering a similar rate of calories burned. They are typically much harder than other cardio equipment. A 150 lb person will typically burn over 300 calories in 30 minutes, compared to about 175 calories walking."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/step_mill_0.jpg",
+"img/ex/step_mill_1.jpg"
+],
+"fedb": "Step_Mill",
+"impact": "high",
+"keys": [
+"Hold the rails lightly, stand tall",
+"Whole foot on each step",
+"Start slow, short bouts"
+],
+"mistakes": [
+"Hanging on the rails",
+"Toes-only stepping",
+"Speed that makes you stumble"
+]
+},
+{
+"id": "treadmill_jog",
+"name": "Treadmill jog",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "treadmill jogging form",
+"note": "HIGHER IMPACT: hard on plantar fasciitis and knees. Only short bouts once walking is pain-free; physio check first.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
+"Treadmills offer convenience, cardiovascular benefits, and usually have less impact than jogging outside. A 150 lb person will burn almost 250 calories jogging for 30 minutes, compared to more than 450 calories running. Maintain proper posture as you jog, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/treadmill_jog_0.jpg",
+"img/ex/treadmill_jog_1.jpg"
+],
+"fedb": "Jogging_Treadmill",
+"impact": "high",
+"keys": [
+"Short, quick steps, land under your hips",
+"Upright posture, relaxed shoulders",
+"Short bouts mixed with walking at first"
+],
+"mistakes": [
+"Over-striding with a hard heel strike",
+"Holding the rails",
+"Doing too much too soon with plantar fasciitis"
+]
+},
+{
+"id": "treadmill_run",
+"name": "Treadmill run",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "running form",
+"note": "HIGH IMPACT: the riskiest option for heels and knees. Not recommended for now.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"To begin, step onto the treadmill and select the desired option from the menu. Most treadmills have a manual setting, or you can select a program to run. Typically, you can enter your age and weight to estimate the amount of calories burned during exercise. Elevation can be adjusted to change the intensity of the workout.",
+"Treadmills offer convenience, cardiovascular benefits, and usually have less impact than running outside. A 150 lb person will burn over 450 calories running 8 miles per hour for 30 minutes. Maintain proper posture as you run, and only hold onto the handles when necessary, such as when dismounting or checking your heart rate."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/treadmill_run_0.jpg",
+"img/ex/treadmill_run_1.jpg"
+],
+"fedb": "Running_Treadmill",
+"impact": "high",
+"keys": [
+"Land under your hips, quick cadence",
+"Relaxed arms at about 90°",
+"Build up gradually"
+],
+"mistakes": [
+"Over-striding",
+"Looking down at your feet",
+"Running through heel or knee pain"
+]
+},
+{
+"id": "jump_rope",
+"name": "Jump rope",
+"muscle": "cardio",
+"kind": "cardio",
+"inc": 0,
+"yt": "jump rope beginner",
+"note": "HIGH IMPACT: lots of landings on the forefoot and heel. Not recommended with plantar fasciitis.",
+"swaps": [
+"elliptical",
+"bike",
+"recumbent",
+"rower",
+"incline_walk",
+"arm_bike"
+],
+"steps": [
+"Hold an end of the rope in each hand. Position the rope behind you on the ground. Raise your arms up and turn the rope over your head bringing it down in front of you. When it reaches the ground, jump over it. Find a good turning pace that can be maintained. Different speeds and techniques can be used to introduce variation.",
+"Rope jumping is exciting, challenges your coordination, and requires a lot of energy. A 150 lb person will burn about 350 calories jumping rope for 30 minutes, compared to over 450 calories running."
+],
+"equipment": "other",
+"imgs": [
+"img/ex/jump_rope_0.jpg",
+"img/ex/jump_rope_1.jpg"
+],
+"fedb": "Rope_Jumping",
+"impact": "high",
+"keys": [
+"Small hops just high enough to clear the rope",
+"Land softly on the balls of the feet",
+"Turn the rope with the wrists"
+],
+"mistakes": [
+"Jumping high",
+"Landing flat-footed and stiff-legged",
+"Turning the rope with the whole arm"
+]
 }
 ]
