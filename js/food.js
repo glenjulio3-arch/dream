@@ -10,6 +10,7 @@ import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
 // Coloured tag for a food type (protein / carb / fatty / light / mixed).
 const ftag = (t) => `<i class="ft ft-${t}" title="${FOOD_TYPES[t].hint}">${FOOD_TYPES[t].label}</i>`;
 const ftLegend = () => `<p class="ft-legend small">${Object.keys(FOOD_TYPES).map(ftag).join('')}</p>`;
+import { takeMealPhoto, fillMealThumbs } from './mealphotos.js';
 
 export const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snacks']];
 
@@ -95,7 +96,9 @@ export function renderFood(params, rerender) {
       ${quick.length ? `<div class="chips quick-meals">${quick.map((m) => `<button class="chip" data-act="usesaved" data-id="${m.id}" data-meal="${key}">☆ ${esc(m.name)} <small class="muted">${n0(sumEntries(m.items).kcal)}</small></button>`).join('')}</div>` : ''}
       <div class="row gap"><button class="btn add" data-act="add" data-meal="${key}">＋ Add</button>
       <button class="btn ghost sm" data-act="copymeal" data-meal="${key}" title="Copy from yesterday">⟳ Yesterday</button>
-      ${list.length ? `<button class="btn ghost sm" data-act="savemeal" data-meal="${key}">☆ Save</button>` : ''}</div>
+      ${list.length ? `<button class="btn ghost sm" data-act="savemeal" data-meal="${key}">☆ Save</button>` : ''}
+      <button class="btn ghost sm" data-act="mealphoto" data-meal="${key}" aria-label="Photo of this meal">📷</button></div>
+      <div class="meal-photos" data-meal="${key}"></div>
     </section>`;
   }).join('')}`;
 
@@ -105,6 +108,7 @@ export function renderFood(params, rerender) {
     right: (id) => root.querySelector(`.entry[data-id="${id}"]`)?.click(),
   });
   // Home-screen "Log food" shortcut lands here with ?add=1.
+  fillMealThumbs(root, date, rerender);
   if (params.add) { history.replaceState(null, '', '#/food'); openAdd(date, date === ymd() ? guessMeal() : 'snack', rerender); }
   delegate(root, {
     prev: () => { location.hash = `#/food?d=${addDays(date, -1)}`; },
@@ -117,6 +121,7 @@ export function renderFood(params, rerender) {
     },
     copymeal: (el) => copyFrom(addDays(date, -1), date, el.dataset.meal, rerender),
     copyfrom: () => openCopyFrom(date, rerender),
+    mealphoto: (el) => takeMealPhoto(date, el.dataset.meal, rerender),
     usesaved: (el) => useSaved(date, el.dataset.id, el.dataset.meal, rerender),
     savemeal: (el) => saveMeal(date, el.dataset.meal, rerender),
     saved: () => openSavedMeals(date, rerender),

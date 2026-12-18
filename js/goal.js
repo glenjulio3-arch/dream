@@ -1,7 +1,7 @@
 // "This week's target" and goal-date card (Today: compact, Progress: full).
 import { get } from './store.js';
-import { ymd, parseYmd, MAX_RATE_PCT } from './calc.js';
-import { weeklyRateKg } from './targets.js';
+import { ymd, parseYmd, MAX_RATE_PCT, KCAL_PER_KG } from './calc.js';
+import { weeklyRateKg, targets } from './targets.js';
 import { goalPlan, pctNeeded } from './goalcore.js';
 import { n1, bar } from './ui.js';
 
@@ -12,12 +12,16 @@ const signed = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
 
 export function plan() {
   const st = get();
-  return goalPlan({ weights: st.weights, profile: st.profile, today: ymd(), kgPerWeek: weeklyRateKg() });
+  // When calories are held at resting energy (floor), the real deficit is smaller than the chosen rate.
+  const tg = targets();
+  let profile = st.profile;
+  if (tg?.floored) profile = { ...profile, ratePct: Math.max(0, ((tg.tdee - tg.kcal) * 7 / KCAL_PER_KG / tg.kg) * 100) };
+  return { ...goalPlan({ weights: st.weights, profile, today: ymd(), kgPerWeek: weeklyRateKg() }), floored: !!tg?.floored };
 }
 
 export function goalCard({ full = false } = {}) {
   const g = plan();
-  if (!g) return '';
+  if (!g?.goal) return '';
   if (g.reached) {
     return `<section class="card goal"><h2>Goal reached</h2><p>Your trend is ${n1(g.now)} kg, at or under your ${g.goal} kg goal. Set a new goal under More › Profile, or switch to maintenance (rate 0).</p></section>`;
   }
@@ -40,7 +44,7 @@ export function goalCard({ full = false } = {}) {
     ${week}
     ${goalLine}
     <ul class="small goal-list">
-      ${g.pct > 0 ? `<li>Plan: ${n1(g.pct)}% of your weight per week, so the weekly target shrinks as you get lighter (${n1(g.weekLoss)} kg now).</li>` : ''}
+      ${g.pct > 0 ? `<li>Plan: ${n1(g.pct)}% of your weight per week, so the weekly target shrinks as you get lighter (${n1(g.weekLoss)} kg now).${g.floored ? ' Calories are held at your resting energy, so the plan uses the smaller deficit that allows.' : ''}</li>` : ''}
       ${pace}
       <li>Fastest the app allows (${MAX_RATE_PCT}%/week cap): about ${md(g.capDate)}.</li>
       ${g.nextMilestone ? `<li>Next checkpoint: <b>${g.nextMilestone.kg} kg</b> around ${md(g.nextMilestone.date)}.</li>` : ''}

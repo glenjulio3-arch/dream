@@ -4,7 +4,7 @@ import { esc, field, delegate, toast, buzz, sheet } from './ui.js';
 import { shareBackup, downloadBackup, importBackup } from './backup.js';
 import { targetsCard, targetsActions } from './progress.js';
 
-const ACT = [[1.2, 'Desk job, little exercise'], [1.375, 'Light: 1-3 workouts/week'], [1.55, 'Moderate: 3-5 workouts/week'], [1.725, 'Hard: 6-7 workouts/week']];
+const ACT = [[1.2, 'Sitting all day, no workouts'], [1.375, 'Sitting all day + gym 3-5×/week'], [1.55, 'On your feet a lot + gym'], [1.725, 'Physical job + hard training']];
 
 export function profileForm(p = {}) {
   return `
@@ -16,7 +16,7 @@ export function profileForm(p = {}) {
     ${field('Goal weight kg', `<input name="goalKg" type="number" inputmode="decimal" step="0.1" value="${p.goalKg ?? ''}" required>`)}
     ${field('Goal body fat %', `<input name="goalBf" type="number" inputmode="decimal" value="${p.goalBf ?? ''}">`, 'For reference only')}
   </div>
-  ${field('Activity', `<select name="activity">${ACT.map(([v, l]) => `<option value="${v}" ${(p.activity ?? 1.55) === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select>`)}
+  ${field('Activity', `<select name="activity">${ACT.map(([v, l]) => `<option value="${v}" ${(p.activity ?? 1.375) === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select>`, 'Count your whole day, not just the gym. Unsure? Pick the lower one: the 2-week check-in corrects it from your real weight trend.')}
   ${field('Weight loss per week (% of body weight)', `<input name="ratePct" type="number" inputmode="decimal" step="0.1" min="0" max="1" value="${p.ratePct ?? 0.7}">`, 'Default 0.7%. Capped at 1% to protect muscle.')}
   <div class="grid2">
     ${field('Protein minimum g/day', `<input name="proteinMin" type="number" inputmode="numeric" value="${p.proteinMin ?? ''}" placeholder="auto: 1.6 g × goal kg">`)}

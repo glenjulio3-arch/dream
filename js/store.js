@@ -20,6 +20,7 @@ export function blankState() {
     active: null, // workout in progress
     videos: {}, // exercise id -> YouTube video id pasted by the user
     lastBackup: null,
+    aiNotes: '', // optional context printed on the weekly AI-review PDF
     targetLog: {}, // 'YYYY-MM-DD' -> {kcal, protein}: the targets that applied that day (so old XP never changes)
     rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null }, // game layer settings
     haptics: true, // short vibrations on set done, XP and promotion
