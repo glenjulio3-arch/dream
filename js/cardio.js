@@ -1,0 +1,91 @@
+// Weekly cardio goal card (Today: compact, Train: full) + "Log cardio" for cardio on non-lifting days.
+import { get, update, uid } from './store.js';
+import { ymd } from './calc.js';
+import { weekStart } from './rpgcore.js';
+import { exById } from './data.js';
+import { CARDIO_DEFAULT, cardioGoalFor, rampWeek, cardioMinutes, hrZone } from './cardiocore.js';
+import { esc, n0, bar, sheet, toast, delegate, field } from './ui.js';
+
+const MACHINES = ['elliptical', 'bike', 'recumbent'];
+
+// The goal starts the first time the card is shown (this week, 150 min).
+function cfg() {
+  const st = get();
+  if (!st.cardioGoal) update((s) => { s.cardioGoal = { ...CARDIO_DEFAULT, start: weekStart(ymd()), fixed: null }; });
+  return get().cardioGoal;
+}
+
+export function cardioWeek(today = ymd()) {
+  const c = cfg();
+  const ws = weekStart(today);
+  // Average heart rate this week (sessions where it was entered), weighted by minutes.
+  let hm = 0, mm = 0;
+  for (const s of get().sessions) if (s.date >= ws && s.date <= today) for (const it of s.items || []) if (it.cardio && it.done && +it.hr > 0) { hm += +it.hr * (+it.min || 0); mm += +it.min || 0; }
+  const hr = mm ? Math.round(hm / mm) : null;
+  return { goal: cardioGoalFor(c, ws), done: cardioMinutes(get().sessions, ws), ramp: (c.weeks || 1) > 1 ? rampWeek(c, ws) : null, cfg: c, hr, zone: hr ? hrZone(hr, get().profile?.age) : null };
+}
+
+export function cardioCard({ full = false } = {}) {
+  if (!get().profile) return '';
+  const w = cardioWeek();
+  const left = Math.max(0, w.goal - w.done);
+  const sub = w.ramp ? `Week ${w.ramp} of ${w.cfg.weeks}: building up to ${w.cfg.to} min` : 'WHO: 150-300 min a week';
+  const hrLine = w.zone ? `<p class="small">Avg heart rate ${w.hr} bpm = ${w.zone.pct}% of est. max ${w.zone.max} · <b class="hrz hrz-${w.zone.zone.replace(' ', '-')}">${w.zone.zone}</b></p>` : '';
+  const head = `<div class="row between"><h2>Cardio this week</h2><span><b>${n0(w.done)}</b><span class="muted"> / ${w.goal} min</span></span></div>
+    ${bar(w.done, w.goal, { cls: 'cardiobar' })}
+    <p class="small muted">${left ? `${left} min to go · ` : '✓ Goal hit · '}${esc(sub)}</p>${hrLine}`;
+  if (!full) return `<a class="card cardio-goal" href="#/train">${head}</a>`;
+  return `<section class="card cardio-goal">${head}
+    <div class="row gap wrap"><button class="btn sm primary" data-act="logcardio">＋ Log cardio</button><button class="btn sm ghost" data-act="cardiogoal">Change goal</button></div>
+    <p class="small muted">Moderate = 64-76% of max heart rate (about ${Math.round(0.64 * (220 - (get().profile?.age || 30)))}-${Math.round(0.76 * (220 - (get().profile?.age || 30)))} bpm for you; max estimated as 220 − age, can be off by 10+ bpm). No monitor? You can talk but not sing. Elliptical or bike only (easy on knees and heels). On gym days: 5-10 min easy warm-up, then weights, then the cardio block. Cardio in your workout counts automatically.</p>
+  </section>`;
+}
+
+export const cardioActions = (rerender) => ({
+  logcardio: () => openLogCardio(rerender),
+  cardiogoal: () => openGoal(rerender),
+});
+
+function openLogCardio(rerender) {
+  sheet(`<h2>Log cardio</h2>
+    <div class="chips mach">${MACHINES.map((id, i) => `<button class="chip ${i ? '' : 'on'}" data-act="m" data-id="${id}">${esc(exById(id)?.name || id)}</button>`).join('')}</div>
+    <div class="grid3">${field('Minutes', '<input type="number" inputmode="numeric" class="cmin" value="35" min="1" max="240">')}${field('Avg HR', '<input type="number" inputmode="numeric" class="chr" placeholder="optional" min="40" max="230">')}${field('Date', `<input type="date" class="cdate" value="${ymd()}" max="${ymd()}">`)}</div>
+    <button class="btn primary" data-act="save">Save</button>
+    <p class="small muted">For cardio on a non-gym day. It counts toward your cardio goal and Endurance, not toward your workout count.</p>`,
+  (el, close) => {
+    let ex = MACHINES[0];
+    delegate(el, {
+      m: (b) => { ex = b.dataset.id; el.querySelectorAll('.mach .chip').forEach((c) => c.classList.toggle('on', c === b)); },
+      save: () => {
+        const min = Math.round(+el.querySelector('.cmin').value || 0);
+        const date = el.querySelector('.cdate').value || ymd();
+        const hr = Math.round(+el.querySelector('.chr').value || 0);
+        if (hr && !(hr >= 40 && hr <= 230)) return toast('Heart rate should be 40-230 bpm, or leave it empty.');
+        if (!(min > 0 && min <= 240)) return toast('Enter 1-240 minutes.');
+        update((s) => { s.sessions.push({ id: uid(), date, kind: 'cardio', name: 'Cardio', items: [{ ex, cardio: true, min, done: true, ...(hr ? { hr } : {}) }], finished: new Date().toISOString() }); });
+        close(); toast(`${min} min logged.`); rerender();
+      },
+    });
+  });
+}
+
+function openGoal(rerender) {
+  const c = cfg();
+  const cur = cardioGoalFor(c, weekStart(ymd()));
+  sheet(`<h2>Weekly cardio goal</h2>
+    ${field('Minutes per week', `<input type="number" inputmode="numeric" class="cfix" value="${cur}" min="30" max="600">`, 'Default 150 = WHO minimum for adults (150-300 min of moderate cardio a week). 35 min × 5 sessions = 175.')}
+    <button class="btn primary" data-act="save">Save</button>
+    <p class="small muted">Applies from this week on. Past weeks keep the goal they had.</p>`,
+  (el, close) => delegate(el, {
+    save: () => {
+      const fix = Math.round(+el.querySelector('.cfix').value || 0);
+      if (!(fix >= 30 && fix <= 600)) return toast('Pick 30-600 minutes.');
+      const ws = weekStart(ymd());
+      update((s) => {
+        const c0 = s.cardioGoal;
+        s.cardioGoal = c0.start === ws ? { ...c0, fixed: fix, fixedFrom: ws } : { ...CARDIO_DEFAULT, start: ws, fixed: fix, fixedFrom: ws, prev: { ...c0 } };
+      });
+      close(); rerender();
+    },
+  }));
+}

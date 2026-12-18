@@ -1,5 +1,6 @@
 // Weekly review: pure numbers + rule-based suggestions + the AI-review prompt. No DOM (unit-tested).
 import { addDays, epley, parseYmd, sumEntries, trendSeries, ymd, daysBetween } from './calc.js';
+import { cardioGoalFor, isCardioOnly } from './cardiocore.js';
 import { flaggedSummary } from './flags.js';
 
 export const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -80,7 +81,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
   const out = {
     ws, we, days, logged: full.length, avgKcal: avg('kcal'), avgP: avg('p'), avgC: avg('c'), avgF: avg('f'),
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
-    workouts: week.length, workoutGoal, cardioMin, prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
+    workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal, cardioMin, cardioGoal: cardioGoalFor(st.cardioGoal, ws), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
     complete: we < today,
     flagged: foodById ? flaggedSummary(days.filter((d) => !d.future).flatMap((d) => d.entries), foodById) : null,
   };
@@ -116,6 +117,10 @@ export function suggestions(w, today = ymd()) {
   }
   if (w.workouts < w.workoutGoal) add('tip', `${w.workouts} of ${w.workoutGoal} planned workouts. Put next week's sessions in your calendar now, and a short session beats a skipped one.`);
   else add('good', `${w.workouts} workouts done${w.prs.length ? `, ${w.prs.length} new best lift${w.prs.length > 1 ? 's' : ''}` : ''}.`);
+  if (w.cardioGoal) {
+    if (w.cardioMin >= w.cardioGoal) add('good', `Cardio ${w.cardioMin} of ${w.cardioGoal} min: goal hit.`);
+    else if (w.complete) add('tip', `Cardio ${w.cardioMin} of ${w.cardioGoal} min. Spread it out: e.g. ${Math.ceil(w.cardioGoal / 35)} sessions of 35 min on the elliptical or bike.`);
+  }
   if (w.weightFlat) add('warn', `Plateau: weight trend flat for 3 weeks (${w.weightFlat.perWeek > 0 ? '+' : ''}${w.weightFlat.perWeek} kg/week) on ${w.weightFlat.avg} kcal average. Check for unlogged items first, then lower the target by 100 kcal or add a cardio session (Progress screen).`);
   if (w.stalled?.length >= 3) add('warn', `${w.stalled.length} lifts stalled (${w.stalled.join(', ')}). Take the deload week now, then build back up.`);
   else if (w.stalled?.length) add('tip', `Stalled lift${w.stalled.length > 1 ? 's' : ''}: ${w.stalled.join(', ')}. Drop ~10% and build back up, or swap the exercise.`);
