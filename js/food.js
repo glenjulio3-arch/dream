@@ -6,6 +6,7 @@ import { targets } from './targets.js';
 import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
 import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
+import { foodFlag, swapSaving, FLAG_LABEL } from './flags.js';
 
 // Coloured tag for a food type (protein / carb / fatty / light / mixed).
 const ftag = (t) => `<i class="ft ft-${t}" title="${FOOD_TYPES[t].hint}">${FOOD_TYPES[t].label}</i>`;
@@ -317,7 +318,7 @@ export function openAdd(date, meal, rerender) {
       res.innerHTML = list.length ? list.map((f) => {
         const u = unitsFor(f)[0];
         const nn = nutrientsFor(f, u.g);
-        return `<button class="food ft-row ft-${foodTypeOf(f)}" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)} ${ftag(foodTypeOf(f))}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
+        return `<button class="food ft-row ft-${foodTypeOf(f)}" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)} ${ftag(foodTypeOf(f))}${flagChip(f)}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
       }).join('') : `<p class="muted">${foodsLoaded() ? 'No match. Try another word, or quick add it with your best guess:' : 'Loading the full food list…'}</p>${input.value.trim() ? `<button class="btn primary" data-act="quick">⚡ Quick add “${esc(input.value.trim())}”</button>` : ''}`;
       if (!foodsLoaded()) res.insertAdjacentHTML('beforeend', '<p class="small muted">Loading more foods…</p>');
     };
@@ -387,6 +388,7 @@ export function openPortion(food, { date, meal, entry }, rerender) {
   if (!entry && unit === 'g') qty = 100;
   const g = () => (units.find((u) => u.u === unit)?.g ?? 1) * qty;
   sheet(`<h2>${esc(food.name)}</h2>
+    ${flagNote(food)}
     <p class="small muted">Source: ${food.src?.url ? `<a href="${esc(food.src.url)}" target="_blank" rel="noopener">${esc(food.src.label)}</a>` : esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ' ⚠️ Estimate, not official. Check a label if you can, and edit grams per unit to match your portions.' : ''}</p>
     <div class="portion">
       <div class="qty"><button class="btn icon" data-act="minus">−</button><input type="number" inputmode="decimal" step="0.5" min="0" class="q" value="${qty}"><button class="btn icon" data-act="plus">＋</button></div>
@@ -488,4 +490,17 @@ export async function scanFlow(date, rerender, meal = guessMeal()) {
       openCustomFood({ barcode: code }, (f) => openPortion(f, { date, meal }, rerender));
     }
   });
+}
+
+// ---- "Low value" / "Watch" flags (information only; logging stays allowed, no XP effect) ----
+function flagChip(f) {
+  const fl = foodFlag(f);
+  return fl ? ` <span class="flag ${fl.level}">${FLAG_LABEL[fl.level]}</span>` : '';
+}
+
+function flagNote(food) {
+  const fl = foodFlag(food);
+  if (!fl) return '';
+  const sv = swapSaving(food, fl, foodById);
+  return `<p class="flagnote ${fl.level} small"><b>${FLAG_LABEL[fl.level]}</b> ${esc(fl.why)}<br>Swap: ${esc(fl.swap.text)}${sv ? ` ≈ ${n0(sv.kcal)} kcal less per ${esc(sv.unit)} (est.)` : ''}</p>`;
 }

@@ -28,6 +28,9 @@ One JSON file: `{"app":"dream-theme-pack","version":1,"text":{...},"images":{...
 - `text.style` (optional) `{bg, card, accent, gold, steel}` as `#rrggbb`. A colour is skipped if text on it would be hard to read (body text under 7:1, accents under 4.5:1).
 - `images`: slots `avatar`, `banner`, `levelup`, `texture` (small tile repeated behind the game card), `rank_<minLevel>`, `item_<itemId>` (e.g. `item_h_hood`); values `data:image/(png|jpeg|webp|gif);base64,...`. Anything else is ignored.
 
+## Food flags
+Rule-based, no AI (`js/flags.js`). **⚠ Low value**: lots of calories for little protein (sugary drinks, gorengan, pastries, chips, fries, sweets). **◐ Watch**: fine in a normal portion but easy to overdo (fried mains, santan dishes, instant noodles, big fast-food portions, oils). A curated keyword list is checked first; everything else uses protein share of calories and energy density. Protein-rich foods (≥30% of kcal from protein) are never flagged. Each flag has a swap tip; where the swap is a food in the list, the saving is shown as an estimate. Flags show in search results, the food sheet and the weekly review. Logging stays allowed and nothing changes XP.
+
 ## Food feedback
 Fixed rules, no AI: protein minimum (with quick high-protein picks to log), over target (no "make up for it" advice), below resting energy, under target, fat share over 40%, low carbs on a training day, big low-protein meal, 150+ kcal of sweet drinks, and a 7-day average.
 
