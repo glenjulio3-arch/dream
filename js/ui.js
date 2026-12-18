@@ -1,3 +1,4 @@
+import { get } from './store.js';
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export const n0 = (x) => (x == null || !isFinite(x) ? '–' : Math.round(x).toLocaleString('en-US'));
@@ -68,4 +69,26 @@ export function lineChart(series, { unit = '', goal = null, height = 170 } = {})
 
 export function field(label, inner, hint = '') {
   return `<label class="field"><span>${label}</span>${inner}${hint ? `<small class="muted">${hint}</small>` : ''}</label>`;
+}
+
+// Short vibration (Android). Off when the user turns vibration off under More.
+export function buzz(pattern = 15) {
+  if (get().haptics === false || !navigator.vibrate) return;
+  try { navigator.vibrate(pattern); } catch { /* not supported */ }
+}
+
+export const calmMotion = () => document.documentElement.dataset.skin === 'plain' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// "Decrypt" text effect: random glyphs settle into the real text, left to right.
+export function decrypt(el, ms = 750) {
+  if (!el || calmMotion()) return;
+  const final = el.textContent, glyphs = '#%&*+=/<>?ΔΞΣΨ01';
+  const t0 = performance.now();
+  el.setAttribute('aria-label', final);
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / ms), fixed = Math.floor(final.length * k);
+    el.textContent = final.slice(0, fixed) + [...final.slice(fixed)].map((c) => (c === ' ' ? ' ' : glyphs[(Math.random() * glyphs.length) | 0])).join('');
+    if (k < 1) requestAnimationFrame(step); else { el.textContent = final; el.removeAttribute('aria-label'); }
+  };
+  requestAnimationFrame(step);
 }

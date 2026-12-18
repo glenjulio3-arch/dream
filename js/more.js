@@ -86,6 +86,7 @@ export function renderMore(_p, rerender) {
     <div class="row gap wrap"><button class="btn sm ${st.rpg?.off ? 'primary' : 'ghost'}" data-act="rpg">${st.rpg?.off ? 'Show game layer' : 'Hide game layer'}</button><a class="btn sm" href="#/theme">Theme &amp; pictures</a></div>
     <p class="small muted" style="margin:12px 0 4px">Look</p>
     <div class="chips">${[['plain', 'Plain'], ['subtle', 'Subtle'], ['full', 'Full']].map(([k, l]) => `<button class="chip ${(st.skin || 'subtle') === k ? 'on' : ''}" data-act="skin" data-k="${k}">${l}</button>`).join('')}</div>
+    <div class="row gap wrap" style="margin-top:8px"><button class="btn sm ${st.haptics === false ? 'ghost' : 'primary'}" data-act="haptics">Vibration: ${st.haptics === false ? 'off' : 'on'}</button></div>
   </section>
   ${targetsCard({ full: false })}
   <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
@@ -120,6 +121,7 @@ export function renderMore(_p, rerender) {
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
       rpg: () => { update((s) => { s.rpg.off = !s.rpg.off; }); rerender(); },
+      haptics: () => { update((s) => { s.haptics = s.haptics === false; }); rerender(); },
       skin: (el) => { update((s) => { s.skin = el.dataset.k; }); rerender(); },
       ...targetsActions(rerender),
     });
