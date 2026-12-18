@@ -1,0 +1,7 @@
+{
+  "name": "dream-reminders",
+  "private": true,
+  "type": "module",
+  "description": "Sends the app's reminder notifications from GitHub Actions.",
+  "dependencies": { "web-push": "3.6.7" }
+}

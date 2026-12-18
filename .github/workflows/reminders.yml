@@ -1,0 +1,40 @@
+# Push reminders for the app (meals, weigh-in, training days, weekly review).
+# Does nothing until the PUSH_CONFIG secret exists (setup: app > More > Reminders).
+name: Reminders
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Send a test notification now'
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: reminders
+  cancel-in-progress: false
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      HAS_CONFIG: ${{ secrets.PUSH_CONFIG != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_CONFIG == 'true'
+        with:
+          sparse-checkout: push
+      - uses: actions/setup-node@v4
+        if: env.HAS_CONFIG == 'true'
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+        if: env.HAS_CONFIG == 'true'
+        working-directory: push
+      - run: node push/send.mjs
+        if: env.HAS_CONFIG == 'true'
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+          TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.test }}
