@@ -228,7 +228,9 @@ function finish() {
     s.program.next = (s.active.dayIdx + 1) % PROGRAMS[s.program.days].days.length;
     s.active = null;
   });
-  const xp = rpgOn() ? rpgState().total - xpBefore : 0;
+  const after = rpgOn() ? rpgState().total : 0;
+  const xp = after - xpBefore;
+  if (rpgOn()) update((s) => { s.rpg.seenXp = after; }); // this toast already shows the XP
   toast((bests.length ? `Workout saved. New best: ${bests.join(', ')} 💪` : 'Workout saved. Nice work.') + (xp > 0 ? ` +${xp} XP` : ''), 3500);
   location.hash = '#/train';
 }

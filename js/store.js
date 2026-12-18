@@ -21,7 +21,7 @@ export function blankState() {
     videos: {}, // exercise id -> YouTube video id pasted by the user
     lastBackup: null,
     targetLog: {}, // 'YYYY-MM-DD' -> {kcal, protein}: the targets that applied that day (so old XP never changes)
-    rpg: { off: false, pausedWeeks: [], seenLevel: null }, // game layer settings
+    rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null }, // game layer settings
     theme: null, // personal theme pack text (pictures live in IndexedDB); null = default theme
     created: new Date().toISOString(),
   };

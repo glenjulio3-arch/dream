@@ -2,7 +2,7 @@
 import { get, update } from './store.js';
 import { ymd, addDays } from './calc.js';
 import { targets } from './targets.js';
-import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX } from './rpgcore.js';
+import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
 import { theme, label, badgeName, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME } from './theme.js';
 import { esc, n0, sheet, toast, delegate, field } from './ui.js';
 import { prettyDate } from './food.js';
@@ -54,6 +54,7 @@ function missions(r) {
     [has('onTarget'), label('onTarget'), 'calories within ±10%', XP.onTarget],
     [has('weigh'), label('weigh'), 'weigh in', XP.weigh],
     [has('workout'), label('workout'), `week ${w.workouts}/${r.goal.workouts}`, XP.workout],
+    [has('sweep'), label('sweep'), 'first four done', XP.sweep],
   ];
 }
 
@@ -61,13 +62,29 @@ export function rpgCard() {
   if (!rpgOn() || !get().profile) return '';
   const r = rpgState();
   return `<section class="card rpg"${bannerStyle()}>
-    <a class="rpg-h" href="#/rank">${emblem()}<div class="grow"><b>${esc(r.rank.name)}</b><small>${esc(label('level'))} ${r.level} · ${n0(r.total)} ${esc(label('xp'))}</small></div><span class="streak" title="${esc(label('streak'))}">🔥 ${r.streak}</span><span class="muted">›</span></a>
+    <a class="rpg-h" href="#/rank">${emblem()}<div class="grow"><b>${esc(r.rank.name)}</b><small>${esc(label('level'))} ${r.level} · ${n0(r.total)} ${esc(label('xp'))}</small></div>${r.streak ? `<span class="streak" title="${esc(label('streak'))}">🔥 ${r.streak}</span>` : ''}<span class="muted">›</span></a>
     <div class="xpbar"><b style="width:${pct(r.into, r.need)}%"></b></div>
     <p class="small muted xpnote">${n0(r.need - r.into)} ${esc(label('xp'))} to ${esc(label('level'))} ${r.level + 1}${r.rank.next ? ` · ${esc(r.rank.next[1])} at ${r.rank.next[0]}` : ''}</p>
+    ${campaignBar(r)}
     <h3>${esc(label('missions'))}</h3>
     <ul class="missions">${missions(r).map(([ok, name, hint, xp]) => `<li class="${ok ? 'ok' : ''}"><span>${ok ? '✓' : '○'}</span><span class="grow">${esc(name)} <small class="muted">${esc(hint)}</small></span><small>+${xp}</small></li>`).join('')}</ul>
+    ${cacheLine(r)}
     <p class="quote small">“${esc(quoteFor(ymd()))}”</p>
   </section>`;
+}
+
+function cacheLine(r) {
+  const it = (r.days[ymd()]?.items || []).find((x) => x[0] === 'cache');
+  if (it) return `<p class="small cache">${it[2] === 'rare' ? '✨ Rare' : '🎁'} ${esc(label('cache'))} found today: +${it[1]}</p>`;
+  return `<p class="small muted">🎁 Log 2 meals or train to search for a ${esc(label('cache'))}.</p>`;
+}
+
+function campaignBar(r) {
+  const n = r.rec.activeDays;
+  if (n >= 66) return `<p class="small campaign">🎖 ${esc(label('campaign'))} complete: ${n} active days</p>`;
+  const next = CAMPAIGN.find(([d]) => d > n);
+  return `<div class="campaign"><div class="row between small"><span>${esc(label('campaign'))} ${n}/66</span><span class="muted">day ${next[0]}: +${next[1]}</span></div>
+    <div class="cbar">${CAMPAIGN.map(([d]) => `<i style="left:${(d / 66) * 100}%"></i>`).join('')}<b style="width:${pct(n, 66)}%"></b></div></div>`;
 }
 
 const STATUS = { held: ['✓', 'Held'], shielded: ['🛡', 'Shield used'], missed: ['✕', 'Missed (no XP lost)'], paused: ['⏸', 'Stood down'], warmup: ['·', 'First week'], open: ['…', 'In progress'] };
@@ -76,6 +93,8 @@ function itemText([k, xp, extra]) {
   if (k === 'workout' || k === 'workout2') return `${label(k)}: ${esc(extra || '')}`;
   if (k === 'pr') return `${label('pr')} ×${extra}`;
   if (k === 'week') return `${label('week')} (streak ${extra})`;
+  if (k === 'cache') return `${extra === 'rare' ? '✨ Rare ' : '🎁 '}${label('cache')}`;
+  if (k === 'campaign') return `🎖 ${label('campaign')}: day ${extra}`;
   return esc(label(k));
 }
 
@@ -95,6 +114,7 @@ export function renderRank(_p, rerender) {
     <p class="small muted">${n0(r.into)}/${n0(r.need)} to ${esc(label('level'))} ${r.level + 1}${r.rank.next ? `. Next rank: <b>${esc(r.rank.next[1])}</b> at ${esc(label('level'))} ${r.rank.next[0]}` : '. Highest rank reached.'}</p>
   </section>
 
+  <section class="card">${campaignBar(r)}</section>
   <section class="card"><h2>${esc(label('thisWeek'))}</h2>
     <div class="stats"><div><b>${r.thisWeek.workouts}/${r.goal.workouts}</b><small>workouts</small></div><div><b>${r.thisWeek.logDays}/${r.goal.logDays}</b><small>days logged</small></div><div><b>${r.streak}</b><small>${esc(label('streak'))}</small></div></div>
     <p class="small muted">A week (Mon-Sun) is held with ${r.goal.workouts}+ workouts and 4+ days with 2+ meals logged. Missing a week uses a shield (you have ${r.shields}/${SHIELD_MAX}; earn one every ${SHIELD_EVERY} held weeks). With no shield the streak restarts, but you never lose XP or levels. Best streak: ${r.bestStreak}.</p>
@@ -123,6 +143,10 @@ export function renderRank(_p, rerender) {
       <li>${esc(label('onTarget'))} (calories within ±10% of target): +${XP.onTarget}. Eating far under target earns nothing: under-eating is never rewarded.</li>
       <li>${esc(label('weigh'))} (weigh-in): +${XP.weigh}</li>
       <li>${esc(label('workout'))}: +${XP.workout} (a second one the same day +${XP.workout2}); 20+ min cardio +${XP.cardio}; each new best lift +${XP.pr} (up to ${PR_CAP} per workout)</li>
+      <li>${esc(label('sweep'))} (supply log, protein, on target and weigh-in on the same day): +${XP.sweep}</li>
+      <li>${esc(label('cache'))}: on every active day there's a chance of a bonus of +15, +25, +50 or a rare +100. It's fixed by the date, so it can't be re-rolled.</li>
+      <li>${esc(label('campaign'))}: 66 active days (2+ meals logged or a workout), with rewards at day ${CAMPAIGN.map(([d, x]) => `${d} (+${x})`).join(', ')}.</li>
+      <li>Only the first ${WORKOUT_XP_PER_WEEK} workouts each week earn workout XP. Rest days are part of the plan.</li>
       <li>${esc(label('week'))}: +${XP.weekBase} + ${XP.weekPerStreak} per streak week (up to 5)</li>
       <li>XP is worked out from your logs, so editing a log updates it. Nothing is ever taken away for a bad day.</li>
     </ul>
@@ -140,6 +164,18 @@ export function checkLevelUp() {
   if (!rpgOn() || !get().profile) return;
   const r = rpgState();
   const seen = get().rpg.seenLevel;
+  const got = r.badges.filter((b) => b.got).map((b) => b.id);
+  const seenB = get().rpg.seenBadges;
+  const seenXp = get().rpg.seenXp;
+  // small, immediate rewards: "+N XP" and new commendations after any action
+  if (seenB && seenXp != null && r.total - seenXp < 1000) { // a big jump is a restore or import, not an action
+    const fresh = r.badges.filter((b) => b.got && !seenB.includes(b.id));
+    const gain = r.total - seenXp;
+    const show = (m, ms) => (document.querySelector('.toast') ? setTimeout(() => toast(m, ms), 3600) : toast(m, ms));
+    if (fresh.length) show(`${fresh[0].icon} ${label('newBadge')}: ${badgeName(fresh[0])}${gain > 0 ? ` · +${gain} XP` : ''}`, 3500);
+    else if (gain > 0) toast(`+${gain} ${label('xp')}`, 1800);
+  }
+  if (!seenB || seenXp !== r.total || got.length !== seenB.length) update((s) => { s.rpg.seenBadges = got; s.rpg.seenXp = r.total; });
   if (seen == null || r.level < seen) { update((s) => { s.rpg.seenLevel = r.level; }); return; }
   if (r.level === seen || document.querySelector('.sheet-wrap')) return;
   const oldRank = computeRankName(seen);
@@ -148,7 +184,9 @@ export function checkLevelUp() {
   sheet(`<div class="levelup">${pic ? `<img src="${pic}" alt="">` : '<div class="emblem huge">🐍</div>'}
     <h2>${esc(label('levelUp'))}: ${esc(label('level'))} ${r.level}</h2>
     ${oldRank !== r.rank.name ? `<p>New rank: <b>${esc(r.rank.name)}</b></p>` : `<p class="muted">${esc(r.rank.name)}</p>`}
-    <p class="quote">“${esc(quoteFor(ymd() + r.level))}”</p></div>`);
+    <div class="xpbar"><b style="width:0%" class="grow-in"></b></div>
+    <p class="small muted">${n0(r.need - r.into)} ${esc(label('xp'))} to ${esc(label('level'))} ${r.level + 1}${r.rank.next ? ` · ${esc(r.rank.next[1])} at ${r.rank.next[0]}` : ''}</p>
+    <p class="quote">“${esc(quoteFor(ymd() + r.level))}”</p></div>`, (el) => { setTimeout(() => { const b = el.querySelector('.grow-in'); if (b) b.style.width = pct(r.into, r.need) + '%'; }, 60); });
 }
 
 function computeRankName(level) {
@@ -163,7 +201,7 @@ export function renderTheme(_p, rerender) {
   const custom = !!get().theme;
   const rankSlots = [...t.ranks].sort((a, b) => a[0] - b[0]).map(([l, n]) => [`rank_${l}`, `Rank: ${n} (level ${l})`]);
   const slot = ([k, name]) => { const src = image(k); return `<div class="slot">${src ? `<img src="${src}" alt="">` : '<span class="ph">＋</span>'}<div class="grow"><b class="small">${esc(name)}</b><div class="row gap"><button class="btn sm" data-act="pick" data-k="${k}">${src ? 'Change' : 'Choose picture'}</button>${src ? `<button class="btn sm ghost" data-act="clear" data-k="${k}">Remove</button>` : ''}</div></div></div>`; };
-  const L = ['log', 'protein', 'onTarget', 'weigh', 'workout', 'pr', 'week', 'missions', 'badges', 'streak', 'levelUp', 'xp', 'level'];
+  const L = ['log', 'protein', 'onTarget', 'weigh', 'workout', 'pr', 'sweep', 'cache', 'campaign', 'week', 'missions', 'badges', 'streak', 'levelUp', 'newBadge', 'xp', 'level'];
   const html = `<header class="top"><a class="icon" href="#/rank">‹</a><h1>Theme</h1><span></span></header>
   <p class="small muted pad">Make the game layer your own: names, quotes and pictures. Everything here stays on this phone and inside your own backup files. It is never uploaded or added to the app's code, so keep packs with other people's art to yourself.</p>
   <section class="card"><h2>Pictures</h2>${[...IMAGE_SLOTS, ...rankSlots].map(slot).join('')}

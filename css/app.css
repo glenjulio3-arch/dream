@@ -161,3 +161,9 @@ details summary { padding: 8px 0; color: var(--acc); }
 .feedback .fb { display: flex; gap: 8px; margin: 0 0 8px; font-size: .9rem; }
 .feedback .fb.good > span:first-child { color: var(--acc); }
 .picks { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.campaign { margin: 8px 0 4px; }
+.cbar { position: relative; height: 8px; border-radius: 6px; background: #0a1715; margin-top: 4px; overflow: hidden; }
+.cbar b { display: block; height: 100%; background: #f0c674; }
+.cbar i { position: absolute; top: 0; bottom: 0; width: 2px; background: #3a5a52; z-index: 1; }
+.cache { color: #f0c674; margin: 6px 0 0; }
+.levelup .xpbar b { transition: width 1.2s ease-out; }

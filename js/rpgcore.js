@@ -15,14 +15,31 @@ export const XP = {
   pr: 20, // each new estimated-1RM best, max 3 per session
   weekBase: 50, // a held week
   weekPerStreak: 10, // + per week of streak, up to 5
+  sweep: 15, // all four daily food/weigh missions done
 };
+export const WORKOUT_XP_PER_WEEK = 6; // sessions past this in one week earn nothing (no reward for over-training)
+// 66-day campaign (habit-formation framing used by apps like LifeReset): active day = 2+ meals logged or a workout.
+export const CAMPAIGN = [[7, 50], [21, 100], [40, 150], [66, 300]];
 export const PR_CAP = 3;
 export const ON_TARGET_BAND = 0.1;
 export const SHIELD_EVERY = 4; // earn one shield per 4 held weeks
 export const SHIELD_MAX = 2;
 
-// XP needed to go from level L to L+1.
-export const xpForLevel = (L) => 200 + 50 * (L - 1);
+// XP needed to go from level L to L+1. Fast start (about 5 levels in the first week of normal use),
+// then a gently rising curve: ~L10 in 3 weeks, ~L20 in 3 months, ~L30 in 9 months at ~600 XP/week.
+export const xpForLevel = (L) => Math.round(30 + 20 * L + 1.5 * L * L);
+
+// Supply cache: a variable bonus on active days. Seeded by the date, so it can't be re-rolled.
+export function cacheFor(date) {
+  let h = 2166136261;
+  for (const ch of 'cache:' + date) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const r = (h % 1000) / 1000;
+  if (r < 0.03) return 100; // rare
+  if (r < 0.10) return 50;
+  if (r < 0.20) return 25;
+  if (r < 0.32) return 15;
+  return 0;
+}
 
 export function levelFromXp(xp) {
   let L = 1, need = xpForLevel(1), rest = xp;
@@ -32,8 +49,9 @@ export function levelFromXp(xp) {
 
 // Original ranks: a covert serpent-cell theme.
 export const RANKS = [
-  [1, 'Neophyte'], [3, 'Initiate of the Coil'], [5, 'Infiltrator'], [8, 'Shadow Operative'], [11, 'Serpent Agent'],
-  [14, 'Cell Leader'], [18, 'Coil Captain'], [22, 'Hydra Warden'], [26, 'Hydra Lord'], [30, 'The Many-Headed'],
+  [1, 'Neophyte'], [2, 'Recruit'], [4, 'Initiate of the Coil'], [6, 'Infiltrator'], [8, 'Shadow Operative'],
+  [10, 'Serpent Agent'], [13, 'Saboteur'], [16, 'Cell Leader'], [20, 'Coil Captain'], [25, 'Venom Marshal'],
+  [30, 'Hydra Warden'], [35, 'Hydra Lord'], [40, 'Shadow Regent'], [50, 'The Many-Headed'],
 ];
 export function rankFor(level, ranks = RANKS) {
   const list = ranks && ranks.length ? [...ranks].sort((a, b) => a[0] - b[0]) : RANKS;
@@ -68,7 +86,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     (days[d] ||= { xp: 0, items: [] });
     days[d].xp += xp; days[d].items.push([key, xp, extra]);
   };
-  const rec = { workouts: 0, prs: 0, cardioMin: 0, logDays: 0, proteinDays: 0, weighIns: 0, onTargetDays: 0, bestProteinRun: 0 };
+  const rec = { activeDays: 0, workouts: 0, prs: 0, cardioMin: 0, logDays: 0, proteinDays: 0, weighIns: 0, onTargetDays: 0, bestProteinRun: 0 };
   const logDaySet = new Set(), proteinDaySet = new Set();
 
   // food
@@ -95,6 +113,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   // workouts, in order; PR = beats every earlier estimated 1RM for that exercise
   const best = {};
   const perDay = {};
+  const perWeek = {};
   const workoutDays = {};
   const sessions = [...(st.sessions || [])].sort((a, b) => ((a.finished || a.date) < (b.finished || b.date) ? -1 : 1));
   for (const s of sessions) {
@@ -103,7 +122,9 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     perDay[s.date] = (perDay[s.date] || 0) + 1;
     workoutDays[s.date] = true;
     rec.workouts++;
-    add(s.date, perDay[s.date] === 1 ? 'workout' : 'workout2', perDay[s.date] === 1 ? XP.workout : XP.workout2, s.name);
+    const wk = weekStart(s.date);
+    perWeek[wk] = (perWeek[wk] || 0) + 1;
+    if (perWeek[wk] <= WORKOUT_XP_PER_WEEK) add(s.date, perDay[s.date] === 1 ? 'workout' : 'workout2', perDay[s.date] === 1 ? XP.workout : XP.workout2, s.name);
     let prs = 0, cardio = 0;
     for (const it of s.items || []) {
       if (it.cardio) { if (it.done) cardio += +it.min || 0; continue; }
@@ -117,6 +138,16 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     const paid = Math.min(prs, PR_CAP);
     if (paid) add(s.date, 'pr', XP.pr * paid, paid);
   }
+
+  // clean sweep, supply caches and the 66-day campaign
+  const active = [...new Set([...logDaySet, ...Object.keys(workoutDays)])].filter((d) => d <= today && d >= start).sort();
+  for (const d of Object.keys(days).sort()) {
+    const ks = new Set(days[d].items.map((x) => x[0]));
+    if (['log', 'protein', 'onTarget', 'weigh'].every((k) => ks.has(k))) add(d, 'sweep', XP.sweep);
+  }
+  for (const d of active) { const c = cacheFor(d); if (c) add(d, 'cache', c, c >= 100 ? 'rare' : null); }
+  CAMPAIGN.forEach(([n, xp]) => { if (active.length >= n) add(active[n - 1], 'campaign', xp, n); });
+  rec.activeDays = active.length;
 
   // weekly streaks: Monday-Sunday, completed weeks only
   const goal = weeklyGoal(st.program?.days);
@@ -182,6 +213,10 @@ export const BADGES = [
   { id: 'kg5', icon: '⚖', name: 'Shed the Skin', desc: '5 kg down on the trend', test: ({ lostKg }) => lostKg >= 5 },
   { id: 'kg10', icon: '⚖', name: 'Second Skin', desc: '10 kg down on the trend', test: ({ lostKg }) => lostKg >= 10 },
   { id: 'kg20', icon: '⚖', name: 'Third Skin', desc: '20 kg down on the trend', test: ({ lostKg }) => lostKg >= 20 },
+  { id: 'c7', icon: '🗓', name: 'First Week', desc: '7 active days', test: ({ rec }) => rec.activeDays >= 7 },
+  { id: 'c21', icon: '🗓', name: 'Three Weeks', desc: '21 active days', test: ({ rec }) => rec.activeDays >= 21 },
+  { id: 'c40', icon: '🗓', name: 'Forty Days', desc: '40 active days', test: ({ rec }) => rec.activeDays >= 40 },
+  { id: 'c66', icon: '🎖', name: 'Campaign Won', desc: '66 active days: the habit is yours', test: ({ rec }) => rec.activeDays >= 66 },
   { id: 'goal', icon: '🏆', name: 'Mission Complete', desc: 'Trend reaches your goal weight', test: ({ nowKg, goalKg }) => nowKg != null && goalKg != null && nowKg <= goalKg },
 ];
 

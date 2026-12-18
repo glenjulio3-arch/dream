@@ -12,7 +12,7 @@ export const DEFAULT_THEME = {
     xp: 'XP', level: 'Level', streak: 'Week streak', shields: 'Shields', missions: "Today's missions", thisWeek: 'This week',
     badges: 'Commendations', record: 'Service record', log: 'Supply log', protein: 'Protein ration', onTarget: 'On target',
     weigh: 'Recon', workout: 'Field op', workout2: 'Extra op', cardio: 'Long march (20+ min cardio)', pr: 'New best lift',
-    week: 'Week held', levelUp: 'Promotion',
+    week: 'Week held', levelUp: 'Promotion', sweep: 'Clean sweep', cache: 'Supply cache', campaign: 'Campaign', newBadge: 'Commendation earned',
   },
   ranks: RANKS,
   quotes: [

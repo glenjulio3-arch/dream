@@ -11,14 +11,15 @@ Personal food, weight and gym tracker. A plain static PWA (HTML/CSS/JS modules, 
 - **Safety of data**: persistent-storage request, weekly backup reminder, one-tap share/download backup, restore.
 
 ## Game layer (step 3)
-- **XP and levels** worked out from your logs: 2+ meals logged, protein minimum, calories within ±10% of target, weigh-in, workouts, 20+ min cardio, new best lifts (estimated 1RM, max 3 per workout). Eating far under target earns nothing.
+- **XP and levels** worked out from your logs: 2+ meals logged, protein minimum, calories within ±10% of target, weigh-in, clean sweep of all four, workouts (first 6 per week), 20+ min cardio, new best lifts (estimated 1RM, max 3 per workout). Eating far under target earns nothing.
+- **Pacing for motivation**: fast early levels (about 5 in week one), then a gently rising curve (~L10 at 3 weeks, ~L20 at 3 months, ~L30 at 9 months). Variable "supply cache" bonus on about 1 in 3 active days (+15/+25/+50, rare +100, fixed by date). 66-day campaign with rewards at days 7, 21, 40 and 66. Instant "+XP" and new-commendation toasts, animated promotion pop-up.
 - **Weekly streaks** (Mon-Sun): held with (training days − 1, min 2) workouts and 4 logged days. Missing a week uses a shield (start with 1, +1 per 4 held weeks, max 2). "Stand down" pauses a week for sickness or travel. XP and levels are never taken away.
 - **Ranks, missions, commendations** in an original covert "serpent cell" theme.
 - **Theme packs**: rename ranks, labels and quotes and add your own pictures (avatar, card background, promotion picture, one per rank) under More › Theme & pictures. Packs live only on the phone (text in app storage, pictures in IndexedDB) and inside your own backup files; they are never part of this repo.
 
 ### Theme pack file format
 One JSON file: `{"app":"dream-theme-pack","version":1,"text":{...},"images":{...}}`.
-- `text.name` (≤60 chars), `text.title` (≤40), `text.ranks` `[[minLevel, "Name"], ...]`, `text.quotes` `["...", ...]` (≤200, one shown per day and on promotion), `text.badges` `{badgeId: "Name"}`, `text.labels` `{key: "Text"}` with keys `xp level streak shields missions thisWeek badges record log protein onTarget weigh workout workout2 cardio pr week levelUp`.
+- `text.name` (≤60 chars), `text.title` (≤40), `text.ranks` `[[minLevel, "Name"], ...]`, `text.quotes` `["...", ...]` (≤200, one shown per day and on promotion), `text.badges` `{badgeId: "Name"}`, `text.labels` `{key: "Text"}` with keys `xp level streak shields missions thisWeek badges record log protein onTarget weigh workout workout2 cardio pr week levelUp sweep cache campaign newBadge`.
 - `images`: slots `avatar`, `banner`, `levelup`, `rank_<minLevel>`; values `data:image/(png|jpeg|webp|gif);base64,...`. Anything else is ignored.
 
 ## Food feedback
