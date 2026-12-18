@@ -1,7 +1,7 @@
 :root {
   --bg: #0a1214; --card: #111c1f; --card2: #18262a; --line: #263a3f; --text: #e6efee; --muted: #8fa6a8;
   --acc: #3ec9b0; --acc-ink: #04221c; --brass: #c9a24e; --steel: #7fb8c9; --deep: #0b1d1c; --edge: var(--edge);
-  --cut: 10px; --hfont: "Chakra Petch", system-ui, sans-serif; --warn: #ffb547; --bad: #ff6b6b; --p: #6ea8ff; --c: #f7c948; --f: #ff8fab;
+  --cut: 10px; --hfont: "Chakra Petch", system-ui, sans-serif; --warn: #ffb547; --bad: #ff6b6b; --p: #6ea8ff; --c: #e3b55a; --f: #d08cf0;
   --r: 14px; --nav: 62px;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -228,3 +228,38 @@ html:not([data-skin="plain"]) .levelup .emblem .sigil, html:not([data-skin="plai
 html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ease-out; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 4px; border: 1px solid var(--line); }
+
+/* ---------- colour coding: food types + exercise groups (palette checked in tests/colors.test.mjs) ---------- */
+:root {
+  --t-protein: #6ea8ff; --t-carb: #e3b55a; --t-fat: #d08cf0; --t-light: #6fd08c; --t-mixed: #9db3b5;
+  --g-legs: #3ec9b0; --g-push: #e3b55a; --g-pull: #6fb3e8; --g-core: #c39af2; --g-cardio: #ff8a6b;
+}
+.ft-protein { --tc: var(--t-protein); } .ft-carb { --tc: var(--t-carb); } .ft-fat { --tc: var(--t-fat); } .ft-light { --tc: var(--t-light); } .ft-mixed { --tc: var(--t-mixed); }
+.g-legs { --gc: var(--g-legs); } .g-push { --gc: var(--g-push); } .g-pull { --gc: var(--g-pull); } .g-core { --gc: var(--g-core); } .g-cardio { --gc: var(--g-cardio); }
+i.ft, i.gchip { display: inline-block; font-style: normal; font-size: .68rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; line-height: 1.5; padding: 0 6px; margin-left: 2px; border-radius: 4px; vertical-align: 1px; white-space: nowrap; align-self: flex-start; }
+i.ft { color: var(--tc); border: 1px solid color-mix(in srgb, var(--tc) 45%, transparent); background: color-mix(in srgb, var(--tc) 12%, transparent); }
+i.gchip { color: var(--gc); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent); background: color-mix(in srgb, var(--gc) 12%, transparent); }
+.entry.ft-row, .food.ft-row { box-shadow: inset 3px 0 0 var(--tc); padding-left: 10px; }
+.ft-legend { display: flex; flex-wrap: wrap; gap: 4px; margin: -4px 0 10px; }
+.ft-legend i.ft { margin: 0; }
+.card.ex[class*="g-"] { box-shadow: inset 4px 0 0 var(--gc); }
+.card.ex.flag { box-shadow: inset 4px 0 0 var(--bad); }
+.gdot { white-space: nowrap; margin-right: 6px; }
+.gdot::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 2px; background: var(--gc); margin-right: 4px; vertical-align: 1px; transform: rotate(45deg); }
+.day-ex { display: block; line-height: 1.6; }
+
+/* exercise pictures on the workout screen */
+.ex-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0 6px; }
+.ex-pics img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: #fff; display: block; }
+.look { margin: 0 0 8px; line-height: 1.5; }
+.look i.gchip { margin-left: 0; }
+
+/* weekly weight target */
+.card.goal { color: var(--text); }
+.goal-week { margin: 6px 0 4px; }
+.goal-week .bar { margin: 6px 0 4px; }
+.bar.goalbar b { background: var(--g-legs); }
+.goal-date { margin: 10px 0 4px; }
+.goal-list { padding-left: 18px; margin: 6px 0; } .goal-list li { margin: 3px 0; }
+.goal-what input { width: auto; min-height: 36px; margin-left: 6px; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; }
+.dayrow .pill { align-self: flex-start; }

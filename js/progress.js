@@ -3,6 +3,7 @@ import { trendSeries, ymd, addDays } from './calc.js';
 import { targets, currentKg, weeklyRateKg, recalcStatus, applyRecalc } from './targets.js';
 import { esc, n0, n1, delegate, lineChart, toast, field } from './ui.js';
 import { prettyDate } from './food.js';
+import { goalCard, mountGoal } from './goal.js';
 
 let range = 90;
 
@@ -66,12 +67,13 @@ export function renderProgress(params, rerender) {
     ${lineChart(wt, { unit: ' kg', goal })}
     <p class="small muted">Dots = scale readings. Line = smoothed trend (daily ups and downs from water and salt are normal).</p>
   </section>
+  ${goalCard({ full: true })}
   <section class="card"><h2>Waist</h2>${lineChart(ws, { unit: ' cm' })}</section>
   ${targetsCard({ full: true })}
   <section class="card"><h2>Recent entries</h2>
     ${[...st.weights].reverse().slice(0, 10).map((w) => `<div class="row between li"><span>${prettyDate(w.date)}</span><span>${n1(w.v)} kg ${(st.waists.find((x) => x.date === w.date) || {}).v ? `· ${n1(st.waists.find((x) => x.date === w.date).v)} cm` : ''}</span><button class="btn icon ghost sm" data-act="del" data-d="${w.date}" aria-label="Delete">✕</button></div>`).join('') || '<p class="muted small">None yet.</p>'}
   </section>`;
-  const mount = (root) => { mountLog(root); delegate(root, {
+  const mount = (root) => { mountLog(root); mountGoal(root); delegate(root, {
     log: () => {
       const d = root.querySelector('.d').value || end;
       const w = parseFloat(root.querySelector('.w').value);

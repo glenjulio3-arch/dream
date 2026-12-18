@@ -1,0 +1,115 @@
+// Colour coding for food types and exercise groups. Pure helpers (unit-tested), no DOM.
+// Palette: original "serpent cell" colours (verdigris, brass, steel, violet, ember), all checked
+// for at least 4.5:1 contrast as text on the dark card colour (see tests/colors.test.mjs).
+
+// ---------- food type from macros ----------
+// Energy share of each macro decides the type. "Light" = low energy density (veg, fruit, soups, drinks).
+export const FOOD_TYPES = {
+  protein: { label: 'Protein', hint: '30%+ of calories from protein' },
+  carb: { label: 'Carb', hint: 'Mostly carbohydrate' },
+  fat: { label: 'Fatty', hint: '45%+ of calories from fat' },
+  light: { label: 'Light', hint: '60 kcal or less per 100 g' },
+  mixed: { label: 'Mixed', hint: 'No single macro dominates' },
+};
+
+// m: {kcal, p, c, f} for any amount; grams optional (needed for "light").
+export function foodType(m, grams = null) {
+  const p = (+m.p || 0) * 4, c = (+m.c || 0) * 4, f = (+m.f || 0) * 9;
+  const e = p + c + f;
+  if (grams > 0 && ((+m.kcal || 0) / grams) * 100 <= 60) return 'light';
+  if (!e) return 'mixed';
+  if (p / e >= 0.3) return 'protein';
+  if (f / e >= 0.45) return 'fat';
+  if (c / e >= 0.55) return 'carb';
+  return 'mixed';
+}
+
+export const foodTypeOf = (food) => foodType(food.per100, 100);
+
+// ---------- exercise group ----------
+export const EX_GROUPS = {
+  legs: { label: 'Legs' },
+  push: { label: 'Push' },
+  pull: { label: 'Pull' },
+  core: { label: 'Core' },
+  cardio: { label: 'Cardio' },
+};
+
+const PUSH = new Set(['chest', 'shoulders', 'triceps']);
+const PULL = new Set(['back', 'rear delts', 'biceps']);
+
+export function exGroup(ex) {
+  if (!ex) return 'core';
+  if (ex.kind === 'cardio') return 'cardio';
+  if (ex.kind === 'core') return 'core';
+  if (ex.kind === 'lower') return 'legs';
+  if (PUSH.has(ex.muscle)) return 'push';
+  if (PULL.has(ex.muscle)) return 'pull';
+  return 'core';
+}
+
+// Where to find it in the gym. Written for a beginner looking around the floor.
+export const LOOK_FOR = {
+  leg_press: 'Leg press machine: you sit reclined and push a big foot platform away.',
+  leg_extension: 'Leg extension machine: seat with a padded roller in front of your shins.',
+  goblet_squat: 'Dumbbell or kettlebell rack. Hold one weight at your chest.',
+  split_squat: 'Open floor space, near the dumbbells (body weight to start).',
+  hip_thrust: 'Flat bench + barbell (or a hip thrust machine if your gym has one).',
+  glute_bridge: 'Floor mat area. Add a dumbbell or barbell on the hips later.',
+  pull_through: 'Cable station with the rope handle set at the lowest position.',
+  walking_lunge: 'Open floor or a free lane near the dumbbells.',
+  seated_leg_curl: 'Seated leg curl machine: you sit with a pad on top of your thighs and one under your heels.',
+  lying_leg_curl: 'Lying leg curl machine: you lie face down with a pad behind your ankles.',
+  rdl: 'Barbell or dumbbells, standing in open space.',
+  seated_calf: 'Seated calf raise machine: pads rest on top of your knees.',
+  heel_raise_towel: 'Dumbbell + a step or a plate to stand on, near a wall or rack for balance.',
+  leg_press_calf: 'Leg press machine, feet low on the platform edge.',
+  standing_calf: 'Standing calf raise machine: shoulder pads, step under your feet.',
+  chest_press: 'Seated chest press machine: two handles at chest height, you push forward.',
+  db_bench: 'Flat bench + a pair of dumbbells.',
+  incline_db: 'Adjustable bench set to a low incline + dumbbells.',
+  cable_chest_press: 'Cable station (or two cable towers), handles at chest height.',
+  pec_deck: 'Pec deck / fly machine: seated, arms out to the sides on pads or handles.',
+  seated_row: 'Seated cable row: low cable, a footrest and a V-handle.',
+  machine_row: 'Seated row machine with a chest pad.',
+  db_row: 'Flat bench + one dumbbell.',
+  lat_pulldown: 'Lat pulldown machine: seat with thigh pads and a long bar overhead.',
+  close_pulldown: 'Lat pulldown machine with the close-grip (V) handle.',
+  shoulder_press: 'Seated shoulder press machine: handles beside your shoulders, push up.',
+  db_shoulder_press: 'Bench with the back upright + dumbbells.',
+  lateral_raise: 'Light dumbbells, standing.',
+  cable_lateral: 'Cable station, single handle at the lowest position.',
+  face_pull: 'Cable station with the rope handle set at face height.',
+  reverse_pec_deck: 'Pec deck machine, sitting facing the pad (reverse fly).',
+  db_curl: 'Light-to-medium dumbbells, standing or seated.',
+  machine_curl: 'Bicep curl machine: arms rest on an angled pad.',
+  hammer_curl: 'Dumbbells, palms facing each other.',
+  pushdown: 'Cable station, bar or rope at the top position.',
+  overhead_ext: 'Cable station, rope at the lowest position; face away from it.',
+  dead_bug: 'Floor mat area.',
+  plank: 'Floor mat area.',
+  pallof: 'Cable station, single handle at chest height; stand side-on.',
+  elliptical: 'Cardio area: elliptical cross-trainer (moving handles and foot pedals).',
+  bike: 'Cardio area: upright exercise bike.',
+  recumbent: 'Cardio area: recumbent bike (seat with a backrest).',
+};
+
+const EQUIP = { machine: 'Machine', cable: 'Cable', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebells: 'Kettlebell / dumbbell', 'body only': 'Body weight' };
+export const equipLabel = (ex) => EQUIP[ex?.equipment] || ex?.equipment || '';
+
+// ---------- contrast (WCAG 2.x) ----------
+function lum(hex) {
+  const [r, g, b] = hex.replace('#', '').match(/../g).map((x) => parseInt(x, 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+export function contrast(a, b) {
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x + 0.05) / (y + 0.05);
+}
+
+// Must match css/app.css (--t-* and --g-*).
+export const PALETTE = {
+  'food-protein': '#6ea8ff', 'food-carb': '#e3b55a', 'food-fat': '#d08cf0', 'food-light': '#6fd08c', 'food-mixed': '#9db3b5',
+  'ex-legs': '#3ec9b0', 'ex-push': '#e3b55a', 'ex-pull': '#6fb3e8', 'ex-core': '#c39af2', 'ex-cardio': '#ff8a6b',
+};

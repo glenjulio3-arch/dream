@@ -5,6 +5,11 @@ import { dayFeedback, weekFeedback, proteinPicks } from './feedback.js';
 import { targets } from './targets.js';
 import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
+import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
+
+// Coloured tag for a food type (protein / carb / fatty / light / mixed).
+const ftag = (t) => `<i class="ft ft-${t}" title="${FOOD_TYPES[t].hint}">${FOOD_TYPES[t].label}</i>`;
+const ftLegend = () => `<p class="ft-legend small">${Object.keys(FOOD_TYPES).map(ftag).join('')}</p>`;
 
 export const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner'], ['snack', 'Snacks']];
 
@@ -79,14 +84,14 @@ export function renderFood(params, rerender) {
     <button class="btn sm" data-act="copyfrom">⟳ Copy from a day</button>
     <button class="btn sm" data-act="custom">＋ Custom food</button>
   </div>
-  ${entries.length ? '<p class="small muted swipe-tip">Swipe an item left to delete, right to edit.</p>' : ''}
+  ${entries.length ? `<p class="small muted swipe-tip">Swipe an item left to delete, right to edit.</p>${ftLegend()}` : ''}
   ${MEALS.map(([key, label]) => {
     const list = entries.filter((e) => e.meal === key);
     const t = sumEntries(list);
     const quick = savedFor(key);
     return `<section class="card meal">
       <div class="meal-h"><h2>${label}</h2><span class="muted">${n0(t.kcal)} kcal · ${t.p} g P</span></div>
-      ${list.map((e) => `<div class="swipe-row"><button class="entry" data-act="edit" data-id="${e.id}"><span>${esc(e.name)}<small class="muted">${n1(e.qty)} ${esc(e.unit)}${e.unit === 'g' ? '' : ` (${n0(e.grams)} g)`}</small></span><span>${n0(e.kcal)}<small class="muted">${n1(e.p)} P</small></span></button></div>`).join('')}
+      ${list.map((e) => `<div class="swipe-row"><button class="entry ft-row ft-${foodType(e, e.grams)}" data-act="edit" data-id="${e.id}"><span>${esc(e.name)} ${ftag(foodType(e, e.grams))}<small class="muted">${n1(e.qty)} ${esc(e.unit)}${e.unit === 'g' ? '' : ` (${n0(e.grams)} g)`}</small></span><span>${n0(e.kcal)}<small class="muted">${n1(e.p)} P</small></span></button></div>`).join('')}
       ${quick.length ? `<div class="chips quick-meals">${quick.map((m) => `<button class="chip" data-act="usesaved" data-id="${m.id}" data-meal="${key}">☆ ${esc(m.name)} <small class="muted">${n0(sumEntries(m.items).kcal)}</small></button>`).join('')}</div>` : ''}
       <div class="row gap"><button class="btn add" data-act="add" data-meal="${key}">＋ Add</button>
       <button class="btn ghost sm" data-act="copymeal" data-meal="${key}" title="Copy from yesterday">⟳ Yesterday</button>
@@ -307,7 +312,7 @@ export function openAdd(date, meal, rerender) {
       res.innerHTML = list.length ? list.map((f) => {
         const u = unitsFor(f)[0];
         const nn = nutrientsFor(f, u.g);
-        return `<button class="food" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
+        return `<button class="food ft-row ft-${foodTypeOf(f)}" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)} ${ftag(foodTypeOf(f))}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
       }).join('') : `<p class="muted">${foodsLoaded() ? 'No match. Try another word, or quick add it with your best guess:' : 'Loading the full food list…'}</p>${input.value.trim() ? `<button class="btn primary" data-act="quick">⚡ Quick add “${esc(input.value.trim())}”</button>` : ''}`;
       if (!foodsLoaded()) res.insertAdjacentHTML('beforeend', '<p class="small muted">Loading more foods…</p>');
     };

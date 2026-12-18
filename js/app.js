@@ -11,6 +11,7 @@ import { backupDue, shareBackup } from './backup.js';
 import { recalcStatus } from './targets.js';
 import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
 import { loadImages, applyStyle } from './theme.js';
+import { goalCard } from './goal.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
@@ -35,6 +36,7 @@ function renderToday(_p, rerender) {
     ${st.active ? '<a class="btn" href="#/session">▶ Continue workout</a>' : `<a class="btn" href="#/train">🏋 ${esc(nextDayName())}</a>`}
     <a class="btn ${loggedWeightToday ? 'ghost' : ''}" href="#/progress">⚖ ${loggedWeightToday ? 'Weighed ✓' : 'Log weight'}</a>
   </div>
+  ${goalCard()}
   ${targetsCard()}`;
   const mount = (r) => delegate(r, {
     log: () => openAdd(today, guessMeal(), rerender),

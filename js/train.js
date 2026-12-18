@@ -5,6 +5,16 @@ import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
 import { esc, n0, n1, sheet, toast, delegate, buzz } from './ui.js';
 import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
+import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
+
+// Group colour chip, e.g. "Legs · Machine".
+export const exChip = (ex) => `<i class="gchip g-${exGroup(ex)}">${EX_GROUPS[exGroup(ex)].label}</i>`;
+
+// Start/end pictures + where to find it. Tap opens the full guide.
+function exPics(ex) {
+  return `<a class="ex-pics" href="#/guide/${ex.id}" aria-label="How to do ${esc(ex.name)}">${ex.imgs.map((src, i) => `<img src="${src}" alt="${esc(ex.name)}: ${i ? 'end' : 'start'} position" loading="lazy">`).join('')}</a>
+    <p class="small look">${exChip(ex)} <span class="muted">${esc(equipLabel(ex))}</span><br>📍 ${esc(LOOK_FOR[ex.id] || '')}</p>`;
+}
 
 function prog() { return get().program; }
 function days() { return PROGRAMS[prog().days].days; }
@@ -88,7 +98,7 @@ export function renderTrain() {
     <p class="small muted">${esc(P.note)}</p>
     ${P.days.map((d, i) => `<div class="dayrow ${i === p.next % P.days.length ? 'next' : ''}">
       <div><b>${esc(d.name)}</b>${i === p.next % P.days.length ? ' <span class="pill">next</span>' : ''}
-      <small class="muted">${d.slots.map((s, si) => esc(exById(slotExercise(p.days, i, si, s))?.name || s.ex)).join(' · ')}</small></div>
+      <small class="muted day-ex">${d.slots.map((s, si) => { const e = exById(slotExercise(p.days, i, si, s)); return `<span class="gdot g-${exGroup(e)}">${esc(e?.name || s.ex)}</span>`; }).join(' ')}</small></div>
       <button class="btn sm ${i === p.next % P.days.length ? 'primary' : ''}" data-act="start" data-i="${i}">Start</button></div>`).join('')}
   </section>
   <section class="card"><h2>History</h2>
@@ -143,15 +153,17 @@ export function renderSession(_p, rerender) {
     const ex = exById(it.ex);
     const slot = day.slots[it.slot];
     if (it.cardio) {
-      return `<section class="card ex"><div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
+      return `<section class="card ex g-${exGroup(ex)}"><div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
+        ${exPics(ex)}
         <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
         <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
         <p class="small muted">Moderate pace: you can still talk.</p></section>`;
     }
     const last = lastPerformance(it.ex);
     const sg = suggestNext(slot, last?.sets, { pain: last?.pain, painLimit });
-    return `<section class="card ex ${it.pain > painLimit ? 'flag' : ''}">
+    return `<section class="card ex g-${exGroup(ex)} ${it.pain > painLimit ? 'flag' : ''}">
       <div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
+      ${exPics(ex)}
       <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${ex.id === 'plank' ? ' sec' : ''} · last: ${last ? setsSummary({ sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
       <div class="sets">${it.sets.map((s, si) => `<div class="set ${s.done ? 'done' : ''}"><span class="muted">${si + 1}</span>
         <input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">
@@ -181,7 +193,7 @@ export function renderSession(_p, rerender) {
         const set = get().active.items[i].sets[si];
         if (!set.done && !(+set.reps > 0)) return toast('Enter reps first.');
         mutate((x) => { x.items[i].sets[si].done = !set.done; });
-        if (!set.done) buzz(15);
+        if (!set.done) buzz('tap');
         rerender();
       },
       addset: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; const l = it.sets[it.sets.length - 1] || {}; it.sets.push({ w: l.w ?? '', reps: '', done: false }); }); rerender(); },
@@ -201,7 +213,7 @@ function openSwap(ii, rerender) {
   const slotEx = PROGRAMS[a.days].days[a.dayIdx].slots[it.slot].ex;
   const opts = [...new Set([slotEx, ...exById(slotEx).swaps, ...cur.swaps])].filter((x) => x !== it.ex);
   sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">Pick a knee/foot-friendly alternative. Your choice sticks for this slot until you change it.</p>
-    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><span>${esc(e.name)}<small class="muted">${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
+    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
   (el, close) => delegate(el, {
     pick: (b) => {
       const id = b.dataset.id;

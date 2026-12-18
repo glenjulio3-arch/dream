@@ -1,6 +1,6 @@
 import { get, update, requestPersistence } from './store.js';
 import { ymd } from './calc.js';
-import { esc, field, delegate, toast } from './ui.js';
+import { esc, field, delegate, toast, buzz, sheet } from './ui.js';
 import { shareBackup, downloadBackup, importBackup } from './backup.js';
 import { targetsCard, targetsActions } from './progress.js';
 
@@ -86,7 +86,7 @@ export function renderMore(_p, rerender) {
     <div class="row gap wrap"><button class="btn sm ${st.rpg?.off ? 'primary' : 'ghost'}" data-act="rpg">${st.rpg?.off ? 'Show game layer' : 'Hide game layer'}</button><a class="btn sm" href="#/theme">Theme &amp; pictures</a></div>
     <p class="small muted" style="margin:12px 0 4px">Look</p>
     <div class="chips">${[['plain', 'Plain'], ['subtle', 'Subtle'], ['full', 'Full']].map(([k, l]) => `<button class="chip ${(st.skin || 'subtle') === k ? 'on' : ''}" data-act="skin" data-k="${k}">${l}</button>`).join('')}</div>
-    <div class="row gap wrap" style="margin-top:8px"><button class="btn sm ${st.haptics === false ? 'ghost' : 'primary'}" data-act="haptics">Vibration: ${st.haptics === false ? 'off' : 'on'}</button></div>
+    <div class="row gap wrap" style="margin-top:8px"><button class="btn sm ${st.haptics === false ? 'ghost' : 'primary'}" data-act="haptics">Vibration: ${st.haptics === false ? 'off' : 'on'}</button><button class="btn sm ghost" data-act="buzztest">Test vibration</button></div>
   </section>
   ${targetsCard({ full: false })}
   <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
@@ -121,6 +121,11 @@ export function renderMore(_p, rerender) {
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
       rpg: () => { update((s) => { s.rpg.off = !s.rpg.off; }); rerender(); },
+      buzztest: () => {
+        const r = buzz('promo', { force: true });
+        const tips = 'If you felt nothing: turn off silent/vibrate-off mode, Do Not Disturb and battery saver, and check Settings › Sounds and vibration › Vibration intensity (touch and notification vibration not at 0; names vary by phone). Then try again.';
+        sheet(`<h2>Vibration test</h2>${r === 'ok' ? `<p>The phone was asked to vibrate (long-short-long). ${tips}</p>` : r === 'blocked' ? `<p>Chrome refused the vibration. Tap anywhere on the page once and try again. ${tips}</p>` : '<p>This browser has no vibration support (iPhone/Safari and most desktop browsers can\'t vibrate from a web app). On Android, open the app in Chrome.</p>'}<p class="small muted">The app vibrates when you tick a set, gain XP and get promoted.</p>`);
+      },
       haptics: () => { update((s) => { s.haptics = s.haptics === false; }); rerender(); },
       skin: (el) => { update((s) => { s.skin = el.dataset.k; }); rerender(); },
       ...targetsActions(rerender),
