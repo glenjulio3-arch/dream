@@ -261,3 +261,14 @@ html:not([data-skin="plain"]) .levelup .emblem { animation: scales-sweep 1.2s ea
 .plate-viz .bar-end { width: 26px; height: 10px; background: var(--muted); border-radius: 2px; flex: 0 0 auto; }
 .plate { display: flex; align-items: center; justify-content: center; width: 22px; flex: 0 0 auto; background: var(--acc); color: var(--acc-ink); border-radius: 3px; font-style: normal; font-size: .62rem; font-weight: 700; writing-mode: vertical-rl; }
 .e1-list { margin: 8px 0; }
+
+/* Batch D: reminders */
+.rem { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rem.off { opacity: .55; }
+.rem-h { display: flex; align-items: center; gap: 8px; }
+.rem-h input { width: 20px; height: 20px; accent-color: var(--acc); }
+.rem-t { width: auto; }
+.rem-d { grid-column: 1 / -1; padding: 0; }
+.rem-d .chip { padding: 4px 9px; font-size: .78rem; }
+.setup { padding-left: 18px; } .setup li { margin-bottom: 12px; } .setup .btn { margin-top: 6px; }
+code { background: var(--card2); padding: 1px 5px; border-radius: 4px; font-size: .85em; }

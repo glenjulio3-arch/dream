@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v10';
+const VERSION = 'dream-v12';
 const SHELL = [
   './',
   'index.html',
@@ -8,7 +8,7 @@ const SHELL = [
   'js/app.js', 'js/backup.js', 'js/barcode.js', 'js/calc.js', 'js/data.js', 'js/food.js', 'js/guides.js',
   'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
   'js/feedback.js', 'js/rpg.js', 'js/rpgcore.js', 'js/theme.js',
-  'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js',
+  'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js', 'js/reminders.js',
   'data/foods.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/sc-log.png', 'icons/sc-workout.png', 'icons/sc-weight.png',
   "img/ex/bike_0.jpg",
@@ -102,7 +102,7 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== 'dream-status').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (e) => {
@@ -114,4 +114,41 @@ self.addEventListener('fetch', (e) => {
       return res;
     }).catch(() => caches.match('index.html')))
   );
+});
+
+// ---------- push reminders (sent by .github/workflows/reminders.yml) ----------
+// The page keeps a tiny status in the 'dream-status' cache so a reminder can say "already done".
+async function todayStatus() {
+  try {
+    const r = await (await caches.open('dream-status')).match('status.json');
+    const s = r ? await r.json() : null;
+    const d = new Date(); const z = (n) => String(n).padStart(2, '0');
+    return s && s.date === `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}` ? s : null;
+  } catch { return null; }
+}
+
+self.addEventListener('push', (e) => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch { p = { title: 'Reminder', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil((async () => {
+    const s = await todayStatus();
+    let { title = 'Dream Fit', body = '' } = p;
+    let silent = false;
+    const done = s && ((['breakfast', 'lunch', 'dinner'].includes(p.k) && s.meals.includes(p.k)) || (p.k === 'weigh' && s.weighed) || (p.k === 'train' && s.trained));
+    if (done) {
+      silent = true;
+      body = p.k === 'weigh' ? 'Already weighed today ✓' : p.k === 'train' ? 'Already trained today ✓' : `${title} logged ✓ · ${s.kcal} kcal, ${s.protein} g protein so far today`;
+    }
+    await self.registration.showNotification(title, { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'dream-' + (p.k || 'msg'), silent, data: { url: p.url || './' } });
+  })());
+});
+
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const w of wins) if (w.url.startsWith(self.registration.scope)) { await w.focus(); return w.navigate(url); }
+    return clients.openWindow(url);
+  })());
 });
