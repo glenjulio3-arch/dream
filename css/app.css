@@ -353,3 +353,12 @@ label.radio { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
 label.radio input[type="radio"] { width: 20px; height: 20px; min-height: 0; flex: 0 0 auto; accent-color: var(--acc); }
 .hrz { text-transform: capitalize; } .hrz-moderate { color: var(--g-legs); } .hrz-vigorous { color: var(--g-cardio); } .hrz-light, .hrz-very-light { color: var(--g-pull); } .hrz-near-max { color: var(--bad); }
 .ex .row label.inline input.min, .ex .row label.inline input.hr { width: 70px; }
+
+/* Food flags: Low value / Watch */
+span.flag { display: inline-block; width: max-content; align-self: flex-start; font-size: 0.72rem; line-height: 1.2; padding: 1px 6px; border-radius: 999px; margin-left: 4px; white-space: nowrap; }
+.flag.low { background: rgba(230, 120, 40, 0.18); color: #f0a060; }
+.flag.watch { background: rgba(200, 180, 60, 0.15); color: #d8c56a; }
+.flagnote { border-left: 3px solid #d8c56a; padding: 6px 10px; margin: 6px 0; border-radius: 6px; background: rgba(200, 180, 60, 0.08); }
+.flagnote.low { border-color: #f0a060; background: rgba(230, 120, 40, 0.08); }
+.flaglist { list-style: none; padding: 0; margin: 4px 0 8px; }
+.flaglist li { margin: 6px 0; }

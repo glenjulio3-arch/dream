@@ -1,6 +1,7 @@
 // Weekly review: pure numbers + rule-based suggestions + the AI-review prompt. No DOM (unit-tested).
 import { addDays, epley, parseYmd, sumEntries, trendSeries, ymd, daysBetween } from './calc.js';
 import { cardioGoalFor, isCardioOnly } from './cardiocore.js';
+import { flaggedSummary } from './flags.js';
 
 export const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -22,7 +23,7 @@ const trendAt = (series, d) => {
 };
 
 // st: app state. ws: Monday 'YYYY-MM-DD'. targetFor(date) -> {kcal, protein}. lossKgWk: planned loss per week.
-export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null } = {}) {
+export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null, foodById = null } = {}) {
   const we = addDays(ws, 6);
   const days = DOW.map((name, i) => {
     const date = addDays(ws, i);
@@ -72,6 +73,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
     workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal, cardioMin, cardioGoal: cardioGoalFor(st.cardioGoal, ws), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
     complete: we < today,
+    flagged: foodById ? flaggedSummary(days.filter((d) => !d.future).flatMap((d) => d.entries), foodById) : null,
   };
   out.suggestions = suggestions(out, today);
   return out;
@@ -88,6 +90,13 @@ export function suggestions(w, today = ymd()) {
     else add('good', `Average ${w.avgKcal} kcal vs ${w.tgKcal} target: on plan.`);
     if (w.proteinDays < Math.ceil(w.logged * 0.7)) add('tip', `Protein minimum hit on ${w.proteinDays} of ${w.logged} days. Add one protein item to the meal that is usually lowest (eggs, chicken breast, tempe, tofu, whey).`);
     else add('good', `Protein minimum hit on ${w.proteinDays} of ${w.logged} days.`);
+  }
+  const fl = w.flagged;
+  if (fl && fl.total > 0 && fl.top.length) {
+    const pct = Math.round(fl.lowShare * 100);
+    const t = fl.top[0];
+    if (fl.lowShare >= 0.15) add('tip', `Low-value foods were ${fl.low} kcal this week (${pct}% of what you logged). Biggest: ${t.name} (${t.count}x, ${t.kcal} kcal). Swap: ${t.swap}`);
+    else if (fl.low > 0) add('good', `Low-value foods were only ${pct}% of your calories this week.`);
   }
   if (w.weighIns < 3) add('tip', `${w.weighIns} weigh-in${w.weighIns === 1 ? '' : 's'} this week. 3+ mornings make the trend reliable.`);
   else if (w.change != null && w.endKg) {

@@ -9,6 +9,7 @@ import { esc, n0, n1, delegate, toast } from './ui.js';
 import { MEALS } from './food.js';
 import { allPhotos } from './photos.js';
 import { weekStats, defaultWeek, aiPrompt, mondayOf } from './reviewcore.js';
+import { FLAG_LABEL } from './flags.js';
 import { stalledLifts, weightPlateau } from './gymcore.js';
 import { Pdf, A4, wrap } from './pdf.js';
 
@@ -25,6 +26,7 @@ async function stats(ws) {
       today: ymd(), targetFor, lossKgWk: targets()?.lossKgWk, workoutGoal: weeklyGoal(st.program?.days).workouts,
       mealPhotos: meal.length, lastProgressPhoto: prog[prog.length - 1] || null,
       stalled: stalledLifts(st.sessions, ymd()).map((id) => exById(id)?.name || id),
+      foodById,
       weightFlat: targets() ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal }) : null,
     }),
     photos: meal,
@@ -72,6 +74,7 @@ function reviewHtml(w) {
       <tr><td>kcal</td>${w.days.map((d) => `<td class="${d.future ? 'muted' : d.full ? (d.kcal > d.target.kcal * 1.1 || d.kcal < d.target.kcal * 0.85 ? 'warn' : 'ok') : 'muted'}">${d.entries.length ? n0(d.kcal) : '·'}</td>`).join('')}</tr>
       <tr><td>P</td>${w.days.map((d) => `<td class="${d.entries.length && d.p >= d.target.protein ? 'ok' : 'muted'}">${d.entries.length ? d.p : '·'}</td>`).join('')}</tr>
     </table>
+    ${w.flagged && w.flagged.top.length ? `<h3 class="small">Flagged foods this week</h3><ul class="flaglist small">${w.flagged.top.map((x) => `<li><span class="flag ${x.level}">${FLAG_LABEL[x.level]}</span> ${esc(x.name)}: ${x.count}x, ${n0(x.kcal)} kcal<br><span class="muted">Swap: ${esc(x.swap)}</span></li>`).join('')}</ul>` : ''}
     <p class="small muted">Averages use days with 2+ meals logged. kcal: green = near target, orange = well over or under. Protein: green = minimum hit.</p>
   </section>
   <section class="card"><h2>Body</h2>
