@@ -5,6 +5,7 @@ import { get, update } from './store.js';
 import { ymd } from './calc.js';
 import { esc, delegate, toast } from './ui.js';
 import { dayEntries } from './food.js';
+import { trackStartOf, firstReviewDay } from './reviewcore.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const ALL = [0, 1, 2, 3, 4, 5, 6];
@@ -14,13 +15,15 @@ export const DEFAULT_REMINDERS = [
   { k: 'lunch', label: '🍜 Lunch', t: '12:30', d: ALL, on: true },
   { k: 'dinner', label: '🍽 Dinner', t: '19:30', d: ALL, on: true },
   { k: 'train', label: '🏋 Training day', t: '17:00', d: [0, 1, 3, 4], on: true },
-  { k: 'review', label: '📅 Weekly review', t: '19:00', d: [6], on: true },
+  { k: 'review', label: '📅 Weekly review (Monday report)', t: '08:00', d: [0], on: true },
 ];
 const TIMES = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
 
 const cfg = () => {
   const r = get().reminders || {};
-  const list = DEFAULT_REMINDERS.map((d) => ({ ...d, ...((r.list || []).find((x) => x.k === d.k) || {}), label: d.label }));
+  // old default (Sunday 19:00) moves to the new Monday-morning report
+  const saved = (r.list || []).filter((x) => !(x.k === 'review' && x.t === '19:00' && String(x.d) === '6'));
+  const list = DEFAULT_REMINDERS.map((d) => ({ ...d, ...(saved.find((x) => x.k === d.k) || {}), label: d.label }));
   return { list, vapid: r.vapid || null, sub: r.sub || null, copiedAt: r.copiedAt || null, changedAt: r.changedAt || null };
 };
 const save = (patch) => update((s) => { s.reminders = { ...(s.reminders || {}), ...patch }; });
@@ -44,7 +47,8 @@ async function makeVapid() {
 }
 
 export function setupCode(c = cfg()) {
-  const r = c.list.filter((x) => x.on).map(({ k, t, d }) => ({ k, t, d }));
+  const first = firstReviewDay(trackStartOf(get()));
+  const r = c.list.filter((x) => x.on).map(({ k, t, d }) => ({ k, t, d, ...(k === 'review' && first ? { from: first } : {}) }));
   const json = JSON.stringify({ v: 1, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, app: appUrl(), sub: c.sub, vapid: c.vapid, r });
   return btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }

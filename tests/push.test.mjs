@@ -27,3 +27,9 @@ test('payload links into the app', () => {
   assert.equal(payloadFor({ k: 'lunch' }, 'https://x.github.io/dream/').url, 'https://x.github.io/dream/?s=log');
   assert.equal(payloadFor({ k: 'review' }, 'https://x.github.io/dream/').url, 'https://x.github.io/dream/#/review');
 });
+
+test('review reminder waits for its first Monday', () => {
+  const c = { tz: 'Asia/Jakarta', r: [{ k: 'review', t: '08:00', d: [0], from: '2026-12-28' }] };
+  assert.deepEqual(dueReminders(c, new Date('2026-12-21T01:10:00Z')), []); // Mon 21 Dec 08:10 WIB: too early
+  assert.deepEqual(dueReminders(c, new Date('2026-12-28T01:10:00Z')).map((r) => r.k), ['review']); // Mon 28 Dec
+});

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { weekStats, defaultWeek, mondayOf, aiPrompt } from '../js/reviewcore.js';
+import { weekStats, defaultWeek, mondayOf, aiPrompt, trackStartOf, firstReviewDay } from '../js/reviewcore.js';
 import { Pdf, wrap, pdfSafe } from '../js/pdf.js';
 import { expiredMealIds, fitSize } from '../js/photos.js';
 
@@ -10,9 +10,20 @@ const e = (meal, kcal, p) => ({ id: Math.random().toString(36), meal, name: 'x',
 test('mondayOf and defaultWeek', () => {
   assert.equal(mondayOf('2026-12-18'), '2026-12-14'); // Friday
   assert.equal(mondayOf('2026-12-14'), '2026-12-14');
-  assert.equal(defaultWeek('2026-12-18'), '2026-12-07'); // Fri -> last week
-  assert.equal(defaultWeek('2026-12-19'), '2026-12-14'); // Sat -> this week
-  assert.equal(defaultWeek('2026-12-20'), '2026-12-14'); // Sun -> this week
+  assert.equal(defaultWeek('2026-12-18'), '2026-12-07'); // always the previous full Mon-Sun
+  assert.equal(defaultWeek('2026-12-20'), '2026-12-07');
+  assert.equal(defaultWeek('2026-12-21'), '2026-12-14'); // Monday morning: last week's report
+});
+
+test('tracking start: partial first week is ignored', () => {
+  const st = { profile: { startDate: '2026-12-18' } }; // started on a Friday
+  assert.equal(trackStartOf(st), '2026-12-21');
+  assert.equal(firstReviewDay('2026-12-21'), '2026-12-28');
+  assert.equal(defaultWeek('2026-12-21', '2026-12-21'), null);
+  assert.equal(defaultWeek('2026-12-27', '2026-12-21'), null);
+  assert.equal(defaultWeek('2026-12-28', '2026-12-21'), '2026-12-21');
+  assert.equal(trackStartOf({ trackStart: '2026-12-23', profile: { startDate: '2026-12-18' } }), '2026-12-28'); // snaps to a Monday
+  assert.equal(trackStartOf({ profile: { startDate: '2026-12-21' } }), '2026-12-21');
 });
 
 test('weekStats averages only days with 2+ meals and counts protein days', () => {

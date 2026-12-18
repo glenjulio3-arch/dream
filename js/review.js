@@ -8,7 +8,7 @@ import { exById, foodById } from './data.js';
 import { esc, n0, n1, delegate, toast } from './ui.js';
 import { MEALS } from './food.js';
 import { allPhotos } from './photos.js';
-import { weekStats, defaultWeek, aiPrompt, mondayOf } from './reviewcore.js';
+import { weekStats, defaultWeek, aiPrompt, mondayOf, trackStartOf, firstReviewDay } from './reviewcore.js';
 import { FLAG_LABEL } from './flags.js';
 import { stalledLifts, weightPlateau } from './gymcore.js';
 import { Pdf, A4, wrap } from './pdf.js';
@@ -33,16 +33,38 @@ async function stats(ws) {
   };
 }
 
-// Today banner: on Sat-Mon, point at the review.
+// Today banner: from Monday morning until you open last week's review.
 export function reviewBanner() {
-  const dow = (parseYmd(ymd()).getDay() + 6) % 7;
-  if (dow < 5 && dow !== 0) return '';
-  return `<a class="card banner" href="#/review"><b>📅 Weekly review ready</b><p class="small">Averages, weight trend, workouts and tips for ${dow === 0 ? 'last' : 'this'} week. Export your meal photos for an AI diet check.</p></a>`;
+  const st = get();
+  const ws = defaultWeek(ymd(), trackStartOf(st));
+  if (!ws || (st.reviewSeen && st.reviewSeen >= ws)) return '';
+  return `<a class="card banner" href="#/review"><b>📅 Weekly review ready</b><p class="small">Your report for ${range(ws)}: averages, weight trend, workouts and tips. Export your meal photos for an AI diet check.</p></a>`;
+}
+
+// Tracking start (a Monday). Weeks before it don't count.
+function startHtml(ts) {
+  return `<section class="card"><h2>Tracking start</h2>
+    <label class="field"><span>Weeks count from (Monday)</span><input type="date" class="ts" value="${ts || ''}"></label>
+    <p class="small muted">Reviews cover full Mon-Sun weeks from this date. The first one arrives the Monday after: ${ts ? esc(fmt(firstReviewDay(ts), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) : '–'}.</p>
+  </section>`;
+}
+function mountStart(root, rerender) {
+  const i = root.querySelector('.ts');
+  if (i) i.onchange = () => { if (i.value) { update((s) => { s.trackStart = mondayOf(i.value); s.reviewSeen = null; }); toast(`Tracking starts ${fmt(mondayOf(i.value))}.`); location.hash = '#/review'; rerender(); } };
 }
 
 export function renderReview(params, rerender) {
-  const ws = params.w && /^\d{4}-\d{2}-\d{2}$/.test(params.w) ? mondayOf(params.w) : defaultWeek();
-  const html = `<header class="top"><button class="icon" data-act="prev" aria-label="Previous week">‹</button><h1>Week review</h1><button class="icon" data-act="next" aria-label="Next week" ${addDays(ws, 7) > ymd() ? 'disabled' : ''}>›</button></header>
+  const ts = trackStartOf(get());
+  const ws = params.w && /^\d{4}-\d{2}-\d{2}$/.test(params.w) ? mondayOf(params.w) : defaultWeek(ymd(), ts);
+  if (!ws) {
+    const first = firstReviewDay(ts);
+    return { html: `<header class="top"><a class="icon" href="#/progress" aria-label="Back">‹</a><h1>Week review</h1><span></span></header>
+      <section class="card banner"><b>First review: ${esc(fmt(first, { weekday: 'long', day: 'numeric', month: 'long' }))}</b>
+      <p class="small">Tracking starts ${esc(fmt(ts, { weekday: 'long', day: 'numeric', month: 'long' }))}. Each Monday morning you get a report on the previous Monday-Sunday. Snap your meals (📷 on the Food screen) from day one so the first AI review has photos.</p></section>
+      ${startHtml(ts)}`, mount: (root) => mountStart(root, rerender) };
+  }
+  if (!params.w && get().reviewSeen !== ws && ws > (get().reviewSeen || '')) update((s) => { s.reviewSeen = ws; });
+  const html = `<header class="top"><button class="icon" data-act="prev" aria-label="Previous week" ${ts && addDays(ws, -7) < ts ? 'disabled' : ''}>‹</button><h1>Week review</h1><button class="icon" data-act="next" aria-label="Next week" ${addDays(ws, 7) > ymd() ? 'disabled' : ''}>›</button></header>
   <p class="muted small center">${range(ws)}</p>
   <div class="review-body"><p class="muted pad">Loading…</p></div>`;
   const mount = async (root) => {
@@ -55,7 +77,8 @@ export function renderReview(params, rerender) {
     const { w } = await stats(ws);
     const body = root.querySelector('.review-body');
     if (!body) return;
-    body.innerHTML = reviewHtml(w);
+    body.innerHTML = reviewHtml(w) + startHtml(ts);
+    mountStart(body, rerender);
     const n = body.querySelector('.ainotes');
     n.onchange = () => update((s) => { s.aiNotes = n.value.slice(0, 600); });
   };
