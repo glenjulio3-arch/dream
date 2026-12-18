@@ -81,10 +81,16 @@ export function field(label, inner, hint = '') {
   return `<label class="field"><span>${label}</span>${inner}${hint ? `<small class="muted">${hint}</small>` : ''}</label>`;
 }
 
-// Short vibration (Android). Off when the user turns vibration off under More.
-export function buzz(pattern = 15) {
-  if (get().haptics === false || !navigator.vibrate) return;
-  try { navigator.vibrate(pattern); } catch { /* not supported */ }
+// Vibration (Android). Off when the user turns vibration off under More.
+// Pulses under ~30 ms are too short for many phone motors to be felt, so these are 40 ms and up.
+export const BUZZ = { tap: 40, xp: [50, 70, 50], badge: [60, 60, 60, 60, 120], promo: [90, 70, 90, 70, 220] };
+// Returns 'ok' | 'off' | 'unsupported' | 'blocked' (the browser refused, e.g. before the first tap on the page).
+export function buzz(pattern = 'tap', { force = false } = {}) {
+  if (!force && get().haptics === false) return 'off';
+  if (typeof navigator.vibrate !== 'function') return 'unsupported';
+  // Chrome ignores vibrate() until the page has been tapped once (e.g. an XP buzz right after opening the app).
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return 'blocked';
+  try { return navigator.vibrate(BUZZ[pattern] ?? pattern) ? 'ok' : 'blocked'; } catch { return 'unsupported'; }
 }
 
 export const calmMotion = () => document.documentElement.dataset.skin === 'plain' || matchMedia('(prefers-reduced-motion: reduce)').matches;

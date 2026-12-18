@@ -1,10 +1,10 @@
 import { get, update, requestPersistence } from './store.js';
 import { ymd } from './calc.js';
-import { esc, field, delegate, toast } from './ui.js';
+import { esc, field, delegate, toast, buzz, sheet } from './ui.js';
 import { shareBackup, downloadBackup, importBackup } from './backup.js';
 import { targetsCard, targetsActions } from './progress.js';
 
-const ACT = [[1.2, 'Desk job, little exercise'], [1.375, 'Light: 1-3 workouts/week'], [1.55, 'Moderate: 3-5 workouts/week'], [1.725, 'Hard: 6-7 workouts/week']];
+const ACT = [[1.2, 'Sitting all day, no workouts'], [1.375, 'Sitting all day + gym 3-5×/week'], [1.55, 'On your feet a lot + gym'], [1.725, 'Physical job + hard training']];
 
 export function profileForm(p = {}) {
   return `
@@ -16,7 +16,7 @@ export function profileForm(p = {}) {
     ${field('Goal weight kg', `<input name="goalKg" type="number" inputmode="decimal" step="0.1" value="${p.goalKg ?? ''}" required>`)}
     ${field('Goal body fat %', `<input name="goalBf" type="number" inputmode="decimal" value="${p.goalBf ?? ''}">`, 'For reference only')}
   </div>
-  ${field('Activity', `<select name="activity">${ACT.map(([v, l]) => `<option value="${v}" ${(p.activity ?? 1.55) === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select>`)}
+  ${field('Activity', `<select name="activity">${ACT.map(([v, l]) => `<option value="${v}" ${(p.activity ?? 1.375) === v ? 'selected' : ''}>${v} · ${l}</option>`).join('')}</select>`, 'Count your whole day, not just the gym. Unsure? Pick the lower one: the 2-week check-in corrects it from your real weight trend.')}
   ${field('Weight loss per week (% of body weight)', `<input name="ratePct" type="number" inputmode="decimal" step="0.1" min="0" max="1" value="${p.ratePct ?? 0.7}">`, 'Default 0.7%. Capped at 1% to protect muscle.')}
   <div class="grid2">
     ${field('Protein minimum g/day', `<input name="proteinMin" type="number" inputmode="numeric" value="${p.proteinMin ?? ''}" placeholder="auto: 1.6 g × goal kg">`)}
@@ -87,7 +87,7 @@ export function renderMore(_p, rerender) {
     <div class="row gap wrap"><button class="btn sm ${st.rpg?.off ? 'primary' : 'ghost'}" data-act="rpg">${st.rpg?.off ? 'Show game layer' : 'Hide game layer'}</button><a class="btn sm" href="#/theme">Theme &amp; pictures</a></div>
     <p class="small muted" style="margin:12px 0 4px">Look</p>
     <div class="chips">${[['plain', 'Plain'], ['subtle', 'Subtle'], ['full', 'Full']].map(([k, l]) => `<button class="chip ${(st.skin || 'subtle') === k ? 'on' : ''}" data-act="skin" data-k="${k}">${l}</button>`).join('')}</div>
-    <div class="row gap wrap" style="margin-top:8px"><button class="btn sm ${st.haptics === false ? 'ghost' : 'primary'}" data-act="haptics">Vibration: ${st.haptics === false ? 'off' : 'on'}</button></div>
+    <div class="row gap wrap" style="margin-top:8px"><button class="btn sm ${st.haptics === false ? 'ghost' : 'primary'}" data-act="haptics">Vibration: ${st.haptics === false ? 'off' : 'on'}</button><button class="btn sm ghost" data-act="buzztest">Test vibration</button></div>
   </section>
   ${targetsCard({ full: false })}
   <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
@@ -122,6 +122,11 @@ export function renderMore(_p, rerender) {
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
       rpg: () => { update((s) => { s.rpg.off = !s.rpg.off; }); rerender(); },
+      buzztest: () => {
+        const r = buzz('promo', { force: true });
+        const tips = 'If you felt nothing: turn off silent/vibrate-off mode, Do Not Disturb and battery saver, and check Settings › Sounds and vibration › Vibration intensity (touch and notification vibration not at 0; names vary by phone). Then try again.';
+        sheet(`<h2>Vibration test</h2>${r === 'ok' ? `<p>The phone was asked to vibrate (long-short-long). ${tips}</p>` : r === 'blocked' ? `<p>Chrome refused the vibration. Tap anywhere on the page once and try again. ${tips}</p>` : '<p>This browser has no vibration support (iPhone/Safari and most desktop browsers can\'t vibrate from a web app). On Android, open the app in Chrome.</p>'}<p class="small muted">The app vibrates when you tick a set, gain XP and get promoted.</p>`);
+      },
       haptics: () => { update((s) => { s.haptics = s.haptics === false; }); rerender(); },
       skin: (el) => { update((s) => { s.skin = el.dataset.k; }); rerender(); },
       ...targetsActions(rerender),

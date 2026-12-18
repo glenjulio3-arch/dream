@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v11';
+const VERSION = 'dream-v12';
 const SHELL = [
   './',
   'index.html',
@@ -7,6 +7,7 @@ const SHELL = [
   'css/app.css', 'fonts/chakra-petch-600.woff2',
   'js/app.js', 'js/backup.js', 'js/barcode.js', 'js/calc.js', 'js/data.js', 'js/food.js', 'js/guides.js',
   'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
+  'js/feedback.js', 'js/rpg.js', 'js/rpgcore.js', 'js/theme.js', 'js/colors.js', 'js/goal.js', 'js/goalcore.js',
   'js/feedback.js', 'js/rpg.js', 'js/rpgcore.js', 'js/theme.js',
   'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js', 'js/reminders.js',
   'data/foods.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
