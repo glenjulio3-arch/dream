@@ -20,6 +20,7 @@ export function blankState() {
     active: null, // workout in progress
     videos: {}, // exercise id -> YouTube video id pasted by the user
     lastBackup: null,
+    gym: null, // {plates:[kg...], base:{exId: bar/sled kg}} for the plate calculator
     aiNotes: '', // optional context printed on the weekly AI-review PDF
     targetLog: {}, // 'YYYY-MM-DD' -> {kcal, protein}: the targets that applied that day (so old XP never changes)
     rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null }, // game layer settings
