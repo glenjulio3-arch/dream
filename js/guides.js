@@ -1,6 +1,7 @@
 import { get, update } from './store.js';
 import { exercises, exById } from './data.js';
 import { esc, delegate, toast } from './ui.js';
+import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
 
 // Channels approved in step 1. Videos are only ever played through YouTube's own embed player.
 export const CHANNELS = [
@@ -22,7 +23,7 @@ export function parseYouTubeId(s) {
 export function renderGuides() {
   const html = `<header class="top"><a class="icon" href="#/train">‹</a><h1>Exercise guides</h1><span></span></header>
   ${GROUPS.map(([k, label]) => `<section class="card"><h2>${label}</h2>${exercises().filter((e) => e.kind === k).map((e) => `
-    <a class="entry" href="#/guide/${e.id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)}<small class="muted">${esc(e.muscle)}${get().videos[e.id] ? ' · ▶ video' : ''}</small></span><span>›</span></a>`).join('')}</section>`).join('')}
+    <a class="entry" href="#/guide/${e.id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} <i class="gchip g-${exGroup(e)}">${EX_GROUPS[exGroup(e)].label}</i><small class="muted">${esc(e.muscle)} · ${esc(equipLabel(e))}${get().videos[e.id] ? ' · ▶ video' : ''}</small></span><span>›</span></a>`).join('')}</section>`).join('')}
   <p class="small muted pad">Pictures and steps: free-exercise-db (public domain, Unlicense). Knee/foot notes: app's own guidance, not medical advice.</p>`;
   return { html };
 }
@@ -33,6 +34,7 @@ export function renderGuide({ id }, rerender) {
   const vid = get().videos[id];
   const html = `<header class="top"><button class="icon" data-act="back">‹</button><h1>${esc(e.name)}</h1><span></span></header>
   <div class="card guide-imgs">${e.imgs.map((src, i) => `<img src="${src}" alt="${esc(e.name)} position ${i + 1}" class="${i ? 'b' : 'a'}">`).join('')}</div>
+  <div class="card"><h2>Where to find it</h2><p><i class="gchip g-${exGroup(e)}">${EX_GROUPS[exGroup(e)].label}</i> ${esc(equipLabel(e))}</p><p>${esc(LOOK_FOR[e.id] || '')}</p></div>
   <div class="card"><h2>Knee &amp; foot notes</h2><p>${esc(e.note)}</p></div>
   <div class="card"><h2>Steps</h2><ol class="steps">${e.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
   <p class="small muted">Source: free-exercise-db "${esc(e.fedb.replace(/_/g, ' '))}" (public domain). Machines vary; follow the gym's placard for seat settings.</p></div>

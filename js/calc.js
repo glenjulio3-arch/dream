@@ -29,7 +29,7 @@ export function mifflin({ sex, age, heightCm }, kg) {
 }
 
 export function formulaTdee(profile, kg) {
-  return mifflin(profile, kg) * (profile.activity || 1.55);
+  return mifflin(profile, kg) * (profile.activity || 1.375);
 }
 
 // Daily targets from maintenance (tdee) and current weight.

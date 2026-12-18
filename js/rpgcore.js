@@ -3,6 +3,7 @@
 // Rules (research doc): reward logging, workouts, PRs and protein; never reward eating less;
 // weekly (not daily) streaks with shields; no XP is ever taken away.
 import { addDays, epley, parseYmd, trendSeries, ymd } from './calc.js';
+import { hash, OP_XP, OPS_ALL_XP, SALVAGE_XP, SECTOR_XP, SECTORS, opsForWeek, dropRarity, pickDrop, sectorPlan, STAT_POINTS, STATS, statLevel, itemById } from './gear.js';
 
 export const XP = {
   log: 10, // 2+ meals logged
@@ -31,8 +32,7 @@ export const xpForLevel = (L) => Math.round(30 + 20 * L + 1.5 * L * L);
 
 // Supply cache: a variable bonus on active days. Seeded by the date, so it can't be re-rolled.
 export function cacheFor(date) {
-  let h = 2166136261;
-  for (const ch of 'cache:' + date) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  const h = hash('cache:' + date);
   const r = (h % 1000) / 1000;
   if (r < 0.03) return 100; // rare
   if (r < 0.10) return 50;
@@ -87,7 +87,8 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     days[d].xp += xp; days[d].items.push([key, xp, extra]);
   };
   const rec = { activeDays: 0, workouts: 0, prs: 0, cardioMin: 0, logDays: 0, proteinDays: 0, weighIns: 0, onTargetDays: 0, bestProteinRun: 0 };
-  const logDaySet = new Set(), proteinDaySet = new Set();
+  const logDaySet = new Set(), proteinDaySet = new Set(), onTargetSet = new Set(), weighSet = new Set();
+  const newExByDay = {}, prByDay = {}, cardioByDay = {}, strSessions = [];
 
   // food
   for (const d of Object.keys(st.foodLog || {}).sort()) {
@@ -97,7 +98,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     const tg = targetFor(d);
     if (!tg) continue;
     if (s.p >= tg.protein) { add(d, 'protein', XP.protein); rec.proteinDays++; proteinDaySet.add(d); }
-    if (s.meals >= 2 && s.kcal >= tg.kcal * (1 - ON_TARGET_BAND) && s.kcal <= tg.kcal * (1 + ON_TARGET_BAND)) { add(d, 'onTarget', XP.onTarget); rec.onTargetDays++; }
+    if (s.meals >= 2 && s.kcal >= tg.kcal * (1 - ON_TARGET_BAND) && s.kcal <= tg.kcal * (1 + ON_TARGET_BAND)) { add(d, 'onTarget', XP.onTarget); rec.onTargetDays++; onTargetSet.add(d); }
   }
   // longest protein run
   let run = 0, prev = null;
@@ -108,7 +109,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   }
 
   // weigh-ins
-  for (const w of st.weights || []) if (w.date <= today) { add(w.date, 'weigh', XP.weigh); rec.weighIns++; }
+  for (const w of st.weights || []) if (w.date <= today) { add(w.date, 'weigh', XP.weigh); rec.weighIns++; weighSet.add(w.date); }
 
   // workouts, in order; PR = beats every earlier estimated 1RM for that exercise
   const best = {};
@@ -124,26 +125,33 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     rec.workouts++;
     const wk = weekStart(s.date);
     perWeek[wk] = (perWeek[wk] || 0) + 1;
-    if (perWeek[wk] <= WORKOUT_XP_PER_WEEK) add(s.date, perDay[s.date] === 1 ? 'workout' : 'workout2', perDay[s.date] === 1 ? XP.workout : XP.workout2, s.name);
+    const paidWorkout = perWeek[wk] <= WORKOUT_XP_PER_WEEK;
+    if (paidWorkout) add(s.date, perDay[s.date] === 1 ? 'workout' : 'workout2', perDay[s.date] === 1 ? XP.workout : XP.workout2, s.name);
     let prs = 0, cardio = 0;
     for (const it of s.items || []) {
       if (it.cardio) { if (it.done) cardio += +it.min || 0; continue; }
       const top = Math.max(0, ...(it.sets || []).filter((x) => x.done).map((x) => epley(+x.w || 0, +x.reps || 0)));
       if (top <= 0) continue;
+      if (!(it.ex in best)) newExByDay[s.date] = (newExByDay[s.date] || 0) + 1;
       if (best[it.ex] > 0 && top > best[it.ex] + 1e-9) { prs++; rec.prs++; }
       best[it.ex] = Math.max(best[it.ex] || 0, top);
     }
+    for (const it of s.items || []) if (it.cardio && it.done && !(('c:' + it.ex) in best)) { best['c:' + it.ex] = 1; newExByDay[s.date] = (newExByDay[s.date] || 0) + 1; }
     rec.cardioMin += cardio;
+    cardioByDay[s.date] = (cardioByDay[s.date] || 0) + cardio;
     if (cardio >= 20) add(s.date, 'cardio', XP.cardio, cardio);
     const paid = Math.min(prs, PR_CAP);
     if (paid) add(s.date, 'pr', XP.pr * paid, paid);
+    if (paid) prByDay[s.date] = (prByDay[s.date] || 0) + paid;
+    if (paidWorkout && (s.items || []).some((it) => !it.cardio && (it.sets || []).some((x) => x.done))) strSessions.push({ date: s.date, prs: paid });
   }
 
   // clean sweep, supply caches and the 66-day campaign
   const active = [...new Set([...logDaySet, ...Object.keys(workoutDays)])].filter((d) => d <= today && d >= start).sort();
+  const sweepSet = new Set();
   for (const d of Object.keys(days).sort()) {
     const ks = new Set(days[d].items.map((x) => x[0]));
-    if (['log', 'protein', 'onTarget', 'weigh'].every((k) => ks.has(k))) add(d, 'sweep', XP.sweep);
+    if (['log', 'protein', 'onTarget', 'weigh'].every((k) => ks.has(k))) { add(d, 'sweep', XP.sweep); sweepSet.add(d); }
   }
   for (const d of active) { const c = cacheFor(d); if (c) add(d, 'cache', c, c >= 100 ? 'rare' : null); }
   CAMPAIGN.forEach(([n, xp]) => { if (active.length >= n) add(active[n - 1], 'campaign', xp, n); });
@@ -178,12 +186,71 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
     weeks.push(w);
   }
 
+  // weekly operations: per-day counts each op adds up
+  const fromSet = (set) => (d) => (set.has(d) ? 1 : 0);
+  const counters = {
+    newEx: (d) => newExByDay[d] || 0, prs: (d) => prByDay[d] || 0, cardio: (d) => cardioByDay[d] || 0, workouts: (d) => perDay[d] || 0,
+    protein: fromSet(proteinDaySet), log: fromSet(logDaySet), onTarget: fromSet(onTargetSet), sweep: fromSet(sweepSet), weigh: fromSet(weighSet),
+  };
+  const swaps = st.rpg?.opSwaps || {};
+  const opWeeks = [];
+  const drops = []; // {date, seed, bonus} in order; resolved into items below
+  for (let ws = weekStart(start); ws <= curWeek; ws = addDays(ws, 7)) {
+    const list = opsForWeek(ws, swaps[ws] ?? null).map((op) => {
+      const need = op.need(goal);
+      let got = 0, doneOn = null;
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(ws, i);
+        if (d > today || d < start) continue;
+        got += counters[op.key](d);
+        if (!doneOn && got >= need) doneOn = d;
+      }
+      return { id: op.id, text: op.text(goal), unit: op.unit || '', need, got: Math.min(got, need), doneOn };
+    });
+    const done = list.filter((o) => o.doneOn).sort((a, b) => (a.doneOn < b.doneOn ? -1 : 1));
+    done.forEach((o, i) => {
+      add(o.doneOn, 'op', OP_XP, o.id);
+      drops.push({ date: o.doneOn, seed: ws + ':' + o.id, bonus: i === 2, src: 'op' });
+    });
+    if (done.length === 3) add(done[2].doneOn, 'opsAll', OPS_ALL_XP);
+    opWeeks.push({ start: ws, ops: list, swapped: swaps[ws] ?? null, done: done.length });
+  }
+
+  // worlds liberated: every 5 kg down on the smoothed trend
+  const tr = trendSeries(st.weights || [], today);
+  const sec = sectorPlan(tr, st.profile?.goalKg);
+  sec.freed.forEach((d, i) => { add(d, 'sector', SECTOR_XP, i); drops.push({ date: d, relic: SECTORS[i][1], src: 'sector', sector: i }); });
+
+  // loot: resolved in date order so "favour what you don't own" is stable
+  const owned = new Set();
+  const loot = [];
+  drops.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const dr of drops) {
+    if (dr.relic) { owned.add(dr.relic); loot.push({ date: dr.date, item: dr.relic, src: 'sector', sector: dr.sector }); continue; }
+    const rarity = dropRarity(dr.seed, dr.bonus);
+    const it = pickDrop(dr.seed, rarity, owned);
+    if (it) { owned.add(it.id); loot.push({ date: dr.date, item: it.id, src: 'op', bonus: dr.bonus }); }
+    else { add(dr.date, 'salvage', SALVAGE_XP, rarity); loot.push({ date: dr.date, item: null, rarity, src: 'op' }); }
+  }
+
+  // character stats (never go down: built from totals that only grow)
+  const P = STAT_POINTS;
+  let endPts = 0;
+  for (const m of Object.values(cardioByDay)) endPts += Math.floor(Math.min(m, P.end.dayCapMin) / 5) * P.end.per5min;
+  const opsDone = opWeeks.reduce((a, w) => a + w.done, 0);
+  const pts = {
+    str: strSessions.reduce((a, x) => a + P.str.session + P.str.pr * x.prs, 0),
+    end: endPts,
+    dis: rec.logDays * P.dis.logDay + weighSet.size * P.dis.weighIn + weeks.filter((w) => w.status === 'held').length * P.dis.heldWeek + opsDone * P.dis.op,
+    cun: rec.onTargetDays * P.cun.onTarget + rec.proteinDays * P.cun.protein,
+  };
+  const stats = STATS.map(([id, name, desc]) => ({ id, name, desc, points: pts[id], ...statLevel(pts[id]) }));
+
   const total = Object.values(days).reduce((a, d) => a + d.xp, 0);
   const lv = levelFromXp(total);
   const rank = rankFor(lv.level, ranks);
 
   // weight lost on the smoothed trend since the start
-  const tr = trendSeries(st.weights || [], today);
   const startKg = tr.length ? tr[0].trend : null;
   const nowKg = tr.length ? tr[tr.length - 1].trend : null;
   const lostKg = startKg != null ? Math.max(0, +(startKg - nowKg).toFixed(1)) : 0;
@@ -191,7 +258,20 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
 
   const badges = BADGES.map((b) => ({ ...b, got: b.test({ rec, bestStreak, lostKg, nowKg, goalKg }) }));
   const thisWeek = weeks[weeks.length - 1] || { workouts: 0, logDays: 0, status: 'open' };
-  return { total, ...lv, rank, days, rec, weeks, streak, bestStreak, shields, goal, thisWeek, lostKg, badges, workoutDays };
+  const equip = {};
+  for (const l of loot) if (l.item) equip[itemById(l.item).slot] = equip[itemById(l.item).slot] || null;
+  const ownedIds = [...owned];
+  for (const [slot, id] of Object.entries(st.rpg?.equip || {})) if (owned.has(id) && itemById(id)?.slot === slot) equip[slot] = id;
+  for (const slot of Object.keys(equip)) if (!equip[slot]) equip[slot] = bestOwned(ownedIds, slot);
+  const opsWeek = opWeeks[opWeeks.length - 1] || null;
+  return { total, ...lv, rank, days, rec, weeks, streak, bestStreak, shields, goal, thisWeek, lostKg, badges, workoutDays, opWeeks, opsWeek, loot, owned: ownedIds, equip, sectors: sec, stats };
+}
+
+const RANK_ORDER = { common: 0, fine: 1, master: 2, artefact: 3 };
+function bestOwned(ids, slot) {
+  let best = null;
+  for (const id of ids) { const it = itemById(id); if (it.slot === slot && (!best || RANK_ORDER[it.rarity] >= RANK_ORDER[itemById(best).rarity])) best = id; }
+  return best;
 }
 
 export const BADGES = [
