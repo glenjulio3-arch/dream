@@ -105,6 +105,22 @@ export const LOOK_FOR = {
   treadmill_jog: 'Cardio area: treadmill.',
   treadmill_run: 'Cardio area: treadmill.',
   jump_rope: 'Open floor or functional area; bring or borrow a rope.',
+  ab_crunch_machine: 'Ab crunch machine: seat with pads or handles at chest/shoulder height; you curl forward.',
+  cable_crunch: 'Cable station, rope at the top position; kneel on a mat facing the stack.',
+  back_extension: 'Back extension (45° hyperextension) bench: pads for the hips and a heel catch.',
+  hip_abduction: 'Hip abductor machine: seat with pads on the OUTSIDE of your knees; push out. Often one machine flips between in/out.',
+  hip_adduction: 'Hip adductor machine: pads on the INSIDE of your knees; squeeze in. Often the same machine as abduction.',
+  cable_kickback: 'Low cable with an ankle strap (ask the front desk if you can\'t see one).',
+  dip_machine: 'Seated dip machine: handles beside your hips, you push down.',
+  machine_tri_ext: 'Triceps extension machine: elbows on an angled pad, handles in front.',
+  smith_incline: 'Smith machine (bar on rails) + adjustable bench at a low incline.',
+  lever_incline_press: 'Plate-loaded area: incline chest press with weight horns on each arm.',
+  iso_row: 'Plate-loaded area: row machine with a chest pad and weight horns.',
+  high_row: 'Plate-loaded area: high row (handles above you, thigh pads).',
+  lever_shoulder_press: 'Plate-loaded area: shoulder press with weight horns.',
+  cable_fly: 'Cable towers (crossover), handles at shoulder height or higher.',
+  cable_curl: 'Cable station, straight or EZ bar at the lowest position.',
+  smith_rdl: 'Smith machine, bar set around knee height.',
 };
 
 const EQUIP = { other: 'Pool / outdoors', machine: 'Machine', cable: 'Cable', dumbbell: 'Dumbbells', barbell: 'Barbell', kettlebells: 'Kettlebell / dumbbell', 'body only': 'Body weight' };

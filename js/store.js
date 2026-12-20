@@ -14,8 +14,8 @@ export function blankState() {
     savedMeals: [], // {id, name, items:[entry without id/meal]}
     weights: [], // {date, v} kg
     waists: [], // {date, v} cm
-    program: { days: 4, next: 0, blockStart: null, deloadUntil: null },
-    swaps: {}, // 'days:dayIdx:slotIdx' -> exercise id
+    program: { style: 'machine', days: 4, next: 0, blockStart: null, deloadUntil: null },
+    swaps: {}, // '[style:]days:dayIdx:slotIdx' -> exercise id (no prefix = original mixed plan)
     sessions: [], // {id, date, days, dayIdx, name, deload, items:[{ex, slot, sets:[{w,reps,done}]}], cardio:[{ex,min}]}
     active: null, // workout in progress
     videos: {}, // exercise id -> YouTube video id pasted by the user

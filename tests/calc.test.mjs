@@ -97,3 +97,35 @@ test('service worker precaches every app file', () => {
   const img = readdirSync(new URL('../img/ex/', import.meta.url)).map((f) => 'img/ex/' + f);
   for (const f of [...js, ...img, 'css/app.css', 'data/foods.json', 'data/exercises.json']) assert.ok(sw.includes(`'${f}'`) || sw.includes(`"${f}"`), f);
 });
+
+test('every training style has valid templates; machine styles skip floor and free-weight work', async () => {
+  const { STYLES, programFor } = await import('../js/program.js');
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  for (const [k, st] of Object.entries(STYLES)) {
+    for (const d of [3, 4, 5]) {
+      const p = programFor(k, d);
+      assert.ok(p.days.length >= 2, `${k} ${d}`);
+      for (const day of p.days) for (const s of day.slots) {
+        const e = byId.get(s.ex);
+        assert.ok(e, s.ex);
+        if (k !== 'mixed' && !s.cardio) assert.ok(['machine', 'cable'].includes(e.equipment), `${k}: ${s.ex} is ${e.equipment}`);
+      }
+    }
+  }
+  assert.equal(programFor('nonsense', 4), programFor('machine', 4));
+});
+
+test('swap lists only point at real exercises', () => {
+  const ids = new Set(exercises.map((e) => e.id));
+  for (const e of exercises) for (const s of e.swaps) assert.ok(ids.has(s), `${e.id} -> ${s}`);
+});
+
+test('timed holds progress in seconds, not kg', async () => {
+  const { suggestTimed } = await import('../js/calc.js');
+  assert.ok(exercises.find((e) => e.id === 'plank').timed);
+  const slot = { sets: 2, lo: 20, hi: 40 };
+  assert.equal(suggestTimed(slot, null).reps, 20);
+  assert.equal(suggestTimed(slot, [{ w: 0, reps: 25 }, { w: 0, reps: 30 }]).reps, 30);
+  const up = suggestTimed(slot, [{ w: 0, reps: 40 }, { w: 0, reps: 45 }]);
+  assert.ok(up.up); assert.equal(up.reps, 45); assert.equal(up.w, null);
+});
