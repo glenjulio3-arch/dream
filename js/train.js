@@ -1,7 +1,7 @@
 import { get, update, uid } from './store.js';
-import { PROGRAMS, DELOAD_EVERY_WEEKS } from './program.js';
+import { STYLES, programFor, styleOf, DELOAD_EVERY_WEEKS } from './program.js';
 import { exById } from './data.js';
-import { suggestNext, ymd, addDays, weeksSince, epley } from './calc.js';
+import { suggestNext, suggestTimed, ymd, addDays, weeksSince, epley } from './calc.js';
 import { esc, n0, n1, sheet, toast, delegate, buzz } from './ui.js';
 import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
@@ -28,10 +28,24 @@ function exPics(ex) {
 }
 
 function prog() { return get().program; }
-function days() { return PROGRAMS[prog().days].days; }
+function days() { return programFor(prog().style, prog().days).days; }
+// Sessions started before training styles existed have no style: they used the original plan.
+const sessionStyle = (a) => a.style || 'mixed';
+const sessionDays = (a) => programFor(sessionStyle(a), a.days).days;
 
-export function slotExercise(daysN, dayIdx, slotIdx, slot) {
-  return get().swaps[`${daysN}:${dayIdx}:${slotIdx}`] || slot.ex;
+// Swap choices are kept per style; the original plan keeps its old keys.
+export function swapKey(style, daysN, dayIdx, slotIdx) {
+  return `${style === 'mixed' ? '' : style + ':'}${daysN}:${dayIdx}:${slotIdx}`;
+}
+
+// Timed holds (plank): seconds only, no weight.
+const isTimed = (ex) => !!ex?.timed;
+// Progression needs the exercise's weight step (inc), which lives on the exercise, not the slot.
+const slotFor = (slot, ex) => ({ ...slot, inc: ex?.inc || 2.5 });
+const nextFor = (slot, ex, last) => (isTimed(ex) ? suggestTimed(slot, last) : suggestNext(slotFor(slot, ex), last));
+
+export function slotExercise(daysN, dayIdx, slotIdx, slot, style = prog().style) {
+  return get().swaps[swapKey(styleOf(style), daysN, dayIdx, slotIdx)] || slot.ex;
 }
 
 export function inDeload(today = ymd()) {
@@ -85,18 +99,18 @@ function startSession(dayIdx) {
     const ex = slotExercise(p.days, dayIdx, si, slot);
     if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
     const last = lastPerformance(ex);
-    const sg = suggestNext(slot, last?.sets);
+    const sg = nextFor(slot, exById(ex), last?.sets);
     const n = deload ? Math.ceil(slot.sets / 2) : slot.sets;
     return { ex, slot: si, sets: Array.from({ length: n }, () => ({ w: sg.w ?? '', reps: '', done: false })) };
   });
-  update((s) => { s.active = { id: uid(), date: ymd(), days: p.days, dayIdx, name: day.name, deload, items }; });
+  update((s) => { s.active = { id: uid(), date: ymd(), style: styleOf(p.style), days: p.days, dayIdx, name: day.name, deload, items }; });
   location.hash = '#/session';
 }
 
 export function renderTrain() {
   const st = get();
   const p = prog();
-  const P = PROGRAMS[p.days];
+  const P = programFor(p.style, p.days);
   const hist = [...st.sessions].reverse().slice(0, 12);
   const html = `
   <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
@@ -107,6 +121,7 @@ export function renderTrain() {
   ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
   <section class="card">
     <div class="row between"><h2>${esc(P.label)}</h2><select class="days" aria-label="Days per week">${[3, 4, 5].map((d) => `<option value="${d}" ${d === p.days ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
+    <label class="field style-pick"><span>Training style</span><select class="style" aria-label="Training style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === styleOf(p.style) ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
     <p class="small muted">${esc(P.note)}</p>
     ${P.days.map((d, i) => `<div class="dayrow ${i === p.next % P.days.length ? 'next' : ''}">
       <div><b>${esc(d.name)}</b>${i === p.next % P.days.length ? ' <span class="pill">next</span>' : ''}
@@ -126,6 +141,11 @@ export function renderTrain() {
       update((s) => { s.program.days = +e.target.value; s.program.next = 0; });
       location.reload();
     };
+    root.querySelector('.style').onchange = (e) => {
+      if (st.active) { toast('Finish or discard the current workout first.'); e.target.value = styleOf(p.style); return; }
+      update((s) => { s.program.style = e.target.value; s.program.next = 0; });
+      location.reload();
+    };
     delegate(root, {
       ...cardioActions(() => location.reload()),
       start: (b) => {
@@ -139,8 +159,8 @@ export function renderTrain() {
   return { html, mount };
 }
 
-function setsSummary(it) {
-  return it.sets.filter((x) => x.done).map((x) => `${n1(+x.w)}×${x.reps}`).join(', ') || 'no sets';
+function setsSummary(it, ex = exById(it.ex)) {
+  return it.sets.filter((x) => x.done).map((x) => (isTimed(ex) ? `${x.reps}s` : `${n1(+x.w)}×${x.reps}`)).join(', ') || 'no sets';
 }
 
 function viewSession(id) {
@@ -157,7 +177,7 @@ export function renderSession(_p, rerender) {
   const st = get();
   const a = st.active;
   if (!a) { location.hash = '#/train'; return { html: '' }; }
-  const day = PROGRAMS[a.days].days[a.dayIdx];
+  const day = sessionDays(a)[a.dayIdx];
   const html = `
   <header class="top"><a class="icon" href="#/train">‹</a><h1>${esc(a.name)}</h1><span></span></header>
   ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank.</p>'}
@@ -173,14 +193,15 @@ export function renderSession(_p, rerender) {
         ${targetLine()}</section>`;
     }
     const last = lastPerformance(it.ex);
-    const sg = suggestNext(slot, last?.sets);
+    const sg = nextFor(slot, ex, last?.sets);
+    const timed = isTimed(ex);
     return `<section class="card ex g-${exGroup(ex)}">
       <div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
       ${exPics(ex)}
-      <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${ex.id === 'plank' ? ' sec' : ''} · last: ${last ? setsSummary({ sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
+      <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${timed ? ' sec hold' : ''} · last: ${last ? setsSummary({ ex: it.ex, sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
       <div class="sets">${it.sets.map((s, si) => `<div class="set ${s.done ? 'done' : ''}"><span class="muted">${si + 1}</span>
-        <input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">
-        <input type="number" inputmode="numeric" placeholder="${ex.id === 'plank' ? 'sec' : 'reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps}">
+        ${timed ? '<span class="muted small">hold</span>' : `<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">`}
+        <input type="number" inputmode="numeric" placeholder="${timed ? 'sec' : 'reps'}" aria-label="${timed ? 'Seconds held' : 'Reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps}">
         <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
       <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button></div>
       ${exToolsHtml(it.ex, ii)}
@@ -201,7 +222,7 @@ export function renderSession(_p, rerender) {
       done: (b) => {
         const i = +b.dataset.i, si = +b.dataset.s;
         const set = get().active.items[i].sets[si];
-        if (!set.done && !(+set.reps > 0)) return toast('Enter reps first.');
+        if (!set.done && !(+set.reps > 0)) return toast(isTimed(exById(get().active.items[i].ex)) ? 'Enter seconds first.' : 'Enter reps first.');
         mutate((x) => { x.items[i].sets[si].done = !set.done; });
         if (!set.done) buzz('tap');
         rerender();
@@ -220,7 +241,7 @@ function openSwap(ii, rerender) {
   const a = get().active;
   const it = a.items[ii];
   const cur = exById(it.ex);
-  const slotEx = PROGRAMS[a.days].days[a.dayIdx].slots[it.slot].ex;
+  const slotEx = sessionDays(a)[a.dayIdx].slots[it.slot].ex;
   const opts = [...new Set([slotEx, ...exById(slotEx).swaps, ...cur.swaps])].filter((x) => x !== it.ex);
   sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">Pick a knee/foot-friendly alternative. Your choice sticks for this slot until you change it.</p>
     ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${e.kind === 'cardio' ? impactTag(e) : exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
@@ -231,7 +252,7 @@ function openSwap(ii, rerender) {
         const x = s.active.items[ii];
         x.ex = id;
         if (!x.cardio) x.sets = x.sets.map(() => ({ w: '', reps: '', done: false }));
-        s.swaps[`${a.days}:${a.dayIdx}:${x.slot}`] = id;
+        s.swaps[swapKey(sessionStyle(a), a.days, a.dayIdx, x.slot)] = id;
       });
       close(); rerender();
     },
@@ -254,7 +275,8 @@ function finish() {
   update((s) => {
     const items = s.active.items.map((it) => (it.cardio ? it : { ...it, sets: it.sets.map((x) => ({ w: +x.w || 0, reps: +x.reps || 0, done: x.done })) }));
     s.sessions.push({ ...s.active, items, finished: new Date().toISOString() });
-    s.program.next = (s.active.dayIdx + 1) % PROGRAMS[s.program.days].days.length;
+    // Only advance the plan if this workout came from the current plan.
+    if (sessionStyle(s.active) === styleOf(s.program.style) && s.active.days === s.program.days) s.program.next = (s.active.dayIdx + 1) % sessionDays(s.active).length;
     s.active = null;
   });
   const after = rpgOn() ? rpgState().total : 0;

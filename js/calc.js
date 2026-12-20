@@ -128,6 +128,17 @@ export function suggestNext(slot, last) {
   return { w, reps: Math.min(minReps + 1, slot.hi), note: `Same weight; aim for ${Math.min(minReps + 1, slot.hi)}+ reps.` };
 }
 
+// Timed holds (plank): seconds instead of weight x reps. Add 5 s once every set reaches the top of the range,
+// then keep adding 5 s (the range is a starting guide, not a ceiling).
+export function suggestTimed(slot, last) {
+  if (!last || !last.length) return { w: null, reps: slot.lo, note: `First time: hold about ${slot.lo} s with good form. Stop before your hips sag.` };
+  const secs = last.map((s) => +s.reps || 0);
+  const min = Math.min(...secs);
+  if (last.length >= slot.sets && min >= slot.hi) return { w: null, reps: min + 5, note: `Held ${min}+ s on every set: try ${min + 5} s.`, up: true };
+  const goal = Math.min(min + 5, slot.hi);
+  return { w: null, reps: goal, note: `Aim for ${goal} s on each set.` };
+}
+
 export function epley(w, reps) {
   return reps > 0 ? w * (1 + reps / 30) : 0;
 }
