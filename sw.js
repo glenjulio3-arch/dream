@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v19';
+const VERSION = 'dream-v20';
 const SHELL = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const SHELL = [
   'data/foods.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/sc-log.png', 'icons/sc-workout.png', 'icons/sc-weight.png',
   "img/ex/none.svg",
+  "img/gym/ab_crunch_machine.jpg",
   "img/ex/ab_crunch_machine_0.jpg",
   "img/ex/ab_crunch_machine_1.jpg",
   "img/ex/back_extension_0.jpg",

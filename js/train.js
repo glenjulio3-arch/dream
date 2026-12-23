@@ -22,7 +22,7 @@ export function formTips(ex, open = false) {
 
 // Start/end pictures + where to find it. Tap opens the full guide.
 function exPics(ex) {
-  return `<a class="ex-pics" href="#/guide/${ex.id}" aria-label="How to do ${esc(ex.name)}">${ex.imgs.map((src, i) => `<img src="${src}" alt="${esc(ex.name)}: ${i ? 'end' : 'start'} position" loading="lazy">`).join('')}</a>
+  return `${ex.gymImg ? `<a class="gym-pic" href="#/guide/${ex.id}"><img src="${ex.gymImg}" alt="${esc(ex.name)} at your gym" loading="lazy"><span class="small muted">📸 The one at your gym</span></a>` : ''}<a class="ex-pics" href="#/guide/${ex.id}" aria-label="How to do ${esc(ex.name)}">${ex.imgs.map((src, i) => `<img src="${src}" alt="${esc(ex.name)}: ${i ? 'end' : 'start'} position" loading="lazy">`).join('')}</a>
     <p class="small look">${exChip(ex)} ${ex.kind === 'cardio' ? impactTag(ex) : ''} <span class="muted">${esc(equipLabel(ex))}</span><br>📍 ${esc(LOOK_FOR[ex.id] || '')}</p>
     ${formTips(ex)}`;
 }
@@ -41,7 +41,7 @@ export function swapKey(style, daysN, dayIdx, slotIdx) {
 // Timed holds (plank): seconds only, no weight.
 const isTimed = (ex) => !!ex?.timed;
 // Progression needs the exercise's weight step (inc), which lives on the exercise, not the slot.
-const slotFor = (slot, ex) => ({ ...slot, inc: ex?.inc || 2.5 });
+const slotFor = (slot, ex) => ({ ...slot, inc: ex?.inc || 2.5, stack: ex?.stack });
 const nextFor = (slot, ex, last) => (isTimed(ex) ? suggestTimed(slot, last) : suggestNext(slotFor(slot, ex), last));
 
 export function slotExercise(daysN, dayIdx, slotIdx, slot, style = prog().style) {
