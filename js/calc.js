@@ -118,12 +118,17 @@ export function sumEntries(entries) {
 // Double progression. slot: {sets, lo, hi, inc}. last: [{w, reps}] working sets of the latest session.
 export function suggestNext(slot, last) {
   if (!last || !last.length) {
-    return { w: null, reps: slot.lo, note: 'First time: pick a light weight you could lift 3+ more reps with. Start easy.' };
+    return { w: slot.stack ? slot.stack[0] : null, reps: slot.lo, note: slot.stack ? `First time: start on the lightest pin (${slot.stack[0]} kg) and go up if it feels too easy.` : 'First time: pick a light weight you could lift 3+ more reps with. Start easy.' };
   }
   const w = Math.max(...last.map((s) => +s.w || 0));
   const top = last.filter((s) => (+s.w || 0) === w);
   const allTop = top.length >= slot.sets && top.every((s) => (+s.reps || 0) >= slot.hi);
-  if (allTop) return { w: +(w + slot.inc).toFixed(2), reps: slot.lo, note: `Hit ${slot.hi} reps on every set: add ${slot.inc} kg.`, up: true };
+  if (allTop) {
+    // Pin-stack machines: move to the next pin instead of adding a fixed step.
+    const pin = slot.stack?.find((x) => x > w);
+    if (pin) return { w: pin, reps: slot.lo, note: `Hit ${slot.hi} reps on every set: move the pin down one, to ${pin} kg.`, up: true };
+    return { w: +(w + slot.inc).toFixed(2), reps: slot.lo, note: `Hit ${slot.hi} reps on every set: add ${slot.inc} kg.`, up: true };
+  }
   const minReps = Math.min(...top.map((s) => +s.reps || 0));
   return { w, reps: Math.min(minReps + 1, slot.hi), note: `Same weight; aim for ${Math.min(minReps + 1, slot.hi)}+ reps.` };
 }

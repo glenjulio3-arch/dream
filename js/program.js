@@ -38,7 +38,7 @@ export const PROGRAMS = {
 const mUpperA = { name: 'Upper A', slots: [S('chest_press', 3, 8, 12), S('seated_row', 3, 8, 12), S('shoulder_press', 2, 8, 12), S('lat_pulldown', 3, 8, 12), S('cable_lateral', 2, 12, 15), S('pushdown', 2, 10, 15), S('machine_curl', 2, 10, 15)] };
 const mLowerA = { name: 'Lower A', slots: [S('leg_press', 3, 10, 15), S('seated_leg_curl', 3, 10, 15), S('hip_abduction', 3, 12, 15), S('seated_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 20)] };
 const mUpperB = { name: 'Upper B', slots: [S('lever_incline_press', 3, 8, 12), S('close_pulldown', 3, 8, 12), S('machine_row', 3, 8, 12), S('pec_deck', 2, 10, 15), S('reverse_pec_deck', 2, 12, 15), S('dip_machine', 2, 10, 15), S('cable_curl', 2, 10, 15)] };
-const mLowerB = { name: 'Lower B', slots: [S('leg_extension', 2, 12, 15), S('lying_leg_curl', 3, 10, 15), S('hip_adduction', 2, 12, 15), S('cable_kickback', 2, 12, 15), S('leg_press_calf', 3, 10, 15), S('cable_crunch', 2, 10, 15), C('elliptical', 25)] };
+const mLowerB = { name: 'Lower B', slots: [S('leg_extension', 2, 12, 15), S('lying_leg_curl', 3, 10, 15), S('hip_adduction', 2, 12, 15), S('cable_kickback', 2, 12, 15), S('leg_press_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 25)] };
 
 const MACHINE = {
   3: {
@@ -67,7 +67,7 @@ const MACHINE = {
 // Fewer sets, mostly pin-select machines (no plates to load): about 35-45 min including cardio.
 const circA = { name: 'Circuit A', slots: [S('leg_press', 2, 10, 15), S('chest_press', 2, 10, 15), S('lat_pulldown', 2, 10, 15), S('seated_leg_curl', 2, 10, 15), S('shoulder_press', 2, 10, 15), S('seated_row', 2, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 15)] };
 const circB = { name: 'Circuit B', slots: [S('leg_extension', 2, 12, 15), S('pec_deck', 2, 10, 15), S('machine_row', 2, 10, 15), S('hip_abduction', 2, 12, 15), S('dip_machine', 2, 10, 15), S('machine_curl', 2, 10, 15), S('seated_calf', 2, 10, 15), C('bike', 15)] };
-const circC = { name: 'Circuit C', slots: [S('leg_press', 2, 10, 15), S('cable_chest_press', 2, 10, 15), S('close_pulldown', 2, 10, 15), S('lying_leg_curl', 2, 10, 15), S('reverse_pec_deck', 2, 12, 15), S('hip_adduction', 2, 12, 15), S('cable_crunch', 2, 10, 15), C('recumbent', 15)] };
+const circC = { name: 'Circuit C', slots: [S('leg_press', 2, 10, 15), S('cable_chest_press', 2, 10, 15), S('close_pulldown', 2, 10, 15), S('lying_leg_curl', 2, 10, 15), S('reverse_pec_deck', 2, 12, 15), S('hip_adduction', 2, 12, 15), S('ab_crunch_machine', 2, 10, 15), C('recumbent', 15)] };
 const circuitNote = 'Quick days: 2 sets each, rest about 60-90 s, machines in order. Rotate A, B, C however many days you train.';
 const CIRCUIT = {
   3: { label: '3 days: quick machine circuit A / B / C', days: [circA, circB, circC], note: circuitNote },

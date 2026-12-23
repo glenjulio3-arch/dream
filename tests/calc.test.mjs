@@ -95,7 +95,7 @@ test('service worker precaches every app file', () => {
   const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   const js = readdirSync(new URL('../js/', import.meta.url)).map((f) => 'js/' + f);
   const img = readdirSync(new URL('../img/ex/', import.meta.url)).map((f) => 'img/ex/' + f);
-  for (const f of [...js, ...img, 'css/app.css', 'data/foods.json', 'data/exercises.json']) assert.ok(sw.includes(`'${f}'`) || sw.includes(`"${f}"`), f);
+  for (const f of [...js, ...img, 'img/gym/ab_crunch_machine.jpg', 'css/app.css', 'data/foods.json', 'data/exercises.json']) assert.ok(sw.includes(`'${f}'`) || sw.includes(`"${f}"`), f);
 });
 
 test('every training style has valid templates; machine styles skip floor and free-weight work', async () => {
@@ -128,4 +128,15 @@ test('timed holds progress in seconds, not kg', async () => {
   assert.equal(suggestTimed(slot, [{ w: 0, reps: 25 }, { w: 0, reps: 30 }]).reps, 30);
   const up = suggestTimed(slot, [{ w: 0, reps: 40 }, { w: 0, reps: 45 }]);
   assert.ok(up.up); assert.equal(up.reps, 45); assert.equal(up.w, null);
+});
+
+test('pin-stack machines progress to the next pin', () => {
+  const slot = { sets: 2, lo: 10, hi: 15, inc: 5, stack: [9, 14, 18, 23] };
+  assert.equal(suggestNext(slot, null).w, 9);
+  const up = suggestNext(slot, [{ w: 14, reps: 15 }, { w: 14, reps: 15 }]);
+  assert.equal(up.w, 18); assert.ok(up.up);
+  assert.equal(suggestNext(slot, [{ w: 23, reps: 15 }, { w: 23, reps: 15 }]).w, 28); // past the top pin: fixed step
+  const ab = exercises.find((e) => e.id === 'ab_crunch_machine');
+  assert.ok(existsSync(new URL('../' + ab.gymImg, import.meta.url)));
+  assert.deepEqual([...ab.stack].sort((a, b) => a - b), ab.stack);
 });

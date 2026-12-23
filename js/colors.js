@@ -105,7 +105,7 @@ export const LOOK_FOR = {
   treadmill_jog: 'Cardio area: treadmill.',
   treadmill_run: 'Cardio area: treadmill.',
   jump_rope: 'Open floor or functional area; bring or borrow a rope.',
-  ab_crunch_machine: 'Ab crunch machine: seat with pads or handles at chest/shoulder height; you curl forward.',
+  ab_crunch_machine: 'Ab crunch machine: seat with a tall back pad and two padded straps hanging from an arm above; orange pop-pin weight stack (9-104 kg) on the side.',
   cable_crunch: 'Cable station, rope at the top position; kneel on a mat facing the stack.',
   back_extension: 'Back extension (45° hyperextension) bench: pads for the hips and a heel catch.',
   hip_abduction: 'Hip abductor machine: seat with pads on the OUTSIDE of your knees; push out. Often one machine flips between in/out.',
