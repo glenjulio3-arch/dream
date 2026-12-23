@@ -24,6 +24,8 @@ export function blankState() {
     gym: null, // {plates:[kg...], base:{exId: bar/sled kg}} for the plate calculator
     trackStart: null, // Monday tracking officially starts (weeks before it are ignored); null = Monday after profile start
     reviewSeen: null, // Monday of the last weekly review opened (hides the Today banner)
+    diary: [], // {id, date, type, text, rest:{from,days}|null, created}: daily diary, used in the weekly review
+    diaryInPdf: true, // print diary entries on the AI-review PDF
     aiNotes: '', // optional context printed on the weekly AI-review PDF
     targetLog: {}, // 'YYYY-MM-DD' -> {kcal, protein}: the targets that applied that day (so old XP never changes)
     rpg: { off: false, pausedWeeks: [], seenLevel: null, seenXp: null, seenBadges: null, opSwaps: {}, equip: {}, seenLoot: null, seenStats: null }, // game layer settings

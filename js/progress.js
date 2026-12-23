@@ -62,6 +62,7 @@ export function renderProgress(params, rerender) {
     <p class="small muted">Weigh in the morning after the toilet, before eating. Waist: at the belly button, relaxed, once a week.</p>
   </section>
   <div class="row gap link-row"><a class="card cta grow" href="#/review"><span>📅 Weekly review</span><span>›</span></a><a class="card cta grow" href="#/photos"><span>📸 Photos</span><span>›</span></a></div>
+  <a class="card cta" href="#/diary"><span>📝 Diary</span><span>›</span></a>
   ${weightWarnings().map((w) => `<p class="card banner warn small">${esc(w)}</p>`).join('')}
   ${plateauHtml()}
   <section class="card">

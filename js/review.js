@@ -9,6 +9,8 @@ import { esc, n0, n1, delegate, toast } from './ui.js';
 import { MEALS } from './food.js';
 import { allPhotos } from './photos.js';
 import { weekStats, defaultWeek, aiPrompt, mondayOf, trackStartOf, firstReviewDay } from './reviewcore.js';
+import { diaryActions, diaryItem, restText } from './diary.js';
+import { diaryType } from './diarycore.js';
 import { FLAG_LABEL } from './flags.js';
 import { stalledLifts, weightPlateau } from './gymcore.js';
 import { Pdf, A4, wrap } from './pdf.js';
@@ -73,6 +75,7 @@ export function renderReview(params, rerender) {
       next: () => { location.hash = `#/review?w=${addDays(ws, 7)}`; },
       exportpdf: (b) => exportPdf(ws, b),
       copyprompt: () => copyPrompt(),
+      ...diaryActions(rerender),
     });
     const { w } = await stats(ws);
     const body = root.querySelector('.review-body');
@@ -81,6 +84,8 @@ export function renderReview(params, rerender) {
     mountStart(body, rerender);
     const n = body.querySelector('.ainotes');
     n.onchange = () => update((s) => { s.aiNotes = n.value.slice(0, 600); });
+    const dp = body.querySelector('.diarypdf');
+    if (dp) dp.onchange = () => update((s) => { s.diaryInPdf = dp.checked; });
   };
   return { html, mount };
 }
@@ -91,6 +96,10 @@ function reviewHtml(w) {
   const tile = (v, l) => `<div><b>${v}</b><small>${l}</small></div>`;
   return `
   ${w.complete ? '' : '<p class="card banner small">This week is still running. Numbers update as you log.</p>'}
+  <section class="card"><h2>Diary</h2>
+    ${w.diary.map((e) => diaryItem(e)).join('') || '<p class="small muted">No diary entries this week.</p>'}
+    <button class="btn sm ghost" data-act="diaryadd" data-d="${w.we < ymd() ? w.we : ymd()}">＋ Add to diary</button>
+  </section>
   <section class="card"><h2>Food</h2>
     <div class="stats">${tile(w.avgKcal == null ? '–' : n0(w.avgKcal), `avg kcal (target ${n0(w.tgKcal)})`)}${tile(w.avgP == null ? '–' : w.avgP + ' g', `avg protein (min ${w.tgProtein})`)}${tile(`${w.logged}/7`, 'days logged')}</div>
     <table class="wkt"><tr><th></th>${w.days.map((d) => `<th>${d.name}</th>`).join('')}</tr>
@@ -106,6 +115,7 @@ function reviewHtml(w) {
   </section>
   <section class="card"><h2>Training</h2>
     <div class="stats">${tile(`${w.workouts}/${w.workoutGoal}`, 'workouts')}${tile(w.cardioGoal ? `${w.cardioMin}/${w.cardioGoal}` : w.cardioMin, 'cardio min')}${tile(w.prs.length, 'new bests')}</div>
+    ${w.restDays ? `<p class="small muted">Goals lowered for ${w.restDays} rest day${w.restDays === 1 ? '' : 's'} (normally ${w.planWorkouts} workouts${w.planCardio ? `, ${w.planCardio} cardio min` : ''}).</p>` : ''}
     ${w.prs.length ? `<p class="small">New bests: ${w.prs.map((id) => esc(exById(id)?.name || id)).join(', ')}</p>` : ''}
   </section>
   <section class="card feedback"><h2>Suggestions</h2>
@@ -116,6 +126,7 @@ function reviewHtml(w) {
     <p class="small">${w.mealPhotos} meal photo${w.mealPhotos === 1 ? '' : 's'} this week. Export one PDF with your targets, your log and your photos, then attach it in a Claude or Gemini chat.</p>
     <div class="row gap wrap"><button class="btn primary" data-act="exportpdf">⇪ Export PDF</button><button class="btn" data-act="copyprompt">⧉ Copy prompt</button></div>
     <label class="field"><span>Notes for the AI (optional, goes on page 1)</span><textarea class="ainotes" rows="2" placeholder="e.g. beginner lifter, knee issues so cardio is elliptical, eat out most lunches">${esc(get().aiNotes || '')}</textarea></label>
+    ${w.diary.length ? `<label class="row gap small"><input type="checkbox" class="diarypdf" ${get().diaryInPdf === false ? '' : 'checked'}> Include this week's diary in the PDF</label>` : ''}
     <ol class="small muted steps">
       <li>Tap Export PDF and share it to Claude or Gemini (or save it, then attach it in the app).</li>
       <li>Paste the prompt (Copy prompt) or type "Follow the instructions on page 1".</li>
@@ -159,6 +170,10 @@ export async function buildWeekPdf(ws) {
   para(`${tg?.kcal ?? '?'} kcal, protein at least ${tg?.protein ?? '?'} g (up to ${tg?.proteinMax ?? '?'} g), carbs about ${tg?.carbs ?? '?'} g, fat about ${tg?.fat ?? '?'} g. Maintenance estimate ${tg?.tdee ?? '?'} kcal.`);
   h2('This week (from my log)');
   para(`${w.logged} of 7 days logged with 2+ meals. Average ${w.avgKcal ?? '?'} kcal, protein ${w.avgP ?? '?'} g, carbs ${w.avgC ?? '?'} g, fat ${w.avgF ?? '?'} g. Workouts ${w.workouts}/${w.workoutGoal}, cardio ${w.cardioMin}${w.cardioGoal ? `/${w.cardioGoal}` : ''} min. ${w.mealPhotos} meal photos.`);
+  if (w.diary.length && st.diaryInPdf !== false) {
+    h2('Diary');
+    for (const e of w.diary) para(`${fmt(e.date, { weekday: 'short', day: 'numeric', month: 'short' })} (${diaryType(e.type)[2]}): ${[e.text.replace(/\s+/g, ' '), e.rest ? restText(e.rest) : ''].filter(Boolean).join(' | ')}`);
+  }
   h2('Instructions for the AI');
   para(aiPrompt(), { size: 9.5 });
 
