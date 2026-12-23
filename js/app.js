@@ -14,6 +14,7 @@ import { loadImages, applyStyle } from './theme.js';
 import { goalCard } from './goal.js';
 import { cardioCard } from './cardio.js';
 import { renderReview, reviewBanner } from './review.js';
+import { renderDiary, diaryCard, diaryActions } from './diary.js';
 import { renderPhotos } from './pphotos.js';
 import { pruneMealPhotos } from './photos.js';
 import { renderReminders, writeStatus } from './reminders.js';
@@ -43,6 +44,7 @@ function renderToday(_p, rerender) {
     ${st.active ? '<a class="btn" href="#/session">▶ Continue workout</a>' : `<a class="btn" href="#/train">🏋 ${esc(nextDayName())}</a>`}
     <a class="btn ${loggedWeightToday ? 'ghost' : ''}" href="#/progress">⚖ ${loggedWeightToday ? 'Weighed ✓' : 'Log weight'}</a>
   </div>
+  ${diaryCard(today)}
   ${goalCard()}
   ${cardioCard()}
   ${targetsCard()}`;
@@ -51,6 +53,7 @@ function renderToday(_p, rerender) {
     act1375: () => { update((s) => { s.profile.activity = 1.375; s.actAsked = true; }); toast('Activity set to 1.375. Targets updated.'); rerender(); },
     actkeep: () => { update((s) => { s.actAsked = true; }); rerender(); },
     backup: async () => { await shareBackup(); rerender(); },
+    ...diaryActions(rerender),
     ...targetsActions(rerender),
   });
   return { html, mount };
@@ -69,6 +72,7 @@ const ROUTES = {
   theme: renderTheme,
   review: renderReview,
   photos: renderPhotos,
+  diary: renderDiary,
   reminders: renderReminders,
 };
 
@@ -92,7 +96,7 @@ function render() {
   const y = window.scrollY;
   root.innerHTML = view.html;
   view.mount?.(root);
-  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', review: 'progress', photos: 'progress', reminders: 'more' }[name] || name;
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', diary: 'today', review: 'progress', photos: 'progress', reminders: 'more' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;

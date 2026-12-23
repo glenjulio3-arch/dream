@@ -378,3 +378,10 @@ a.gym-pic { display: block; margin: 8px 0 4px; text-decoration: none; }
 a.gym-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; border-radius: 8px; display: block; }
 .card.gym-pic img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; display: block; }
 .card.gym-pic p { margin: 6px 0 0; }
+
+/* diary */
+.diary-e { display: flex; gap: 10px; width: 100%; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--line); color: var(--text); font: inherit; padding: 8px 0; min-height: 44px; }
+.diary-e .dt { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.diary-e + .btn { margin-top: 10px; }
+.dr { color: var(--acc); }
+.diarypdf { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; } label:has(> .diarypdf) { margin: 10px 0; }

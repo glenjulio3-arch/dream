@@ -2,6 +2,7 @@
 import { addDays, epley, parseYmd, sumEntries, trendSeries, ymd, daysBetween } from './calc.js';
 import { cardioGoalFor, isCardioOnly } from './cardiocore.js';
 import { flaggedSummary } from './flags.js';
+import { backOn, entriesBetween, restAdjusted, restAdjustedMinutes, restDates } from './diarycore.js';
 
 export const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -78,10 +79,15 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
     }
   }
 
+  // diary: rest days (doctor's orders, illness...) lower this week's training goals instead of counting as misses
+  const rest = restDates(st.diary, ws, we).length;
+  const planCardio = cardioGoalFor(st.cardioGoal, ws);
+
   const out = {
+    diary: entriesBetween(st.diary, ws, we), restDays: rest, restBack: rest ? backOn(st.diary, addDays(we, 1)) : null, planWorkouts: workoutGoal, planCardio,
     ws, we, days, logged: full.length, avgKcal: avg('kcal'), avgP: avg('p'), avgC: avg('c'), avgF: avg('f'),
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
-    workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal, cardioMin, cardioGoal: cardioGoalFor(st.cardioGoal, ws), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
+    workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal: restAdjusted(workoutGoal, rest), cardioMin, cardioGoal: restAdjustedMinutes(planCardio, rest), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
     complete: we < today,
     flagged: foodById ? flaggedSummary(days.filter((d) => !d.future).flatMap((d) => d.entries), foodById) : null,
   };
@@ -115,8 +121,13 @@ export function suggestions(w, today = ymd()) {
     else if (w.change >= 0 && w.logged >= 4 && w.avgKcal <= w.tgKcal * 1.05) add('tip', `Trend didn't drop this week while intake was on plan. One flat week is often water (salt, hard training, sleep). If it is flat again next week, first check for unlogged items (drinks, cooking oil, sauces) before eating less.`);
     else if (w.change < 0) add('good', `Trend down ${(-w.change).toFixed(1)} kg${w.lossKgWk ? ` (plan: about ${w.lossKgWk} kg/week)` : ''}.`);
   }
+  if (w.restDays) {
+    const n = `${w.restDays} rest day${w.restDays === 1 ? '' : 's'} in your diary`;
+    add('good', w.workoutGoal ? `${n}, so this week's goal was ${w.workoutGoal} workout${w.workoutGoal === 1 ? '' : 's'} instead of ${w.planWorkouts}. Missed sessions on those days don't count against you.` : `${n}, so no workouts were expected this week.`);
+    if (w.restBack && w.restBack > today) add('tip', `Rest continues into next week. Back to training on ${parseYmd(w.restBack).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}.`);
+  }
   if (w.workouts < w.workoutGoal) add('tip', `${w.workouts} of ${w.workoutGoal} planned workouts. Put next week's sessions in your calendar now, and a short session beats a skipped one.`);
-  else add('good', `${w.workouts} workouts done${w.prs.length ? `, ${w.prs.length} new best lift${w.prs.length > 1 ? 's' : ''}` : ''}.`);
+  else if (w.workouts || !w.restDays) add('good', `${w.workouts} workout${w.workouts === 1 ? '' : 's'} done${w.prs.length ? `, ${w.prs.length} new best lift${w.prs.length > 1 ? 's' : ''}` : ''}.`);
   if (w.cardioGoal) {
     if (w.cardioMin >= w.cardioGoal) add('good', `Cardio ${w.cardioMin} of ${w.cardioGoal} min: goal hit.`);
     else if (w.complete) add('tip', `Cardio ${w.cardioMin} of ${w.cardioGoal} min. Spread it out: e.g. ${Math.ceil(w.cardioGoal / 35)} sessions of 35 min on the elliptical or bike.`);
@@ -130,7 +141,7 @@ export function suggestions(w, today = ymd()) {
 }
 
 export function aiPrompt() {
-  return `I'm attaching a PDF with one week of my food diary from my fitness app. Page 1 has my stats, daily targets and the week's averages. Each following page is one day: what I logged (household portions; grams are estimates) and photos of my meals, labelled by meal and time.
+  return `I'm attaching a PDF with one week of my food diary from my fitness app. Page 1 has my stats, daily targets and the week's averages. If there is a diary section on page 1, use it to explain unusual days (illness, travel, rest days) before judging them. Each following page is one day: what I logged (household portions; grams are estimates) and photos of my meals, labelled by meal and time.
 
 Please review my week like a practical nutrition coach:
 1. Compare the photos with what I logged. Flag meals where the logged portion or calories look too low or too high, and give your own estimate as a range.
