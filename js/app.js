@@ -15,6 +15,7 @@ import { goalCard } from './goal.js';
 import { cardioCard } from './cardio.js';
 import { renderReview, reviewBanner } from './review.js';
 import { renderDiary, diaryCard, diaryActions } from './diary.js';
+import { startUpdates, updateBanner, updateActions } from './appupdate.js';
 import { renderPhotos } from './pphotos.js';
 import { pruneMealPhotos } from './photos.js';
 import { renderReminders, writeStatus } from './reminders.js';
@@ -28,6 +29,7 @@ function renderToday(_p, rerender) {
   const loggedWeightToday = st.weights.some((w) => w.date === today);
   const rc = recalcStatus();
   const banners = [];
+  if (updateBanner()) banners.push(updateBanner());
   if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends a copy to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
   if (rc?.due) banners.push(`<a class="card banner" href="#/progress"><b>2-week target check-in</b><p class="small">${rc.ok ? 'Your weight trend suggests a new maintenance estimate. Tap to review.' : 'Not enough data yet: ' + esc(rc.reason)}</p></a>`);
   if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Deload week due</b><p class="small">Tap to start a lighter week.</p></a>');
@@ -54,6 +56,7 @@ function renderToday(_p, rerender) {
     actkeep: () => { update((s) => { s.actAsked = true; }); rerender(); },
     backup: async () => { await shareBackup(); rerender(); },
     ...diaryActions(rerender),
+    ...updateActions,
     ...targetsActions(rerender),
   });
   return { html, mount };
@@ -124,14 +127,6 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
   pruneMealPhotos();
   writeStatus(); onChange(() => writeStatus());
   if (sc === 'workout' && get().profile) quickStart();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    navigator.serviceWorker.register('sw.js').then((reg) => {
-      reg.addEventListener('updatefound', () => {
-        const w = reg.installing;
-        w?.addEventListener('statechange', () => {
-          if (w.state === 'installed' && navigator.serviceWorker.controller) toast('App updated. Close and reopen to use the new version.', 5000);
-        });
-      });
-    });
-  }
+  // Redraw Today to show the update banner, unless a sheet is open.
+  startUpdates(() => { if (parseHash().name === 'today' && !document.querySelector('.sheet-wrap')) render(); }).catch((e) => console.warn('service worker', e));
 })();

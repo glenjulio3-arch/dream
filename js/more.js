@@ -2,6 +2,7 @@ import { get, update, requestPersistence } from './store.js';
 import { ymd } from './calc.js';
 import { esc, field, delegate, toast, buzz, sheet } from './ui.js';
 import { shareBackup, downloadBackup, importBackup } from './backup.js';
+import { appVersion, checkUpdate, updateActions } from './appupdate.js';
 import { targetsCard, targetsActions } from './progress.js';
 
 const ACT = [[1.2, 'Sitting all day, no workouts'], [1.375, 'Sitting all day + gym 3-5×/week'], [1.55, 'On your feet a lot + gym'], [1.725, 'Physical job + hard training']];
@@ -93,6 +94,10 @@ export function renderMore(_p, rerender) {
   </section>
   ${targetsCard({ full: false })}
   <section class="card"><h2>Profile &amp; targets</h2><form id="pf">${profileForm(st.profile)}<button class="btn primary" type="submit">Save</button></form></section>
+  <section class="card"><h2>App version</h2>
+    <p class="small muted" id="appver">Checking…</p>
+    <div class="row gap"><button class="btn sm" data-act="checkupdate">Check for updates</button></div>
+  </section>
   <section class="card"><h2>About &amp; sources</h2>
     <ul class="small sources">
       <li>Calories: Mifflin-St Jeor equation (Mifflin 1990), activity factor, 7,700 kcal per kg (estimate). Recalculated from your own trend every 2 weeks.</li>
@@ -119,7 +124,17 @@ export function renderMore(_p, rerender) {
       const el = root.querySelector('#persist');
       if (el) el.textContent = r === 'granted' ? '✓ Storage protected: Chrome won\'t clear it to free space.' : 'Storage not protected yet. Install the app to the home screen (Chrome menu › Add to Home screen / Install app) to help Chrome keep it.';
     });
+    const ver = root.querySelector('#appver');
+    appVersion().then((v) => { ver.textContent = v ? `Installed: ${v}` : 'Not installed for offline use yet.'; });
     delegate(root, {
+      ...updateActions,
+      checkupdate: async (b) => {
+        b.disabled = true;
+        const r = await checkUpdate();
+        b.disabled = false;
+        if (r === 'ready') { b.textContent = 'Reload to update'; b.dataset.act = 'applyupdate'; return; }
+        toast({ installing: 'Downloading the update. A Reload button appears when it is ready.', latest: 'You have the latest version.', offline: 'Could not check. Are you online?', unsupported: 'Updates are not available in this browser.' }[r]);
+      },
       share: async () => { await shareBackup(); rerender(); },
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
