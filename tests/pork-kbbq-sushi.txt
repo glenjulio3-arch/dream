@@ -1,0 +1,81 @@
+# query > text expected in one of the first 5 results
+samgyeopsal
+samgyupsal > samgyeopsal
+moksal
+galbi
+la galbi > galbi
+dwaeji galbi
+bulgogi
+chadolbaegi
+woosamgyeop
+hangjeongsal
+dakgalbi
+gopchang
+bossam
+jokbal
+ssamjang
+gyeran jjim > gyeran-jjim
+corn cheese
+kimchi jjigae
+sundubu
+naengmyeon
+bibimbap
+tteokbokki
+topokki > tteokbokki
+japchae
+pajeon
+kimbap
+gimbap > kimbap
+soju
+babi panggang > babi panggang
+babi kecap
+babi rica > babi rica
+sate babi
+siobak
+siu yuk > siobak
+charsiu > char siu
+chasiu > char siu
+char siu
+nasi campur babi
+bakut teh > bak kut teh
+saksang
+samcan
+iga babi
+tonkatsu
+katsudon
+chashu
+xiao long bao
+lapcheong
+bakmi babi
+bacon
+pork belly
+pork ribs
+pork chop
+babi guling
+salmon nigiri
+nigiri tuna > tuna
+unagi
+hamachi
+salmon sashimi > salmon
+tuna sashimi > tuna
+california roll
+salmon mentai
+dragon roll
+spicy tuna roll
+philadelphia roll
+volcano roll
+chirashi
+salmon don
+unadon
+inari
+tamago
+ikura
+tobiko
+chuka wakame
+edamame
+gyoza
+ebi tempura > tempura
+agedashi tofu
+temaki > hand roll
+futomaki
+ramen tonkotsu > tonkotsu ramen

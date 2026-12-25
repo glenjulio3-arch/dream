@@ -5,18 +5,22 @@ const NO_PIC = 'img/ex/none.svg';
 let EXERCISES = [];
 let EX_BY_ID = new Map();
 let FOOD_BY_ID = new Map();
+// Duplicate foods: {hidden id: id to use instead}. Hidden ones leave search but still open from old diary entries.
+let RETIRED = {};
 
 // Extra food packs load after the app is up, so start-up stays fast. Order = search tie-break priority.
-export const PACKS = ['data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json'];
-const PACK_RANK = [2.5, 1.5, 0]; // core list is 3
+export const PACKS = ['data/foods-menus.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json'];
+const PACK_RANK = [2.7, 2.5, 1.5, 0]; // core list is 3
 let packsReady = false;
 let packsPromise = null;
 
 export async function loadData() {
-  const [f, e] = await Promise.all([
-    fetch('data/foods.json').then((r) => r.json()),
-    fetch('data/exercises.json').then((r) => r.json()),
+  const [f, e, r] = await Promise.all([
+    fetch('data/foods.json').then((x) => x.json()),
+    fetch('data/exercises.json').then((x) => x.json()),
+    fetch('data/retired.json').then((x) => x.json()).catch(() => ({})),
   ]);
+  RETIRED = r;
   setFoods(f.map((x) => ({ ...x, _rank: 3 })));
   EXERCISES = e.map((x) => (x.imgs?.length ? x : { ...x, imgs: [NO_PIC], noPic: true })); // a few cardio options have no open-licence picture
   EX_BY_ID = new Map(EXERCISES.map((x) => [x.id, x]));
@@ -24,8 +28,8 @@ export async function loadData() {
 }
 
 function setFoods(list) {
-  FOODS = list;
   FOOD_BY_ID = new Map(list.map((x) => [x.id, x]));
+  FOODS = list.filter((x) => !RETIRED[x.id]);
 }
 
 // Pack file -> food objects. Accepts a plain array of foods or the compact row format from tools/build_foods.py.
@@ -42,9 +46,9 @@ export function loadPacks(fetcher = (u) => fetch(u).then((r) => r.json())) {
   if (packsPromise) return packsPromise;
   packsPromise = Promise.all(PACKS.map((u, i) => fetcher(u).then((d) => expandPack(d, PACK_RANK[i])).catch(() => [])))
     .then((packs) => {
-      const seen = new Set(FOODS.map((x) => x.id));
+      const seen = new Set(FOOD_BY_ID.keys());
       const extra = packs.flat().filter((x) => !seen.has(x.id) && seen.add(x.id));
-      setFoods([...FOODS, ...extra]);
+      setFoods([...FOOD_BY_ID.values(), ...extra]);
       packsReady = true;
       if (typeof window !== 'undefined') window.dispatchEvent(new Event('foods-loaded'));
       return FOODS.length;
@@ -66,6 +70,7 @@ export function foodById(id) {
 // Short source tag for result lists.
 export function srcTag(f) {
   const s = f.src || {};
+  if (s.tag) return s.tag;
   if (s.type === 'est') return 'est.';
   if (s.type === 'official') return `official ${s.country || ''}`.trim();
   if (s.type === 'usda') return 'USDA';
@@ -100,11 +105,11 @@ function hayOf(f) {
 const SYN_GROUPS = [
   ['ayam', 'chicken'], ['sapi', 'beef'], ['kambing', 'goat', 'lamb', 'mutton', 'domba'], ['ikan', 'fish'],
   ['udang', 'shrimp', 'prawn'], ['cumi', 'squid', 'calamari', 'sotong'], ['telur', 'telor', 'egg'], ['nasi', 'rice'],
-  ['mie', 'mi', 'mee', 'bakmi', 'noodle'], ['babi', 'pork'], ['bebek', 'duck'], ['tahu', 'tofu'], ['kentang', 'potato'],
+  ['mie', 'mi', 'mee', 'bakmi', 'noodle'], ['babi', 'pork'], ['iga', 'rib'], ['bbq', 'barbecue', 'barbeque'], ['unagi', 'eel'], ['gimbap', 'kimbap'], ['samgyeopsal', 'samgyupsal', 'samgyopsal'], ['tteokbokki', 'topokki', 'dukboki'], ['siobak', 'siu yuk', 'sio bak'], ['chasiu', 'char siu', 'charsiu', 'chasio'], ['bebek', 'duck'], ['tahu', 'tofu'], ['kentang', 'potato'],
   ['sup', 'sop', 'soup'], ['goreng', 'fried'], ['bakar', 'grilled', 'panggang'], ['rebus', 'boiled'], ['kukus', 'steamed'],
   ['biryani', 'briyani', 'beriani'], ['mandi', 'mandhi'], ['kebuli', 'kabuli'], ['sate', 'satay', 'satai'],
   ['kopi', 'coffee'], ['teh', 'tea'], ['susu', 'milk'], ['jus', 'juice'], ['pisang', 'banana'], ['keju', 'cheese'],
-  ['roti', 'bread'], ['sayur', 'vegetable'], ['jagung', 'corn'], ['bubur', 'porridge', 'congee'], ['kepiting', 'crab'],
+  ['roti', 'bread'], ['sayur', 'vegetable'], ['jagung', 'corn'], ['bubur', 'porridge', 'congee'], ['kepiting', 'crab', 'kani'],
   ['kerang', 'clam', 'mussel'], ['serabi', 'surabi'], ['kwetiau', 'kwetiaw', 'kway teow'], ['bakso', 'baso', 'meatball'],
   ['dimsum', 'dim sum'], ['shawarma', 'syawarma'], ['tempe', 'tempeh'], ['kari', 'curry'], ['manis', 'sweet'],
 ];
@@ -123,7 +128,7 @@ function hit(all, w) {
 
 export function searchFoods(q, cuisine = '', limit = 60) {
   const qs = norm(q).split(/\s+/).filter(Boolean);
-  const recentIds = get().recent;
+  const recentIds = [...new Set(get().recent.map((id) => RETIRED[id] || id))];
   let list = allFoods();
   if (cuisine === 'MINE') list = get().customFoods;
   else if (cuisine === 'CHAIN') list = list.filter((f) => f.brand && f._rank != null);

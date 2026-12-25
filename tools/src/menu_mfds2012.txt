@@ -1,0 +1,28 @@
+# Korea Food and Drug Administration, restaurant food nutrition booklet (외식 영양성분 자료집), Feb 2012, per serving
+# https://www.foodsafetykorea.go.kr/upload/mkisna/2012.pdf (accessed 2026-12-25)
+# cui;name;unit;grams;kcal;carbs;protein;fat;aka;extra units
+KR;Jjajangmyeon;mangkuk;650;797;134;20;20;jajangmyeon black bean noodles mie;
+KR;Jjajangbap (black bean sauce rice);piring;500;742;120;15;22;nasi;
+KR;Kimchi kimbap;roll;250;345;61;11;7;gimbap;potong:25
+KR;Beef kimbap (bulgogi gimbap);roll;250;401;63;16;10;gimbap sapi;potong:25
+KR;Samgak kimbap, tuna mayo;buah;100;172;32;4;3.2;triangle gimbap onigiri;
+KR;Samgak kimbap, bulgogi;buah;100;165;34;4;1.6;triangle gimbap onigiri;
+KR;Albap (fish roe rice);bowl;400;619;117;15;10;nasi roe tobiko;
+KR;Hoedeopbap (sashimi rice bowl);bowl;500;683;103.3;30.2;16.6;nasi raw fish;
+KR;Chamchi deopbap (tuna rice bowl);bowl;500;679;103;29;17;nasi tuna;
+KR;Ojingeo deopbap (spicy squid rice bowl);bowl;500;680;107;32;14;nasi cumi;
+KR;Japchaebap (glass noodles on rice);piring;650;885;159.5;19.5;18.8;nasi;
+KR;Manduguk (dumpling soup);mangkuk;700;434;48;21;17;sup mandu;
+KR;Kkori gomtang (oxtail soup);mangkuk;700;766;5;102;38;sup buntut;
+KR;Doganitang (beef knee soup);mangkuk;800;573;5;101;17;sup sapi;
+KR;Naejangtang (offal soup);mangkuk;700;547;14;55;30;sup jeroan;
+KR;Haejangguk, bean sprout (hangover soup);mangkuk;700;223;12;24;9;sup;
+KR;Seonjiguk (ox blood soup);mangkuk;800;337;11;51;10;sup;
+KR;Hoe naengmyeon (cold noodles with raw fish);mangkuk;550;630;122;18;8;mie dingin;
+KR;Makguksu (buckwheat noodles);mangkuk;550;600;115;21;6;mie;
+KR;Kongguksu (cold soy milk noodles);mangkuk;800;667;112;31;11;mie;
+KR;Hobakjuk (pumpkin porridge);mangkuk;600;443;89.4;7.1;6.3;bubur labu;
+KR;Patjuk (red bean porridge);mangkuk;600;498;97.8;18.4;3.7;bubur;
+JP;Sushi set, white fish nigiri (Korean restaurant);set;300;454;78;27;3.9;halibut hirame chobap;
+JP;Sushi set, assorted nigiri (Korean restaurant);set;300;462;76;25;6;moriawase mixed chobap;
+JP;Inari sushi set (Korean restaurant);set;250;446;82;13;8;yubuchobap inarizushi;

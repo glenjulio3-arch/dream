@@ -205,7 +205,7 @@ def write(name, data):
     with open(p, 'w', encoding='utf-8') as fh:
         json.dump(data, fh, ensure_ascii=False, separators=(',', ':'))
     if isinstance(data, dict):
-        data = data['rows']
+        data = data.get('rows', data)
     print(f"{name}: {len(data)} foods, {os.path.getsize(p) // 1024} KB")
 
 

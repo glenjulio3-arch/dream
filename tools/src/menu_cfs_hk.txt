@@ -1,0 +1,16 @@
+# Hong Kong Centre for Food Safety, Risk Assessment Study: nutrient values of Chinese dishes, per 100 g (lab analysis)
+# https://www.cfs.gov.hk/english/programme/programme_rafs/programme_rafs_n_01_01_nvic.html (accessed 2026-12-25). Bowl/plate grams are estimates.
+# name;unit;est grams;kcal/100;protein;fat;carbs;aka
+Congee with century egg and pork (pei dan);mangkuk;400;56;3.4;2.5;4.8;bubur babi pitan
+Congee with pig giblets;mangkuk;400;63;4.5;2.5;5.8;bubur jeroan babi
+Fried noodles with vegetable and sliced pork;piring;400;170;6.9;8.0;17;mie goreng babi
+Fried noodles with vegetable and pork spare rib;piring;400;200;8.1;11;17;mie goreng iga babi
+Fried noodles with black bean, pepper and sliced pork;piring;400;170;6.7;8.7;17;mie goreng babi tausi
+Fried instant noodles with pork chop;piring;400;230;8.9;13;19;mie instan goreng babi
+Rice vermicelli soup with shredded pork;mangkuk;450;84;3.0;1.7;14;bihun kuah babi
+Fried rice with pork and tomato sauce;piring;350;190;5.9;7.4;25;nasi goreng babi
+Rice with stir-fried vegetable and sliced pork;piring;400;120;4.6;2.3;20;nasi babi sayur
+Baked pork chop rice (Hong Kong style);piring;400;190;7.4;8.8;21;nasi babi panggang keju
+Steamed rice with minced pork and dried squid;piring;350;210;7.7;9.6;22;nasi babi cincang
+Rice with char siu (barbecued pork rice);piring;400;200;7.3;7.1;26;nasi babi panggang merah charsiu chasio
+Rice with roast pork (siu yuk rice);piring;400;200;7.8;8.6;23;nasi siobak babi panggang crispy

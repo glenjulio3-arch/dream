@@ -1,0 +1,219 @@
+# Dishes calculated from USDA SR Legacy ingredients with our own typical recipe. Estimates, not official.
+# cui;name;first unit = sum of all ingredients;ingredient grams (cooked meat weight);aka;extra units
+# ---- pork: Indonesia
+ID;Babi panggang karo (BPK, meat + blood sauce);porsi;porkblade 100,porkbelly 40,coconut 5,onion 10,chili 5,water 20;batak pork grilled;
+ID;Nasi babi panggang karo (BPK rice set);porsi;rice 200,porkblade 90,porkbelly 40,spleaves 50,chili 10,oil 5,water 20;batak pork set;
+ID;Saksang babi;porsi;porkblade 110,liver 15,coconut 12,onion 15,chili 8,oil 5,water 35;batak pork stew;
+ID;Babi rica-rica (Manado);porsi;porkblade 120,chili 20,onion 20,oil 12;manado pork spicy;
+ID;Tinorangsak babi;porsi;porkblade 120,chili 15,scallion 15,oil 6,water 20;manado pork;
+ID;Babi kecap;porsi;porkbraised 110,kecap 25,onion 15,oil 5,water 25;pork braised sweet soy semur babi;
+ID;Babi cin (babi chin);porsi;porkbelly 60,porkbraised 60,kecap 20,oil 3,water 25;peranakan pork braised;
+ID;Sate babi (with kecap);tusuk;porkblade 25,kecap 3,oil 1;pork satay skewer;porsi (10 tusuk):290
+ID;Sate babi manis Bali;tusuk;porkblade 22,kecap 4,porkfat 3;pork satay bali skewer;porsi (10 tusuk):290
+ID;Sate plecing babi;tusuk;porkblade 22,chili 4,oil 1,tomato 3;pork satay bali skewer;porsi (10 tusuk):300
+ID;Babi guling (meat and skin only);porsi;porkleg 80,porkbelly 25,porkskin 10,chili 5;bali suckling pig pork;
+ID;Iga babi bakar (BBQ pork ribs, sauced);porsi;sparerib_roast 180,bbqsauce 50;pork ribs nuri;tulang:45
+ID;Sop iga babi;mangkuk;sparerib 90,radish 60,carrot 30,water 270;pork rib soup sayur asin;
+ID;Iga babi sayur asin;mangkuk;sparerib 90,mustardgreen 90,water 220;pork rib soup kiamcai;
+ID;Samcan goreng (fried pork belly);porsi;porkbelly 110,oil 5;pork babi samcan crispy;potong:15
+ID;Samcan panggang sambal matah;porsi;porkbelly 110,onion 20,chili 8,oil 10;pork babi bali;
+ID;Babi sambal matah rice bowl;bowl;rice 200,porkblade 90,onion 20,chili 8,oil 12;nasi pork;
+ID;Babi goreng tepung;porsi;porkblade 100,flour 20,starch 10,oil 15;pork crispy fried;
+ID;Usus babi goreng;porsi;intestine 90,oil 8;pork intestine crispy;
+ID;Dendeng babi (bak kwa);lembar;porktender 26,porkfat 3,sugar 10,soy 2;pork jerky bakkwa;
+ID;Abon babi (pork floss);sdm;porktender 6,sugar 2,oil 1.2;rousong floss;
+ID;Bakso babi (meatballs only);butir;porktender 13,porkfat 3,starch 4;pork meatball;porsi (5 butir):100
+ID;Bakso babi kuah + mie;mangkuk;porktender 65,porkfat 12,starch 18,noodleegg 130,sprouts 30,water 250;pork meatball noodle soup;
+ID;Mie babi / bakmi babi cincang;mangkuk;noodleegg 220,porkground 60,lard 10,soy 8,bokchoy 40,scallion 5;bakmi pork noodle;
+ID;Bakmi babi chasiu + pangsit;mangkuk;noodleegg 220,porkblade 50,honey 8,porkground 20,flour 12,lard 10,soy 8,bokchoy 40;bakmi pork noodle charsiu;
+ID;Kwetiau goreng babi;piring;ricenoodle 260,porkblade 50,lapcheong 15,egg 30,sprouts 40,oil 18,kecap 12;pork fried flat noodle;
+ID;Nasi goreng babi;piring;rice 260,porkblade 50,lapcheong 10,egg 40,oil 15,kecap 8;pork fried rice;
+ID;Nasi campur babi (chasiu, siobak, sosis, telur);piring;rice 200,porkblade 45,honey 6,porkbelly 40,lapcheong 15,egg 25,cucumber 30,soy 10,sugar 5;nasi campur kenanga pork chasio siobak;
+ID;Sekba (bektim);mangkuk;intestine 25,ear 20,porkbelly 30,liver 15,tofufried 25,egg 25,kecap 15,water 150;pork offal soup jeroan babi;
+ID;Kaki babi kecap (ti ka);porsi;foot 130,kecap 25,egg 25,water 40;pork trotter braised;
+ID;Babi hong;porsi;porkbelly 110,kecap 15,mustardgreen 30,oil 3,water 20;pork belly braised;
+ID;Siomay babi (dimsum / bangka);buah;porkground 14,shrimp 4,flour 5,starch 2;pork siu mai;porsi (4 buah):100
+ID;Lumpia babi goreng;buah;porkground 20,cabbage 15,flour 12,oil 7;pork spring roll;
+ID;Bakcang babi;buah;rice 130,porkbelly 30,shiitake 10,egg 15,lard 5,soy 5;pork rice dumpling zongzi;
+ID;Tahu kok / tahu bakso babi;buah;tofufried 25,porkground 15,starch 3;pork stuffed tofu;
+# ---- pork: Chinese
+CN;Siobak / siu yuk (crispy roast pork belly);porsi;porkbelly 85,porkskin 8,oil 2;babi panggang crispy pork samcan sio bak roast pork;potong:15
+CN;Lapcheong (Chinese pork sausage);buah;lapcheong 40;sosis babi lapchiong chinese sausage;
+CN;Hong shao rou (red-braised pork belly);porsi;porkbelly 110,sugar 10,soy 12,oil 3,water 25;dongpo pork babi;
+CN;Mei cai kou rou (pork belly with preserved greens);porsi;porkbelly 110,mustardgreen 50,sugar 6,soy 10,water 20;babi kiu nyuk;
+CN;Twice-cooked pork (hui guo rou);porsi;porkbelly 90,cabbage 60,redpepper 30,oil 10,soy 8;babi;
+CN;Yu xiang shredded pork;porsi;porktender 100,carrot 30,shiitake 20,redpepper 30,oil 15,sugar 6,soy 8,starch 4;babi fish fragrant;
+CN;Mapo tofu with minced pork;porsi;tofu 180,porkground 40,oil 10,soy 8,starch 3,water 20;babi tahu;
+CN;Salt and pepper pork ribs;porsi;sparerib 110,starch 15,oil 15,garlic 5,chili 5;iga babi cabe garam;
+CN;Sweet and sour pork ribs;porsi;sparerib 110,sugar 18,starch 8,oil 10,vinegar 10,water 15;iga babi asam manis;
+CN;Steamed pork ribs with black bean (dimsum);porsi;sparerib 65,starch 4,oil 3,soy 4,garlic 2;iga babi tausi;
+CN;Stir-fried pork with ginger and scallion;porsi;porktender 110,scallion 30,ginger 8,oil 12,oystersauce 8;babi jahe;
+CN;Stir-fried pork with kailan / greens;porsi;porktender 80,bokchoy 120,oil 12,oystersauce 10;babi cah sayur;
+CN;Pork with salted fish (claypot);porsi;porkbelly 90,fishsauce 6,ginger 5,oil 6,starch 3,water 20;babi ikan asin;
+CN;Lion's head pork meatballs;buah;porkground 75,starch 8,egg 8,soy 4;babi shizitou;
+CN;Xiao long bao (pork soup dumpling);buah;porkground 10,flour 7,water 8;babi dumpling din tai fung;porsi (6 buah):150
+CN;Kuotie / potstickers, pork (fried);buah;porkground 9,cabbage 6,flour 8,oil 2;babi dumpling gyoza jiaozi;porsi (6 buah):150
+CN;Shui jiao (boiled pork dumplings);buah;porkground 9,cabbage 6,flour 8,water 2;babi dumpling jiaozi suikiaw;porsi (6 buah):150
+CN;Pork wontons in chili oil;porsi (6 pcs);porkground 55,flour 40,oil 12,soy 10,sugar 3,water 50;pangsit babi hongyou chaoshou;
+CN;Pork wonton soup;mangkuk;porkground 55,flour 40,bokchoy 30,water 250;pangsit kuah babi;
+CN;Pan-fried pork bun (sheng jian bao);buah;porkground 20,flour 22,oil 3,water 12;babi bakpao;
+CN;Gua bao (pork belly bun);buah;porkbelly 45,flour 35,sugar 6,peanut 5,mustardgreen 10,water 18;babi taiwan burger;
+CN;Lu rou fan (Taiwanese braised pork rice);bowl;rice 200,porkbelly 55,sugar 5,soy 8,egg 25,water 25;nasi babi taiwan;
+CN;Taiwanese pork chop rice;piring;rice 220,porkloin 110,starch 12,oil 14,bokchoy 40,egg 25;nasi babi paikut;
+CN;Zha jiang mian (minced pork noodles);mangkuk;noodleegg 260,porkground 60,misosauce 30,cucumber 30,oil 8;mie babi;
+CN;Dan dan noodles (pork);mangkuk;noodleegg 230,porkground 45,peanut 12,oil 12,soy 10,water 80;mie babi pedas;
+CN;Bak kut teh;mangkuk;sparerib 110,mushroom 20,tofufried 20,garlic 8,water 300;bakuteh iga babi sup pork rib;
+CN;Kwetiau siram babi;piring;ricenoodle 260,porktender 60,bokchoy 40,oil 14,starch 8,oystersauce 12,egg 20,water 90;pork flat noodle gravy;
+CN;Ngo hiang (five-spice pork roll);buah;porkground 35,shrimp 8,starch 6,oil 5,tofu 5;ngohiong babi lobak;
+CN;Pork floss bun;buah;flour 38,sugar 6,porktender 8,mayo 8,butter 3,water 17;roti abon babi;
+CN;Pineapple pork (ku lao rou);porsi;porkblade 90,flour 15,oil 12,pineapple 40,redpepper 20,sugar 15,water 15;babi nanas asam manis;
+# ---- pork: Japanese
+JP;Tonkatsu (pork cutlet);porsi;porkloin 110,panko 18,egg 8,flour 5,oil 15;babi pork katsu;
+JP;Hire katsu (pork tenderloin cutlet);porsi;porktender 100,panko 17,egg 8,flour 5,oil 13;babi pork katsu fillet;
+JP;Katsudon (pork cutlet rice bowl);bowl;rice 250,porkloin 90,panko 14,flour 4,oil 12,egg 60,onion 30,sugar 6,soy 12,water 30;babi pork nasi;
+JP;Pork katsu curry rice;piring;rice 250,porkloin 100,panko 16,egg 7,flour 14,oil 18,butter 5,carrot 20,potato 30,onion 20,water 90;babi pork nasi kare tonkatsu;
+JP;Butadon (pork rice bowl);bowl;rice 230,porkbelly 60,porkblade 30,onion 25,sugar 7,soy 12;babi pork nasi;
+JP;Kakuni (braised pork belly);porsi;porkbelly 100,sugar 8,soy 10,egg 25,water 20;babi pork;
+JP;Chashu (ramen pork slice);slice;porkbelly 20,sugar 1,soy 1.5;babi pork char siu ramen topping;
+JP;Shogayaki (ginger pork);porsi;porkblade 110,onion 40,ginger 5,sugar 5,soy 10,oil 5;babi pork;
+JP;Pork gyoza, pan-fried;porsi (5 pcs);porkground 38,cabbage 35,flour 32,oil 7,water 8;babi pork dumpling;buah:24
+JP;Butabara yakitori (pork belly skewer);tusuk;porkbelly 32,soy 1;babi pork kushiyaki;
+JP;Asparagus / enoki bacon roll skewer;tusuk;bacon 14,enoki 25;babi pork kushiyaki;
+JP;Tonjiru (pork miso soup);mangkuk;porkbelly 20,miso 14,radish 30,carrot 15,tofu 20,water 180;babi pork soup;
+JP;Pork shabu-shabu (meat and vegetables);porsi;porkblade 110,napa 120,tofu 60,enoki 30;babi hotpot;
+JP;Yakisoba with pork;piring;noodleegg 220,porkbelly 35,cabbage 60,oil 10,oystersauce 20,sugar 4;babi mie goreng jepang;
+JP;Okonomiyaki with pork;porsi;flour 45,egg 45,cabbage 100,porkbelly 30,mayo 12,oil 6,bbqsauce 20,water 40;babi pork buta tama;
+# ---- pork: other Asian and Western
+KR;Bossam (boiled pork wraps, meat only);porsi;porkbelly 60,porkbraised 90;pork babi suyuk rebus;potong:15
+KR;Dwaeji galbi (marinated pork ribs, grilled);porsi;porkblade 150,bbqmarinade 30;korean bbq pork babi iga;potong kecil:12
+KR;Dwaeji bulgogi (sweet soy pork, grilled);porsi;porkblade 130,bbqmarinade 25,onion 15;korean bbq babi pork;
+KR;Samgyeopsal, marinated spicy (gochujang);porsi;porkbelly 120,gochujang 18;korean bbq babi pork belly pedas;potong kecil:11
+KR;Hangjeongsal (pork jowl, grilled);porsi;porkbelly 120;korean bbq babi pork neck;potong kecil:10
+KR;Daeji gukbap (pork soup with rice);mangkuk;rice 180,porkbraised 80,scallion 10,water 330;babi sup nasi dwaeji;
+KR;Kimchi jjim with pork;porsi;kimchi 180,porkbraised 100,oil 4,water 60;babi;
+KR;Dubu kimchi with pork;porsi;tofu 150,kimchi 100,porkbelly 45,oil 6;babi tahu;
+ASIA;Moo ping (Thai grilled pork skewer);tusuk;porkblade 35,sugar 3,coconutmilk 4,fishsauce 2;babi sate thailand;
+ASIA;Pad kra pao moo with rice and egg;piring;rice 220,porkground 90,eggfried 50,oil 8,fishsauce 6,chili 8,sugar 3;babi basil thailand nasi;
+ASIA;Moo krob (Thai crispy pork belly);porsi;porkbelly 100,porkskin 6,oil 4;babi thailand;
+ASIA;Khao kha moo (Thai pork leg rice);piring;rice 220,porkbraised 80,foot 25,egg 25,mustardgreen 25,sugar 5,soy 8,water 30;babi thailand nasi;
+ASIA;Bun cha (Vietnamese grilled pork noodles);porsi;ricenoodle 200,porkblade 90,porkground 25,lettuce 40,sugar 8,fishsauce 12,water 60;babi vietnam;
+ASIA;Bun thit nuong (pork vermicelli bowl);bowl;ricenoodle 200,porkblade 90,lettuce 40,cucumber 25,peanut 8,sugar 10,fishsauce 12,water 30;babi vietnam;
+ASIA;Com tam (broken rice with pork chop);piring;rice 230,porkloin 110,eggfried 50,sugar 8,fishsauce 10,cucumber 30,oil 4;babi vietnam nasi;
+ASIA;Banh mi pork;buah;bun 100,porkblade 55,pate 12,mayo 8,cucumber 25,pickradish 25;babi vietnam sandwich;
+ASIA;Lechon (Filipino roast pig);porsi;porkleg 90,porkbelly 40,porkskin 8;babi filipina suckling;
+ASIA;Sisig (Filipino pork);porsi;ear 60,porkbelly 60,liver 20,onion 20,mayo 8,oil 5;babi filipina;
+ASIA;Pork adobo;porsi;porkbelly 60,porkbraised 70,soy 10,vinegar 10,oil 4,water 30;babi filipina;
+ASIA;Pork sinigang;mangkuk;sparerib 90,radish 40,spinach 30,tomato 30,water 260;babi filipina sup;
+WEST;BBQ pork ribs with sauce (half rack);porsi;backrib 230,bbqsauce 70;iga babi baby back ribs;tulang:45
+WEST;Pork knuckle (schweinshaxe, crispy);porsi;foot 90,porkshoulder 200,porkskin 15,oil 5;babi kaki german ham hock;
+WEST;Pork schnitzel;porsi;porkloin 120,panko 20,egg 10,flour 8,oil 16;babi cutlet;
+WEST;Pulled pork burger;buah;bun 60,porkshoulder 100,bbqsauce 30,cabbage 30,mayo 8;babi sandwich;
+WEST;Pork steak with mushroom sauce;porsi;porkblade 150,mushroom 40,butter 8,cream 25,flour 3;babi;
+WEST;Pork belly, slow roasted (Western);porsi;porkbelly 130,honey 6;babi samcan;
+WEST;Bacon and egg sandwich;buah;bread 60,bacon 16,eggfried 50,mayo 5;pork babi;
+WEST;Ham and cheese sandwich;buah;bread 60,ham 45,cheddar 20,mayo 7,lettuce 10;pork babi;
+WEST;Bacon carbonara;piring;pasta 250,bacon 25,egg 35,cream 40,cheddar 15,butter 5;pork babi spaghetti;
+# ---- Korean BBQ sides, wraps, drinks
+KR;Ssam (1 wrap: lettuce, pork belly, rice, ssamjang);buah;lettuce 8,porkbelly 12,rice 12,ssamjang 4,garlic 1.5;korean bbq bungkus selada samgyeopsal;
+KR;Ssam (1 wrap: lettuce, beef, ssamjang, no rice);buah;lettuce 8,galbi 15,ssamjang 4,garlic 1.5;korean bbq bungkus selada;
+KR;Dak bulgogi (marinated chicken thigh, grilled);porsi;chthigh 130,bbqmarinade 25;korean bbq ayam;potong kecil:12
+KR;Dak gui (salt-grilled chicken thigh);porsi;chthigh 130,sesameoil 3;korean bbq ayam;potong kecil:12
+KR;Ojingeo gui (grilled squid);porsi;squid 120,gochujang 12,sesameoil 3;korean bbq cumi;
+KR;Grilled mushrooms (Korean BBQ side);porsi;oystermush 80,sesameoil 4;korean bbq jamur king oyster;
+KR;Grilled kimchi in pork fat;porsi;kimchi 70,porkfat 6;korean bbq bokkeum kimchi;
+KR;Corn cheese (Korean BBQ side);porsi;corn 90,mozzarella 30,mayo 15,sugar 3,butter 3;korean bbq jagung keju;
+KR;Melted cheese dip (Korean BBQ side);porsi;mozzarella 50,milk 10;korean bbq keju mozzarella;
+KR;Gyeran-jjim (steamed egg);mangkuk;eggraw 100,water 90,scallion 5,sesameoil 1;korean bbq telur kukus;
+KR;Gyeran-mari (rolled omelette);porsi;omelet 100,carrot 8,scallion 5;telur dadar gulung;potong:20
+KR;Ssamjang (dipping paste);sdm;ssamjang 17;korean bbq saus sauce;sdt:6
+KR;Gochujang (chili paste);sdm;gochujang 18;saus sambal korea;sdt:6
+KR;Gireumjang (sesame oil and salt dip);sdm;sesameoil 12;korean bbq saus minyak wijen;sdt:4
+KR;Bulgogi marinade / sweet soy sauce;sdm;bbqmarinade 17;korean bbq saus;
+KR;Pajeori (scallion salad);porsi;scallion 40,sesameoil 3,sugar 2,soy 3,vinegar 3;korean bbq side pa muchim banchan;
+KR;Lettuce for wraps (sangchu);porsi;lettuce 50;korean bbq selada ssam;lembar:8
+KR;Kongnamul muchim (soybean sprout side);porsi;soysprout 55,sesameoil 2.5,sesame 1;banchan tauge;
+KR;Sigeumchi namul (spinach side);porsi;spinach 55,sesameoil 2.5,sesame 1;banchan bayam;
+KR;Oi muchim (spicy cucumber side);porsi;cucumber 60,sesameoil 1.5,sugar 2,chili 2;banchan timun;
+KR;Kkakdugi / danmuji (pickled radish);porsi;pickradish 50;banchan lobak acar radish kimchi;
+KR;Musaengchae (spicy radish salad);porsi;radish 55,sugar 3,chili 2,vinegar 3;banchan lobak;
+KR;Gamja salad (Korean potato salad);porsi;potato 65,mayo 14,carrot 5,egg 8,sugar 2;banchan kentang;
+KR;Gamja jorim (sweet soy potatoes);porsi;potato 65,sugar 5,soy 5,oil 3;banchan kentang;
+KR;Korean green salad with sesame dressing;porsi;lettuce 60,onion 8,sesameoil 5,soy 4,sugar 3,vinegar 4;banchan;
+KR;Gim / roasted seasoned seaweed;bungkus;gimdry 5;nori rumput laut banchan;
+KR;Bokkeumbap finish (fried rice in BBQ pan);porsi;rice 180,kimchi 40,porkfat 8,gimdry 1,egg 20,sesameoil 4;korean bbq nasi goreng;
+KR;Steamed rice, Korean bowl (gonggi-bap);mangkuk;rice 210;nasi korea;
+KR;Jumeokbap (rice balls with seaweed and mayo);porsi;rice 180,gimdry 3,mayo 12,sesameoil 4;nasi kepal;
+KR;Rabokki (tteokbokki with ramyeon);porsi;ricecake 150,noodleegg 100,gochujang 30,fishcake 40,sugar 6,water 100;topokki ramyun;
+KR;Rose tteokbokki;porsi;ricecake 180,gochujang 20,cream 45,milk 60,fishcake 30,sugar 5;topokki rose creamy;
+DRINK;Soju (plain, about 16-17% alcohol);gelas kecil;soju 50;alkohol drink;botol:360
+DRINK;Makgeolli (rice wine);mangkuk;makgeolli 200;alkohol drink;
+DRINK;Sikhye (sweet rice drink);gelas;water 170,sugar 22,rice 10;minuman korea;
+KR;Bingsu, milk with red bean;porsi;milk 200,condensed 40,redbean 60,mochi 20;patbingsu es korea dessert;
+# ---- sushi restaurant
+JP;Sushi salmon nigiri;buah;srice 18,salmon 14;sake;
+JP;Sushi roll (maki, average);potong;srice 19,surimi 4,avocado 3,cucumber 2,mayo 1,nori 1;maki california;roll (8 potong):240
+JP;California roll, full;roll (8 pcs);srice 150,surimi 32,avocado 25,cucumber 20,mayo 12,nori 5;kani crab;potong:30
+JP;Salmon avocado roll, full;roll (8 pcs);srice 150,salmon 45,avocado 30,nori 5,sesame 2;;potong:29
+JP;Spicy tuna roll, full;roll (8 pcs);srice 150,tuna 50,mayo 12,hotsauce 5,cucumber 15,nori 5;pedas;potong:30
+JP;Spicy salmon roll, full;roll (8 pcs);srice 150,salmon 50,mayo 12,hotsauce 5,cucumber 15,nori 5;pedas;potong:30
+JP;Dragon roll (eel and avocado), full;roll (8 pcs);srice 160,eelkabayaki 45,avocado 40,cucumber 20,tempurashrimp 25,nori 5;unagi;potong:37
+JP;Volcano roll (baked, spicy mayo), full;roll (8 pcs);srice 160,surimi 40,salmon 30,mayo 28,hotsauce 6,nori 5,starch 4,oil 4;;potong:35
+JP;Salmon mentai roll (aburi), full;roll (8 pcs);srice 160,salmon 60,mayo 24,roe 10,cucumber 15,nori 5;torched mentaiko;potong:34
+JP;Tempura roll (ebi ten), full;roll (8 pcs);srice 160,tempurashrimp 50,mayo 12,cucumber 15,nori 5,panko 6;crunchy udang;potong:31
+JP;Unagi roll, full;roll (8 pcs);srice 150,eelkabayaki 55,cucumber 20,nori 5;eel;potong:29
+JP;Chicken katsu roll, full;roll (8 pcs);srice 160,chbreast 40,panko 9,oil 8,mayo 12,lettuce 10,nori 5;ayam;potong:30
+JP;Beef teriyaki roll, full;roll (8 pcs);srice 160,beeflean 45,sugar 5,soy 5,mayo 8,cucumber 15,nori 5;sapi;potong:30
+JP;Soft-shell crab roll (spider), full;roll (8 pcs);srice 160,crab 45,flour 10,oil 9,mayo 10,cucumber 15,roe 5,nori 5;kepiting soka;potong:32
+JP;Tuna mayo roll, full;roll (8 pcs);srice 150,tunacan 45,mayo 16,cucumber 15,nori 5;tuna kaleng;potong:29
+JP;Futomaki (thick roll), full;roll (8 pcs);srice 200,omelet 35,surimi 25,cucumber 25,spinach 20,shiitake 15,nori 6;;potong:41
+JP;Natto maki;roll (6 pcs);srice 85,natto 25,nori 3;;potong:19
+JP;Oshinko maki (pickled radish roll);roll (6 pcs);srice 85,pickradish 28,nori 3;takuan;potong:19
+JP;Nigiri, unagi with sauce;buah;srice 18,eelkabayaki 16,nori 0.5;eel;
+JP;Nigiri, foie gras;buah;srice 18,foiegras 18,sugar 1;goose liver;
+JP;Nigiri, abalone (awabi);buah;srice 18,abalone 14;;
+JP;Nigiri, crab stick (kanikama);buah;srice 18,surimi 15,nori 0.3;kani;
+JP;Nigiri, salmon mentai (aburi);buah;srice 18,salmon 14,mayo 5,roe 1.5;torched;
+JP;Gunkan, tobiko;buah;srice 18,roe 12,nori 1;telur ikan flying fish roe;
+JP;Gunkan, tuna mayo;buah;srice 18,tunacan 12,mayo 5,nori 1;;
+JP;Gunkan, corn mayo;buah;srice 18,corn 12,mayo 5,nori 1;jagung;
+JP;Gunkan, crab mayo salad;buah;srice 18,surimi 12,mayo 5,nori 1;kani;
+JP;Gunkan, chuka idako / wakame;buah;srice 18,chukawakame 14,nori 1;seaweed;
+JP;Chirashi don (assorted sashimi rice bowl);bowl;srice 230,salmon 35,tuna 35,yellowtail 20,shrimp 15,omelet 20,roe 10,cucumber 15;chirashizushi nasi;
+JP;Salmon don (raw salmon rice bowl);bowl;srice 230,salmon 100,roe 8,cucumber 10;sake don nasi;
+JP;Salmon mentai rice / don;bowl;rice 230,salmoncooked 90,mayo 28,roe 10,nori 1;nasi salmon mentaiko;
+JP;Tekka don (tuna rice bowl);bowl;srice 230,tuna 100,nori 1,soy 6;maguro nasi;
+JP;Unadon / unaju (eel rice);bowl;rice 250,eelkabayaki 120;unagi nasi;
+JP;Oyakodon (chicken and egg bowl);bowl;rice 240,chthigh 80,omelet 80,onion 35,sugar 7,soy 12,water 40;nasi ayam telur;
+JP;Tendon (tempura rice bowl);bowl;rice 240,tempurashrimp 80,eggplant 25,carrot 15,flour 10,oil 8,sugar 6,soy 10,water 15;nasi ebi;
+JP;Gyudon with egg;bowl;rice 240,beefground 90,onion 40,egg 50,sugar 6,soy 12,water 30;nasi sapi telur;
+JP;Kaisen poke bowl;bowl;srice 180,salmon 50,tuna 40,avocado 40,edamame 25,mayo 10,cucumber 25,chukawakame 15;poke salmon tuna;
+JP;Unagi kabayaki (grilled eel with sauce);porsi;eelkabayaki 100;eel;
+JP;Chuka wakame (seaweed salad);porsi;chukawakame 80;rumput laut;
+JP;Chuka idako (seasoned baby octopus);porsi;octopus 60,sugar 5,soy 3,sesameoil 2;gurita;
+JP;Kani salad (crab stick mayo salad);porsi;surimi 60,cucumber 50,mayo 18,lettuce 15,roe 3;;
+JP;Salmon salad (sashimi salad);porsi;salmon 60,lettuce 70,cucumber 25,sesameoil 6,soy 6,sugar 3,vinegar 5;;
+JP;Salmon carpaccio;porsi;salmon 75,sesameoil 6,soy 6,onion 8;;
+JP;Beef tataki;porsi;beeflean 90,onion 15,soy 8,sesameoil 3;sapi;
+JP;Tuna tataki;porsi;tuna 90,soy 8,sesameoil 4,scallion 5;;
+JP;Agedashi tofu;porsi;tofu 140,starch 12,oil 10,soy 6,sugar 3,water 40;tahu;
+JP;Tamagoyaki (rolled sweet omelette);porsi;omelet 80,sugar 6;telur dadar gulung;potong:22
+JP;Ebi mayo (fried shrimp with mayo);porsi;shrimp 80,starch 14,oil 12,mayo 22,sugar 4;udang;
+JP;Tempura moriawase (shrimp and vegetables);porsi;tempurashrimp 75,eggplant 25,carrot 20,flour 14,oil 12,water 10;mixed tempura ebi;
+JP;Ebi fry (breaded shrimp);buah;shrimp 20,panko 6,egg 2,flour 2,oil 5;ebi furai udang;
+JP;Kaki fry (breaded oyster);buah;oyster 22,panko 6,egg 2,flour 2,oil 5;tiram;
+JP;Salmon teriyaki;porsi;salmoncooked 120,sugar 8,soy 8,oil 3;;
+JP;Salmon head / kama shioyaki;porsi;salmoncooked 130;kepala salmon collar;
+JP;Ika bakar / ikayaki (grilled squid);porsi;squid 130,sugar 4,soy 6;cumi;
+JP;Yakitori, chicken thigh (sauce);tusuk;chthigh 32,sugar 1.5,soy 2;ayam sate negima;
+JP;Tsukune (chicken meatball skewer);tusuk;chthigh 34,starch 3,sugar 2,soy 2,oil 1;ayam;
+JP;Zaru soba (cold buckwheat noodles);porsi;soba 220,soy 15,sugar 4,water 60;mie dingin;
+JP;Hiyashi chuka (cold ramen salad);porsi;noodleegg 220,ham 25,omelet 30,cucumber 30,sugar 6,soy 12,sesameoil 5,vinegar 10;mie dingin;
+JP;Onigiri tuna mayo;buah;rice 90,tunacan 12,mayo 6,nori 1.5;nasi kepal;
+JP;Onigiri mentaiko;buah;rice 95,roe 10,mayo 3,nori 1.5;nasi kepal;
+JP;Japanese potato salad;porsi;potato 75,mayo 16,ham 8,cucumber 10,carrot 6;kentang;
+JP;Goma dressing (roasted sesame);sdm;gomadressing 15;wijen saus salad;
+JP;Spicy mayo;sdm;mayo 11,hotsauce 4;saus sambal mayones;
+JP;Mentai sauce (mentaiko mayo);sdm;mayo 12,roe 3;saus;
+JP;Teriyaki / unagi sauce;sdm;soy 7,sugar 6,sake 3,starch 1;saus kabayaki tare;
+JP;Seasoned sushi rice (shari);porsi;srice 100;nasi sushi vinegared;
+DRINK;Sake (rice wine);gelas kecil;sake 45;alkohol drink nihonshu;tokkuri:180

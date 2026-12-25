@@ -1,0 +1,90 @@
+# Kura Sushi USA nutrition menu, updated 12/31/25, https://kurasushi.com/menu/31.12.2025-nutrition.pdf (accessed 2026-12-25)
+# The page gives no weights and no piece counts. Grams are our estimate; nigiri/gunkan plates are assumed to be 2 pieces unless marked [1PC].
+# name;unit;est grams;pieces;kcal;fat;carbs;protein;aka
+Nigiri, beef (wagyu);plate;56;2;90;2.5;12;4;sapi
+Nigiri, bluefin chutoro (medium-fatty tuna);buah;28;1;60;3.0;6;3;tuna toro
+Nigiri, charbroiled mackerel;plate;56;2;110;4.0;11;7;saba
+Nigiri, conch;plate;54;2;60;0;11;4;tsubugai
+Nigiri, eel (unagi);plate;56;2;80;2.0;12;5;unagi
+Nigiri, garlic ponzu salmon;plate;58;2;100;3.0;12;6;
+Nigiri, garlic skipjack tuna (katsuo);plate;58;2;80;1.5;12;6;bonito
+Nigiri, scallop (hotate);plate;56;2;70;0;12;5;hotate kerang
+Nigiri, salmon (sake);plate;56;2;90;2.5;11;5;
+Nigiri, salmon belly (salmon toro);plate;58;2;110;4.0;11;7;harasu
+Nigiri, sea bream with yuzu pepper (tai);plate;56;2;70;0.5;11;5;madai tai
+Nigiri, seared beef with yakiniku sauce;plate;60;2;100;2.5;14;6;aburi sapi
+Nigiri, seared eel with miso cream cheese;plate;62;2;110;4.0;13;5;aburi unagi
+Nigiri, octopus, seared (tako);plate;56;2;60;0;11;4;tako gurita
+Nigiri, seared salmon with Japanese mayo;plate;60;2;120;6;11;5;aburi salmon mentai
+Nigiri, seared salmon with miso cream cheese;plate;62;2;110;4.5;13;5;aburi salmon
+Nigiri, seared salmon belly;plate;58;2;120;6;12;5;aburi salmon toro
+Nigiri, seared scallop with Japanese mayo;plate;60;2;100;3.0;12;5;aburi hotate
+Nigiri, shrimp (ebi);plate;54;2;60;0;11;4;ebi udang
+Nigiri, snow crab (kani);buah;27;1;40;0;5;4;kani kepiting
+Nigiri, aji (horse mackerel);plate;56;2;90;3.0;11;5;aji
+Nigiri, squid (ika);plate;56;2;60;0;11;5;ika cumi
+Nigiri, sweet shrimp (amaebi);plate;56;2;70;0;11;6;amaebi udang manis
+Nigiri, tamago (egg omelette);plate;76;2;130;3.0;19;6;tamago telur
+Nigiri, tuna (maguro);plate;56;2;70;0;11;6;maguro
+Nigiri, seared beef, umami oil;plate;60;2;110;4.5;12;6;aburi sapi
+Nigiri, yellowtail (hamachi);plate;56;2;80;2.0;11;5;hamachi buri
+Gunkan, wagyu;plate;70;2;110;3.5;16;6;sapi
+Gunkan, ikura (salmon roe);plate;66;2;90;0.5;16;7;ikura telur ikan
+Inari (Kura);plate;80;2;130;4.5;19;4;inarizushi tofu pocket
+Gunkan, negitoro (minced fatty tuna);plate;76;2;130;4.0;14;10;tuna
+Gunkan, uni (sea urchin);buah;30;1;45;0.5;7;2;uni bulu babi
+Gunkan, snow crab meat;plate;70;2;90;0;14;7;kani
+Gunkan, sesame scallops;plate;72;2;120;3.5;16;7;hotate
+Caterpillar roll;plate;85;0;110;4.0;15;4;avocado eel
+Crunchy roll;plate;80;0;140;4.5;20;5;tempura shrimp
+Golden crunchy roll;plate;95;0;210;9;28;5;tempura
+Philadelphia roll;plate;85;0;140;7;14;5;salmon cream cheese
+Rainbow roll;plate;90;0;130;5;15;6;
+Salmon skin roll;plate;75;0;90;0.5;20;3;
+Shrimp avocado roll;plate;85;0;130;6;15;4;udang alpukat ebi
+Snow crab California roll;plate;95;0;170;8;20;5;kani
+Spicy popcorn shrimp roll;plate;90;0;170;9;18;6;udang pedas
+Spicy salmon crunchy roll;plate;110;0;220;11;19;10;
+Spicy salmon roll;plate;95;0;150;4.5;21;6;
+Spicy tuna crunchy roll;plate;100;0;160;5;19;9;
+Spicy tuna roll;plate;95;0;130;2.5;20;7;
+Spider roll (soft-shell crab);plate;100;0;170;5;28;5;kepiting soka
+Tiger roll;plate;85;0;120;4.5;15;4;shrimp
+Avocado hand roll;buah;60;0;90;4.0;12;2;temaki alpukat
+Crunchy hand roll;buah;75;0;150;6;16;6;temaki
+Cucumber hand roll;buah;60;0;50;0.5;11;2;temaki timun
+Eel hand roll (unagi);buah;70;0;100;3.5;12;5;temaki unagi
+Negitoro hand roll;buah;80;0;110;4.0;10;9;temaki tuna
+Salmon skin hand roll;buah;60;0;60;1.0;11;3;temaki
+Snow crab California hand roll;buah;80;0;150;9;11;5;temaki kani
+Spicy scallop hand roll;buah;75;0;90;3.0;12;5;temaki hotate
+Spicy salmon hand roll;buah;75;0;120;5;11;6;temaki
+Spicy tuna hand roll;buah;75;0;100;3.0;11;7;temaki
+Spicy yellowtail hand roll;buah;75;0;120;5.0;12;6;temaki hamachi
+Spider hand roll;buah;85;0;160;7;19;5;temaki soft shell crab
+Vegetable hand roll;buah;65;0;70;2.0;12;2;temaki sayur
+Crispy rice with snow crab mayo;porsi;90;0;200;13;16;4;kani
+Crispy rice with spicy salmon;porsi;90;0;190;11;17;6;
+Crispy rice with spicy tuna;porsi;90;0;170;8;17;6;
+Crispy squid (ika);porsi;80;0;170;11;7;11;cumi goreng ika geso karaage
+Edamame;porsi;110;0;140;4.0;12;13;kedelai
+Fried scallops;porsi;75;0;200;14;14;6;hotate
+Fried shrimp wonton;porsi;55;0;150;8;12;5;pangsit udang
+Takoyaki, extra fried;porsi;110;0;290;20;21;5;gurita
+Garlic ponzu sashimi;porsi;110;0;180;8;3;23;salmon
+Shrimp tempura;porsi;70;0;150;6;13;8;udang ebi
+Soft-shell crab tempura;porsi;80;0;180;10;18;6;kepiting soka
+Sweet corn kakiage;porsi;80;0;190;8;27;3;jagung tempura
+Umami cucumber salad;porsi;70;0;50;4;3;1;timun
+Beef udon;mangkuk;500;0;410;20;38;16;sapi mie
+Kitsune udon;mangkuk;480;0;260;5;40;10;tofu mie
+Shrimp tempura udon;mangkuk;500;0;310;7;43;15;ebi mie
+Miso ramen;mangkuk;600;0;570;24;66;23;mie
+Shoyu ramen;mangkuk;600;0;530;21;65;21;mie
+Tantanmen;mangkuk;600;0;640;29;73;26;ramen pedas tantan mie
+Tonkotsu ramen;mangkuk;600;0;510;23;58;18;pork babi mie
+Black sesame mochi ice cream;porsi;75;0;180;4.0;36;2;es krim
+Matcha mochi ice cream;porsi;75;0;180;5;32;2;es krim green tea
+Strawberry mochi ice cream;porsi;75;0;180;3.0;38;2;es krim
+Taiyaki ice cream;porsi;180;0;450;21;51;7;es krim
+Warabimochi;porsi;100;0;200;3.5;39;6;mochi
