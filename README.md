@@ -34,6 +34,9 @@ Short dated notes (medical, pain, sick, sleep, travel, eating out, win, other) f
 ## Food flags
 Rule-based, no AI (`js/flags.js`). **⚠ Low value**: lots of calories for little protein (sugary drinks, gorengan, pastries, chips, fries, sweets). **◐ Watch**: fine in a normal portion but easy to overdo (fried mains, santan dishes, instant noodles, big fast-food portions, oils). A curated keyword list is checked first; everything else uses protein share of calories and energy density. Protein-rich foods (≥30% of kcal from protein) are never flagged. Each flag has a swap tip; where the swap is a food in the list, the saving is shown as an estimate. Flags show in search results, the food sheet and the weekly review. Logging stays allowed and nothing changes XP.
 
+## Filling label
+High / Medium / Low fullness per calorie for solid foods (`js/filling.js`), shown in search and on the food sheet; search can sort by it. It is an estimate from calories, protein and fat: the "Fullness Factor" equation (US patent 7620531) without its fibre term, because the food list has no fibre. Against 31 foods from Holt et al. 1995 the rank correlation was 0.65. The High/Medium/Low cut-offs are our own. Boiled potato, popcorn and sweetened yogurt follow the study instead of the equation. Foods flagged Low value or Watch are never High. Drinks, condiments, foods listed by dry weight and quick adds get no label.
+
 ## Food feedback
 Fixed rules, no AI: protein minimum (with quick high-protein picks to log), over target (no "make up for it" advice), below resting energy, under target, fat share over 40%, low carbs on a training day, big low-protein meal, 150+ kcal of sweet drinks, and a 7-day average.
 
