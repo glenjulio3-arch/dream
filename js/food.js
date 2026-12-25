@@ -7,6 +7,7 @@ import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
 import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
 import { foodFlag, swapSaving, FLAG_LABEL } from './flags.js';
+import { filling, sortByFilling, FILLING_LABEL, FILLING_WHY } from './filling.js';
 
 // Coloured tag for a food type (protein / carb / fatty / light / mixed).
 const ftag = (t) => `<i class="ft ft-${t}" title="${FOOD_TYPES[t].hint}">${FOOD_TYPES[t].label}</i>`;
@@ -303,22 +304,28 @@ function openSavedMeals(date, rerender) {
   }));
 }
 
+let sortFilling = false; // search order chosen in the add sheet; kept until the app is closed
+
 export function openAdd(date, meal, rerender) {
   let cui = '';
   sheet(`<h2>Add to ${MEALS.find((m) => m[0] === meal)[1].toLowerCase()}</h2>
     <input class="search" type="search" placeholder="Search: nasi padang, kfc, pho, ramen…" autocomplete="off">
     <div class="chips">${['', ...Object.keys(CUISINES)].map((c) => `<button class="chip ${c === '' ? 'on' : ''}" data-act="cui" data-c="${c}">${c ? CUISINES[c] : 'All'}</button>`).join('')}</div>
+    <button class="btn sm fill-sort" data-act="sort"></button>
     <div class="results"></div>
     <div class="row gap"><button class="btn sm" data-act="quick">⚡ Quick add</button><button class="btn sm" data-act="scan">▦ Scan barcode</button><button class="btn sm" data-act="custom">＋ Custom food</button></div>`,
   (el, close) => {
     const input = el.querySelector('.search');
     const res = el.querySelector('.results');
     const draw = () => {
-      const list = searchFoods(input.value, cui).slice(0, 60);
+      const sortBtn = el.querySelector('.fill-sort');
+      sortBtn.textContent = sortFilling ? 'Sorted by: most filling' : 'Sorted by: best match';
+      sortBtn.setAttribute('aria-pressed', sortFilling);
+      const list = (sortFilling ? sortByFilling(searchFoods(input.value, cui, Infinity)) : searchFoods(input.value, cui)).slice(0, 60);
       res.innerHTML = list.length ? list.map((f) => {
         const u = unitsFor(f)[0];
         const nn = nutrientsFor(f, u.g);
-        return `<button class="food ft-row ft-${foodTypeOf(f)}" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)} ${ftag(foodTypeOf(f))}${flagChip(f)}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
+        return `<button class="food ft-row ft-${foodTypeOf(f)}" data-act="pick" data-id="${esc(f.id)}"><span>${esc(f.name)} ${ftag(foodTypeOf(f))}${flagChip(f)}${f.brand ? ` <small class="muted">${esc(f.brand)}</small>` : ''}<small class="muted">1 ${esc(u.u)}${u.u === 'g' ? '' : ` ≈ ${n0(u.g)} g`}${srcTag(f) ? ` · ${esc(srcTag(f))}` : ''}${fillingTag(f)}</small></span><span>${n0(nn.kcal)}<small class="muted">${n1(nn.p)} P</small></span></button>`;
       }).join('') : `<p class="muted">${foodsLoaded() ? 'No match. Try another word, or quick add it with your best guess:' : 'Loading the full food list…'}</p>${input.value.trim() ? `<button class="btn primary" data-act="quick">⚡ Quick add “${esc(input.value.trim())}”</button>` : ''}`;
       if (!foodsLoaded()) res.insertAdjacentHTML('beforeend', '<p class="small muted">Loading more foods…</p>');
     };
@@ -329,6 +336,7 @@ export function openAdd(date, meal, rerender) {
     setTimeout(() => input.focus(), 50);
     delegate(el, {
       cui: (b) => { cui = b.dataset.c; el.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); draw(); },
+      sort: () => { sortFilling = !sortFilling; draw(); res.scrollTop = 0; },
       pick: (b) => { close(); openPortion(foodById(b.dataset.id), { date, meal }, rerender); },
       scan: () => { close(); scanFlow(date, rerender, meal); },
       custom: () => { close(); openCustomFood({}, (food) => openPortion(food, { date, meal }, rerender)); },
@@ -389,6 +397,7 @@ export function openPortion(food, { date, meal, entry }, rerender) {
   const g = () => (units.find((u) => u.u === unit)?.g ?? 1) * qty;
   sheet(`<h2>${esc(food.name)}</h2>
     ${flagNote(food)}
+    ${fillingNote(food)}
     <p class="small muted">Source: ${food.src?.url ? `<a href="${esc(food.src.url)}" target="_blank" rel="noopener">${esc(food.src.label)}</a>` : esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ' ⚠️ Estimate, not official. Check a label if you can, and edit grams per unit to match your portions.' : ''}</p>
     <div class="portion">
       <div class="qty"><button class="btn icon" data-act="minus">−</button><input type="number" inputmode="decimal" step="0.5" min="0" class="q" value="${qty}"><button class="btn icon" data-act="plus">＋</button></div>
@@ -503,4 +512,15 @@ function flagNote(food) {
   if (!fl) return '';
   const sv = swapSaving(food, fl, foodById);
   return `<p class="flagnote ${fl.level} small"><b>${FLAG_LABEL[fl.level]}</b> ${esc(fl.why)}<br>Swap: ${esc(fl.swap.text)}${sv ? ` ≈ ${n0(sv.kcal)} kcal less per ${esc(sv.unit)} (est.)` : ''}</p>`;
+}
+
+// ---- "Filling" label: fullness per calorie, an estimate (js/filling.js) ----
+function fillingTag(f) {
+  const v = filling(f);
+  return v ? ` · <b class="fill-${v}">Filling: ${FILLING_LABEL[v]}</b>` : '';
+}
+
+function fillingNote(food) {
+  const v = filling(food);
+  return v ? `<p class="small"><b class="fill-${v}">Filling: ${FILLING_LABEL[v]}</b> ${FILLING_WHY[v]} <span class="muted">Estimate from calories, protein and fat.</span></p>` : '';
 }

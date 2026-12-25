@@ -359,6 +359,10 @@ span.flag { display: inline-block; width: max-content; align-self: flex-start; f
 .flag.watch { background: rgba(200, 180, 60, 0.15); color: #d8c56a; }
 .flagnote { border-left: 3px solid #d8c56a; padding: 6px 10px; margin: 6px 0; border-radius: 6px; background: rgba(200, 180, 60, 0.08); }
 .flagnote.low { border-color: #f0a060; background: rgba(230, 120, 40, 0.08); }
+/* Filling label: High / Medium / Low */
+.fill-high { color: var(--acc); }
+small b[class^="fill-"] { font-weight: 500; white-space: nowrap; }
+.fill-sort { margin: 0 0 8px; }
 .flaglist { list-style: none; padding: 0; margin: 4px 0 8px; }
 .flaglist li { margin: 6px 0; }
 .ex-pics img:only-child { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
