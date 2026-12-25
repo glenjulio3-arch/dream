@@ -116,3 +116,11 @@ test('pork, Korean BBQ and sushi menus are findable and add up', () => {
     assert.ok(Math.abs(e - m.kcal) / m.kcal < 0.2, `${f.name}: ${m.kcal} kcal vs ${Math.round(e)} from macros`);
   }
 });
+
+test('TKPI foods whose calories disagree with their macros are flagged, and only those', async () => {
+  const { kcalMismatch } = await import('../js/flags.js');
+  const flagged = all.filter((f) => !retired[f.id] && kcalMismatch(f));
+  assert.equal(flagged.length, 18, flagged.map((f) => f.name).join(', '));
+  assert.deepEqual(kcalMismatch(all.find((f) => f.id === 'tkpi_fp035')), { kcal: 491, macros: 246 });
+  assert.equal(kcalMismatch(all.find((f) => f.id === 'usda_93505000')), null); // vodka: alcohol, not an error
+});

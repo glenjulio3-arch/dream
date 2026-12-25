@@ -6,7 +6,7 @@ import { targets } from './targets.js';
 import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
 import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
-import { foodFlag, swapSaving, FLAG_LABEL } from './flags.js';
+import { foodFlag, swapSaving, FLAG_LABEL, kcalMismatch, MISMATCH_LABEL } from './flags.js';
 import { filling, sortByFilling, FILLING_LABEL, FILLING_WHY } from './filling.js';
 
 // Coloured tag for a food type (protein / carb / fatty / light / mixed).
@@ -396,6 +396,7 @@ export function openPortion(food, { date, meal, entry }, rerender) {
   if (!entry && unit === 'g') qty = 100;
   const g = () => (units.find((u) => u.u === unit)?.g ?? 1) * qty;
   sheet(`<h2>${esc(food.name)}</h2>
+    ${mismatchNote(food)}
     ${flagNote(food)}
     ${fillingNote(food)}
     <p class="small muted">Source: ${food.src?.url ? `<a href="${esc(food.src.url)}" target="_blank" rel="noopener">${esc(food.src.label)}</a>` : esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ' ⚠️ Estimate, not official. Check a label if you can, and edit grams per unit to match your portions.' : ''}</p>
@@ -504,7 +505,13 @@ export async function scanFlow(date, rerender, meal = guessMeal()) {
 // ---- "Low value" / "Watch" flags (information only; logging stays allowed, no XP effect) ----
 function flagChip(f) {
   const fl = foodFlag(f);
-  return fl ? ` <span class="flag ${fl.level}">${FLAG_LABEL[fl.level]}</span>` : '';
+  const doubt = kcalMismatch(f) ? ` <span class="flag doubt">${MISMATCH_LABEL}</span>` : '';
+  return doubt + (fl ? ` <span class="flag ${fl.level}">${FLAG_LABEL[fl.level]}</span>` : '');
+}
+
+function mismatchNote(food) {
+  const m = kcalMismatch(food);
+  return m ? `<p class="flagnote doubt small"><b>${MISMATCH_LABEL}</b> The source lists ${n0(m.kcal)} kcal per 100 g, but its protein, fat and carbs add up to about ${n0(m.macros)}. One of them is probably wrong, so pick a similar food if you can.</p>` : '';
 }
 
 function flagNote(food) {

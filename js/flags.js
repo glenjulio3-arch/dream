@@ -52,6 +52,18 @@ export function foodFlag(food) {
   return null;
 }
 
+/**
+ * TKPI rows whose published calories disagree with their own protein, fat and carbs (4/9/4 kcal per g).
+ * Returns null or { kcal, macros } per 100 g. TKPI only: elsewhere a gap has a real cause (alcohol, sweeteners).
+ */
+export function kcalMismatch(food) {
+  if (food?.src?.type !== 'tkpi') return null;
+  const { kcal, p, f, c } = food.per100;
+  const macros = 4 * p + 9 * f + 4 * c;
+  const gap = Math.abs(kcal - macros);
+  return gap >= 20 && gap / Math.max(kcal, macros) > 0.25 ? { kcal, macros: Math.round(macros) } : null;
+}
+
 /** Estimated kcal saved per serving by the swap (first unit of each food). null if unknown or not a saving. */
 export function swapSaving(food, flag, foodById) {
   const to = flag?.swap?.to && foodById(flag.swap.to);
@@ -62,6 +74,7 @@ export function swapSaving(food, flag, foodById) {
   return d >= 20 ? { kcal: d, unit: food.units[0].u, toName: to.name, toUnit: to.units[0].u } : null;
 }
 
+export const MISMATCH_LABEL = '? Check numbers';
 export const FLAG_LABEL = { low: '⚠ Low value', watch: '◐ Watch' };
 
 /** Week summary: entries -> low-value kcal total, share of all kcal, top foods. */
