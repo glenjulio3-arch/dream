@@ -10,6 +10,7 @@ const data = await import('../js/data.js');
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url)));
 const core = read('foods.json');
 const packs = data.PACKS.map((p) => data.expandPack(read(p.replace('data/', ''))));
+const retired = read('retired.json');
 const all = [...core, ...packs.flat()];
 
 await (async () => {
@@ -23,7 +24,7 @@ await (async () => {
 
 test('food count is at least 10x the original 232', () => {
   assert.ok(all.length >= 2320, `only ${all.length}`);
-  assert.equal(data.foodCount(), all.length);
+  assert.equal(data.foodCount(), all.length - Object.keys(retired).length);
 });
 
 test('every food is well formed', () => {
@@ -34,7 +35,7 @@ test('every food is well formed', () => {
     for (const k of ['kcal', 'p', 'f', 'c']) assert.ok(Number.isFinite(f.per100[k]) && f.per100[k] >= 0, `${f.id} ${k}`);
     assert.ok(f.per100.kcal <= 950, `${f.id} kcal/100 g too high`);
     assert.ok(f.units.length && f.units.every((u) => u.u && u.g > 0), `${f.id} units`);
-    assert.ok(['tkpi', 'usda', 'official', 'est'].includes(f.src.type) && f.src.label, `${f.id} src`);
+    assert.ok(['tkpi', 'usda', 'official', 'est', 'lab'].includes(f.src.type) && f.src.label, `${f.id} src`);
     if (f.src.type === 'official') assert.ok(f.src.url && f.src.country && /may differ/.test(f.src.label), `${f.id} official src`);
     if (f.src.type === 'est') assert.match(f.src.label, /[Ee]stimate/);
   }
@@ -82,4 +83,44 @@ test('synonyms and partial matches', () => {
   assert.match(top('nasi briyani ayam'), /biryani/i);
   assert.match(top('egg'), /Telur/);
   assert.match(top('sop ayam'), /ayam/i);
+});
+
+test('duplicates are hidden from search but old diary entries still open', () => {
+  const ids = new Set(all.map((f) => f.id));
+  for (const [a, b] of Object.entries(retired)) {
+    assert.ok(ids.has(a) && ids.has(b) && !retired[b], `${a} -> ${b}`);
+    assert.equal(data.foodById(a)?.id, a);
+  }
+  assert.ok(!data.searchFoods('soto bandung').some((f) => f.id === 'est_soto_bandung'));
+});
+
+test('no two visible foods share a name', () => {
+  const seen = new Map();
+  for (const f of all) {
+    if (retired[f.id]) continue;
+    const k = `${f.brand || ''}|${f.name.toLowerCase().replace(/[^a-z0-9%/]+/g, ' ').trim()}`;
+    // TKPI "Ham" is a fatty cured ham (384 kcal), USDA "Ham" is lean sliced ham (117 kcal): different foods.
+    if (seen.has(k) && k !== '|ham') assert.fail(`"${f.name}" twice: ${seen.get(k)}, ${f.id}`);
+    seen.set(k, f.id);
+  }
+});
+
+test('pork, Korean BBQ and sushi menus are findable and add up', () => {
+  const list = readFileSync(new URL('./pork-kbbq-sushi.txt', import.meta.url), 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
+  // Partial matches do not count here: every word of the query has to match.
+  const missing = list.filter((l) => { const [q, want] = l.split(' > '); return !data.searchFoods(q).slice(0, 5).some((f) => f.name.toLowerCase().includes((want || q).toLowerCase())); });
+  assert.deepEqual(missing, []);
+  for (const f of packs[0]) {
+    if (f.cui === 'DRINK' || f.per100.kcal < 25) continue; // alcohol has calories outside the macros
+    const m = f.per100, e = 4 * m.p + 9 * m.f + 4 * m.c;
+    assert.ok(Math.abs(e - m.kcal) / m.kcal < 0.2, `${f.name}: ${m.kcal} kcal vs ${Math.round(e)} from macros`);
+  }
+});
+
+test('TKPI foods whose calories disagree with their macros are flagged, and only those', async () => {
+  const { kcalMismatch } = await import('../js/flags.js');
+  const flagged = all.filter((f) => !retired[f.id] && kcalMismatch(f));
+  assert.equal(flagged.length, 18, flagged.map((f) => f.name).join(', '));
+  assert.deepEqual(kcalMismatch(all.find((f) => f.id === 'tkpi_fp035')), { kcal: 491, macros: 246 });
+  assert.equal(kcalMismatch(all.find((f) => f.id === 'usda_93505000')), null); // vodka: alcohol, not an error
 });

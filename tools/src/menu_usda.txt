@@ -1,0 +1,56 @@
+# Single USDA SR Legacy foods (values copied as published). cui;name;unit;grams;ingredient key;aka;extra units;note
+BASIC;Pork belly, raw (samcan mentah);porsi;150;porkbelly_raw;babi samcan raw bbq mentah;;Raw weight: use this if you know the uncooked grams.
+KR;Moksal (pork neck / shoulder steak, grilled);porsi;120;porkblade;korean bbq babi pork collar boston butt;potong kecil:10;USDA cut: pork shoulder blade steak, broiled.
+KR;Galmaegisal (pork skirt, grilled);porsi;120;porkbladelean;korean bbq babi pork;potong kecil:10;No measured data for this cut; lean pork shoulder used as the closest match.
+KR;Dwaeji deungsim (pork loin, grilled);porsi;120;porkloin;korean bbq babi;potong kecil:10;USDA cut: pork loin, broiled.
+KR;Pork back ribs, roasted, no sauce (deunggalbi);porsi;150;backrib;korean bbq iga babi baby back ribs;tulang:35;Weight without bone. USDA cut: back ribs, roasted.
+KR;Chadolbaegi (thin beef brisket, grilled);porsi;100;brisket;korean bbq sapi;slice:12;USDA cut: whole brisket with fat, cooked.
+KR;Woosamgyeop (beef short plate, grilled);porsi;100;shortrib;korean bbq sapi us beef karubi short plate;slice:12;No measured data for short plate; fatty short rib used as the closest match.
+KR;Kkotdeungsim (beef ribeye, grilled);porsi;120;ribeye;korean bbq sapi;slice:15;USDA cut: rib eye, grilled.
+KR;Chaekkeut (beef striploin, grilled);porsi;120;striploin;korean bbq sapi sirloin;slice:15;USDA cut: top loin, grilled.
+KR;Anchangsal (beef outside skirt, grilled);porsi;100;skirt;korean bbq sapi harami;slice:12;USDA cut: outside skirt, grilled.
+KR;Tosisal / inside skirt (beef, grilled);porsi;100;insideskirt;korean bbq sapi harami;slice:12;USDA cut: inside skirt, grilled.
+KR;Usul (beef tongue, cooked);porsi;80;beeftongue;korean bbq lidah sapi gyutan yakiniku;slice:10;USDA: beef tongue, simmered.
+KR;Shrimp, grilled (saeu-gui);porsi;100;shrimp;korean bbq udang;ekor:12;USDA: shrimp, cooked.
+WEST;Pork spare ribs, roasted (no sauce);porsi;150;sparerib_roast;iga babi;tulang:35;Weight without bone.
+WEST;Pork leg roast (roast pork, ham cut);porsi;120;porkleg;babi panggang;slice:40;
+WEST;Pork chop, pan-fried (bone-in rib);buah;120;porkchopfried;babi steak;;Weight without bone.
+WEST;Pork tenderloin, grilled;porsi;120;porktender;babi has dalam;slice:30;
+WEST;Pork shoulder, roasted;porsi;120;porkshoulder;babi panggang;slice:40;
+WEST;Bratwurst;buah;85;bratwurst;sosis babi pork;;
+WEST;Italian pork sausage;buah;85;italian;sosis babi;;
+WEST;Kielbasa (Polish sausage), grilled;porsi;85;kielbasa;sosis babi pork;;
+WEST;Smoked pork sausage;buah;75;smokedsausage;sosis babi;;
+WEST;Salami, Italian (pork);porsi;30;salami;babi cured;slice:8;
+WEST;Bacon, pan-fried;slice;8;bacon;pork babi streaky;3 slices:24;
+WEST;Ham, roasted (sliced);slice;30;ham;pork babi;;
+WEST;Spam / canned pork luncheon meat;slice;56;spam;ma ling babi kaleng maling;kaleng:340;
+BASIC;Minced pork, cooked (babi cincang);porsi;100;porkground;daging babi giling ground pork;sdm:15;
+BASIC;Lard (minyak babi);sdm;13;lard;pork fat;sdt:4.5;
+SNACK;Pork rinds (kerupuk kulit babi, rambak babi);genggam;15;porkskin;chicharron pork skin crackling;bungkus:50;
+ID;Hati babi rebus (pork liver, cooked);porsi;80;liver;jeroan babi;;
+ID;Usus babi rebus (pork intestine, cooked);porsi;80;intestine;jeroan babi chitterlings dwaeji makchang;;
+ID;Ginjal babi (pork kidney, cooked);porsi;80;kidney;jeroan babi;;
+ID;Jantung babi (pork heart, cooked);porsi;80;heart;jeroan babi;;
+ID;Lidah babi (pork tongue, cooked);porsi;80;tongue_pork;jeroan babi;;
+ID;Perut babi (pork stomach, cooked);porsi;80;stomach;jeroan babi tripe to thau;;
+ID;Kuping babi (pork ear, cooked);porsi;80;ear;telinga babi;;
+ID;Kaki babi rebus (pork trotter, cooked);porsi;150;foot;pig feet kikil babi;;Weight without bone.
+ID;Buntut babi (pork tail, cooked);porsi;100;tail;babi;;Weight without bone.
+JP;Sashimi tuna (maguro, lean);slice;15;tuna;akami;porsi (5 slices):75;USDA: yellowfin tuna, raw.
+JP;Sashimi bluefin tuna;slice;15;bluefin;hon maguro;porsi (5 slices):75;USDA: bluefin tuna, raw.
+JP;Sashimi yellowtail (hamachi);slice;15;yellowtail;buri kampachi;porsi (5 slices):75;
+JP;Sashimi snapper (tai);slice;12;snapper;kakap madai white fish;porsi (5 slices):60;
+JP;Sashimi sea bass (suzuki);slice;12;seabass;white fish;porsi (5 slices):60;
+JP;Sashimi octopus (tako);slice;10;octopus;gurita;porsi (5 slices):50;USDA: octopus, cooked.
+JP;Sashimi squid (ika);slice;10;squid;cumi;porsi (5 slices):50;
+JP;Sashimi scallop (hotate);buah;20;scallop;kerang;porsi (3 pcs):60;
+JP;Sashimi sweet shrimp (amaebi);ekor;10;shrimp;udang;porsi (5 pcs):50;USDA: cooked shrimp used as the closest match.
+JP;Shime saba sashimi (mackerel);slice;12;mackerelatl;ikan;porsi (5 slices):60;USDA: Atlantic mackerel, raw.
+JP;Smoked salmon;slice;20;salmonsmoked;ikan asap;porsi (3 slices):60;
+JP;Tobiko / masago / ikura (fish roe);sdm;15;roe;telur ikan caviar;;USDA: mixed fish roe, raw.
+JP;Kani kama (crab stick);batang;17;surimi;crabstick surimi kepiting imitasi;;
+JP;Raw oyster (kaki);buah;25;oyster;tiram nama gaki;porsi (3 pcs):75;USDA: Pacific oyster, raw.
+JP;Saba shioyaki (salt-grilled mackerel);potong;100;mackerel;ikan bakar;;USDA: Pacific mackerel, cooked.
+JP;Natto;porsi;45;natto;fermented soybean;;
+JP;Gari (pickled ginger, unsweetened estimate);porsi;10;ginger;acar jahe;;USDA: raw ginger; sweet pickle can be a little higher.

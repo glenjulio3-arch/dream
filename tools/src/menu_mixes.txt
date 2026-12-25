@@ -1,0 +1,22 @@
+# Mixes used inside menu_recipes.txt. key;shown name;grams per 100 g of finished mix (can exceed 100 g when it is dried)
+# literal values per 100 g: =kcal/protein/fat/carbs
+porkbelly;grilled pork belly (Korea MFDS);=466.667/22.583/41.667/0.333
+galbi;grilled galbi (Korea MFDS);=241/25.9/14.55/1.6
+ricecake;rice cake (Korea MFDS);=195/3.9/0.5/43.7
+mochi;rice cake (Korea MFDS);=195/3.9/0.5/43.7
+fishcake;fish cake;=167/10/6.7/16.7
+kecap;kecap manis;=270/2/0.5/65
+soju;soju (from alcohol content, 16% ABV);=88/0/0/0
+makgeolli;makgeolli (from alcohol content, 6% ABV, plus carbs);=46/1/0/2.5
+water;water;=0/0/0/0
+# mixes
+srice;sushi rice;rice 95,sugar 3,vinegar 2
+bbqmarinade;sweet soy marinade;soy 45,sugar 25,water 18,sesameoil 5,garlic 7
+gochujang;gochujang;miso 45,sugar 20,starch 12,chili 8,water 15
+ssamjang;ssamjang;miso 60,sugar 8,sesameoil 5,garlic 7,chili 5,water 15
+misosauce;miso-type sauce;miso 60,sugar 10,water 30
+eelkabayaki;eel with sauce;eel 88,sugar 6,soy 6
+lapcheong;Chinese pork sausage;porktender 60,porkfat 35,sugar 10
+chukawakame;seasoned seaweed;wakame 70,sugar 14,sesameoil 5,sesame 3,vinegar 8
+nori;nori;laver 660
+gimdry;seasoned roasted seaweed;laver 460,sesameoil 30

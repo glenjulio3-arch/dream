@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v23';
+const VERSION = 'dream-v24';
 const SHELL = [
   './',
   'index.html',
@@ -9,7 +9,7 @@ const SHELL = [
   'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
   'js/feedback.js', 'js/flags.js', 'js/filling.js', 'js/rpg.js', 'js/rpgcore.js', 'js/gear.js', 'js/gearui.js', 'js/theme.js', 'js/colors.js', 'js/goal.js', 'js/goalcore.js', 'js/cardio.js', 'js/cardiocore.js',
   'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js', 'js/reminders.js', 'js/diary.js', 'js/diarycore.js', 'js/appupdate.js',
-  'data/foods.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
+  'data/foods.json', 'data/foods-menus.json', 'data/retired.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/exercises.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/sc-log.png', 'icons/sc-workout.png', 'icons/sc-weight.png',
   "img/ex/none.svg",
   "img/gym/ab_crunch_machine.jpg",

@@ -27,7 +27,7 @@ const LIQUID = /\bjus\b|\bjuice\b(?! (pack|bar))|\bes (?!krim)|\bbir\b|ca phe|^s
 const MY_LIQUID = /\b(teh|tea|kopi|coffee|latte|susu|milk|jus|juice|soda|cola|coke|sprite|fanta|minuman|drink|beverage|isotonic|boba|smoothie|shake|sirup|syrup|water|air|beer|wine|yakult)\b/;
 // Eaten by the spoonful, or listed by dry weight and eaten after adding water.
 const SIDE_CAT = /condiment|sauces|dressings|\boils?\b|\bfats\b|margarine|mayonnaise|\bsugars?\b(?! \()|substitutes|syrups|minyak|bumbu|^cream|whipped cream/;
-const SIDE = /^(sambal(?! goreng)|kecap|saus|santan|minyak|mentega|gula|madu|garam|mayones|tepung|flour|beras|ragi|terasi|petis)\b|, tepung\b|\(beras\b|\b(whey|powder|bubuk)\b/;
+const SIDE = /^(sambal(?! goreng)|kecap|saus|santan|minyak|mentega|gula|madu|garam|mayones|tepung|flour|beras|ragi|terasi|petis|lard|gochujang|ssamjang|gireumjang|goma dressing|spicy mayo|mentai sauce|teriyaki \/ unagi|bulgogi marinade|gari)\b|, tepung\b|\(beras\b|\b(whey|powder|bubuk)\b/;
 const DRY = /\b(oat|havermut) ?(kering|dry|mentah)|mie instan|mi instan|indomie|instant noodle|ramyeon|ramyun|, dry\b(?! (roast|grated))|\bnot reconstituted\b|\buncooked\b|\b(mie|mi|bihun|soun|makaroni|misoa|kwetiau|spaghetti)\b.*\b(kering|mentah)\b/;
 
 // Three foods where the study clearly disagrees with the equation.

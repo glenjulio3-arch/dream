@@ -80,7 +80,7 @@ test('food data is well formed', () => {
     assert.ok(!ids.has(f.id), 'duplicate ' + f.id); ids.add(f.id);
     assert.ok(f.units.length && f.units.every((u) => u.g > 0), f.id);
     for (const k of ['kcal', 'p', 'c', 'f']) assert.ok(f.per100[k] >= 0, f.id + k);
-    assert.ok(['tkpi', 'est'].includes(f.src.type));
+    assert.ok(['tkpi', 'est', 'usda', 'official', 'lab'].includes(f.src.type));
   }
   for (const c of ['ID', 'WEST', 'JP', 'KR', 'CN', 'IN']) assert.ok(foods.some((f) => f.cui === c), c);
 });

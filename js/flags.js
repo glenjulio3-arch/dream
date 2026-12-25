@@ -14,10 +14,10 @@ export const CURATED = [
   { rx: /soft drink|cola|sprite|fanta|soda\b|root beer|lemonade|melon soda|ginger ale|100plus|energy drink|sport drink/, level: 'low', why: 'Sugary soft drink.', swap: { text: 'Zero-sugar version or air putih.' } },
   { rx: /\bjus\b|juice|es (cendol|dawet|doger|teler|campur|buah|pisang ijo)|cendol|kolak|bubur sumsum|sirup|syrup|kental manis|condensed/, level: 'low', why: 'Mostly sugar; little protein or fibre.', swap: { text: 'Whole fruit instead of juice, or a smaller glass without syrup/SKM.' } },
   { rx: /gorengan|bakwan|bala-bala|pisang goreng|molen|bolen|tahu isi|mendoan|cireng|cimol|risol|pastel|combro|misro|ubi goreng|singkong goreng|lumpia goreng|cha gio|(?<!fresh )spring rolls?\b|tahu goreng tepung|onde|pangsit goreng|fried wonton|perkedel|kroket|bitterballen|udang keju/, level: 'low', why: 'Deep-fried snack: mostly oil and flour.', swap: { text: 'Tahu/tempe bacem, boiled peanuts or edamame.', to: 'tempe_bacem' } },
-  { rx: /kerupuk|krupuk|emping|keripik|rempeyek|peyek|chips|crisps|kripik|potato chip|tortilla chip|popcorn|pretzel|kue bawang/, level: 'low', why: 'Crackers/chips: easy calories, almost no protein.', swap: { text: 'Skip it, or one piece instead of a handful.' } },
+  { rx: /kerupuk|krupuk|emping|keripik|rempeyek|peyek|chips|crisps|kripik|potato chip|tortilla chip|popcorn(?! (shrimp|chicken))|pretzel|kue bawang/, level: 'low', why: 'Crackers/chips: easy calories, almost no protein.', swap: { text: 'Skip it, or one piece instead of a handful.' } },
   { rx: /french fries|fries|kentang goreng|hash brown|onion ring|curly/, level: 'low', why: 'Fried potatoes: oil-heavy side.', swap: { text: 'Corn cup, salad or a smaller rice portion.', to: 'kentang_rebus' } },
   { rx: /martabak manis|terang bulan|donut|donat|doughnut|croffle|croissant|danish|pastry|pastries|eclair|cream puff|kue sus|brownie|(?<!(rice|fish|crab|potato|corn) )cakes?\b|pancake|bolu|cookie|biscuit|wafer|bokkenpootjes|kaastengel|nastar|putri salju|lidah kucing|semprit|sagu keju|stroopwafel|speculaas|spekkoek|lapis|klappertaart|pie\b|pie susu|apple pie|choco ?top|\bcone\b|sundae|es krim|ice cream|pudding|candy|permen|coklat batang|chocolate bar|roti (coklat|keju|sosis|abon|bakar)|flosss|rotiboy|roti o\b|alcapone|glazzy|j\.co|pukis|serabi|surabi|kue (cubit|pancong|lumpur|rangi)|bika ambon|pisang epe|dodol|bakpia|gula\b|sugar\b|honey|madu\b|jam\b|selai/, level: 'low', why: 'Sweet bakery/dessert: sugar and fat with little protein.', swap: { text: 'Half portion, or fruit + Greek yogurt.' } },
-  { rx: /goreng tepung|crispy|fried chicken|ayam goreng|ayam (geprek|penyet|kremes)|hot & crispy|original recipe|red hot chicken|hot & spicy chicken|green hot wing|fire (chicken|wings)|ayam bk|nugget|katsu|karaage|tempura|kakiage|chicken (strip|tender)|fish and chips|cordon bleu|wings|lele goreng|bebek goreng|cumi goreng/, level: 'watch', why: 'Deep-fried main: the coating soaks up oil.', swap: { text: 'Ayam bakar/grilled, or peel off skin and coating.', to: 'ayam_bakar' } },
+  { rx: /goreng tepung|crispy|fried chicken|ayam goreng|ayam (geprek|penyet|kremes)|hot & crispy|original recipe|red hot chicken|hot & spicy chicken|green hot wing|fire (chicken|wings)|ayam bk|nugget|katsu(?!o)|karaage|tempura|kakiage|chicken (strip|tender)|fish and chips|cordon bleu|wings|lele goreng|bebek goreng|cumi goreng/, level: 'watch', why: 'Deep-fried main: the coating soaks up oil.', swap: { text: 'Ayam bakar/grilled, or peel off skin and coating.', to: 'ayam_bakar' } },
   { rx: /nasi goreng|mie goreng|mi goreng|kwetiau goreng|bihun goreng|bakmi goreng|ifumie|fried rice|fried noodle/, level: 'watch', why: 'Fried rice/noodles: oil and a big carb portion.', swap: { text: 'Nasi putih + lauk + sayur, or ask for half rice/noodles.' } },
   { rx: /indomie|mie instan|mi instan|instant noodle|ramyeon|ramyun|ramen, instant|cup noodle|pop mie/, level: 'watch', why: 'Instant noodles: refined carbs and oil, little protein.', swap: { text: 'Add 2 eggs and vegetables, use half the oil sachet.' } },
   { rx: /gulai|rendang|opor|\bkari\b|lodeh|santan|tongseng|tengkleng|kalio|sayur nangka|laksa|soto betawi|soto tangkar|pallubasa|coto/, level: 'watch', why: 'Coconut-milk (santan) dish: calorie-dense kuah.', swap: { text: 'Take the meat, go light on the kuah.' } },
@@ -52,6 +52,18 @@ export function foodFlag(food) {
   return null;
 }
 
+/**
+ * TKPI rows whose published calories disagree with their own protein, fat and carbs (4/9/4 kcal per g).
+ * Returns null or { kcal, macros } per 100 g. TKPI only: elsewhere a gap has a real cause (alcohol, sweeteners).
+ */
+export function kcalMismatch(food) {
+  if (food?.src?.type !== 'tkpi') return null;
+  const { kcal, p, f, c } = food.per100;
+  const macros = 4 * p + 9 * f + 4 * c;
+  const gap = Math.abs(kcal - macros);
+  return gap >= 20 && gap / Math.max(kcal, macros) > 0.25 ? { kcal, macros: Math.round(macros) } : null;
+}
+
 /** Estimated kcal saved per serving by the swap (first unit of each food). null if unknown or not a saving. */
 export function swapSaving(food, flag, foodById) {
   const to = flag?.swap?.to && foodById(flag.swap.to);
@@ -62,6 +74,7 @@ export function swapSaving(food, flag, foodById) {
   return d >= 20 ? { kcal: d, unit: food.units[0].u, toName: to.name, toUnit: to.units[0].u } : null;
 }
 
+export const MISMATCH_LABEL = '? Check numbers';
 export const FLAG_LABEL = { low: '⚠ Low value', watch: '◐ Watch' };
 
 /** Week summary: entries -> low-value kcal total, share of all kcal, top foods. */

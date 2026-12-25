@@ -1,0 +1,31 @@
+# Wasabi (UK sushi and bento chain) nutrition guide, Nov 2025: real portion weights, values per 100 g, without dressing where offered
+# https://www.wasabi.uk.com/wp-content/uploads/2025/11/WAS_Nutritional_Guide_181125v2.pdf (accessed 2026-12-25)
+# cui;name;unit;grams;kcal/100;fat;carbs;protein;aka
+JP;Salmon nigiri set;set;169;166;4.0;24.7;8.2;
+JP;Salmon sashimi;set;120;142;8.3;1.8;13.9;
+JP;Tuna hosomaki (tekka maki);set;139;149;0.5;28.8;8.1;
+JP;Salmon hosomaki (sake maki);set;138;165;2.7;29.2;6.7;
+JP;Avocado hosomaki;set;137;169;4.4;29.6;3.2;alpukat
+JP;Cucumber hosomaki (kappa maki);set;137;132;0.5;29.5;3.0;timun
+JP;Mixed maki set;set;254;166;4.4;27.1;5.0;moriawase
+JP;Rainbow set (nigiri and maki);set;353;154;4.2;22.2;7.2;moriawase
+JP;Tokyo salmon set (nigiri and maki);set;338;157;4.7;21.4;7.4;moriawase
+JP;Omakase box;set;314;146;3.6;19.6;8.9;moriawase
+JP;Prawn crunch dragon roll;roll;198;222;10.0;28.4;4.9;ebi udang
+JP;Salmon avocado dragon roll;roll;188;209;9.0;25.3;6.7;
+JP;Chicken dragon roll (bang bang);roll;193;198;7.3;28.2;5.3;ayam
+JP;Tuna dragon roll;roll;144;140;2.4;23.4;6.6;
+JP;Vegetable dragon roll;roll;195;167;6.3;24.6;3.0;sayur
+JP;Spicy salmon handroll, large;buah;280;177;8.1;19.9;6.21;temaki burrito
+JP;Salmon teriyaki onigiri;buah;111;172;2.5;29.8;7.8;
+JP;Chicken katsu curry bento;box;633;174;6.1;24.2;5.5;kare
+JP;Chicken teriyaki bento;box;523;134;2.4;23.0;5.0;
+JP;Chicken katsu donburi;bowl;460;204;8.4;24.7;7.6;katsudon ayam
+JP;Salmon donburi;bowl;411;158;7.6;17.6;4.8;
+JP;Prawn donburi;bowl;400;123;3.5;17.3;5.2;udang
+JP;Chicken katsu yakisoba;box;420;145;4.6;20.0;5.5;mie
+JP;Chicken gyoza, fried;porsi (5 pcs);100;260;12.3;29.4;7.9;goreng
+JP;Chicken gyoza, steamed;porsi (5 pcs);100;169;4.6;25.0;6.8;kukus
+KR;Pork ribs with gochujang glaze;porsi;247;252;16.1;10.6;15.5;iga babi korean bbq
+KR;Korean BBQ chicken pops;porsi;160;226;11.2;15.2;15.8;ayam
+KR;Korean BBQ bacon sando;buah;133;314;12.5;33.0;17.7;pork babi sandwich

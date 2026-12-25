@@ -1,0 +1,88 @@
+# Korean Ministry of Food and Drug Safety (MFDS) K-FIND food database, 2025-12-29 snapshot, as published per serving on
+# https://www.haniseoul.com/services/korean-food-calories (accessed 2026-12-25)
+# name;unit;grams;kcal;protein;fat;carbs;aka;extra units;core id to update (optional)
+Bibimbap;bowl;350;497;24;15.1;65.9;nasi campur korea;bowl besar:450;bibimbap
+Dolsot bibimbap (hot stone);bowl;350;515;18.9;10.3;86.4;bibimbap stone pot;;
+Kimchi fried rice (kimchi bokkeumbap);porsi;300;501;12.5;19.3;69.6;nasi goreng kimchi;;
+Kimbap;roll;230;322;11.1;10.5;46;gimbap;potong:25;kimbap
+Tuna kimbap (chamchi gimbap);roll;250;435;17.5;18.1;50.7;gimbap;potong:25;
+Cheese kimbap;roll;250;443;15.6;17.6;55.3;gimbap keju;potong:25;
+Bulgogi rice bowl (bulgogi deopbap);bowl;350;637;23.1;18.6;94.4;nasi bulgogi beef;;
+Spicy pork rice bowl (jeyuk deopbap);bowl;350;707;33;37.7;59;pork babi nasi;;
+Korean curry rice;piring;350;378;10.9;4.9;72.6;kare;;
+Omurice (Korean);piring;350;606;22.8;25.3;71.9;omelet rice nasi;;
+Abalone porridge (jeonbokjuk);mangkuk;300;237;5.5;11.2;28.9;bubur;;
+Kimchi jjigae;mangkuk;250;113;10.6;6.8;2.6;kimchi stew pork babi sup;mangkuk besar:400;kimchi_jjigae
+Doenjang jjigae (soybean paste stew);mangkuk;250;115;8.5;4.1;11.1;sup;;
+Sundubu jjigae (soft tofu stew);mangkuk;300;105;8.9;4.8;6.5;sup tahu soondubu;;
+Budae jjigae (army stew);porsi;400;492;23.4;26;41.1;sup spam ramyeon pork;;
+Gamjatang (pork bone soup);mangkuk;450;320;28.4;18.3;10.2;pork babi sup tulang;;
+Seolleongtang (ox bone soup);mangkuk;500;120;21.3;2.9;1.8;sup sapi beef;;
+Gomtang (beef bone soup);mangkuk;500;120;17.2;5.6;0.6;sup sapi;;
+Samgyetang (ginseng chicken soup);mangkuk;800;808;85.4;38.4;30.7;sup ayam;;
+Yukgaejang (spicy beef soup);mangkuk;450;135;16.6;4.5;6.7;sup sapi pedas;;
+Miyeok-guk (beef seaweed soup);mangkuk;300;39;5.6;0.8;2.5;sup rumput laut;;
+Tteokguk (rice cake soup);mangkuk;500;420;17.2;2.7;81.9;sup;;
+Tteok mandu-guk (rice cake and dumpling soup);mangkuk;500;555;17.7;19.6;77.4;sup;;
+Kongnamul-guk (bean sprout soup);mangkuk;300;18;2.2;0.3;1.8;sup tauge;;
+Galbitang (beef short rib soup);mangkuk;600;324;51.1;12.4;2.4;sup iga sapi;;
+Sundae-guk (blood sausage soup);mangkuk;600;510;14.1;10.5;89.7;pork babi sup;;
+Eomuk-guk (fish cake soup);mangkuk;300;93;4.5;3.1;11.5;odeng sup;;
+Cheonggukjang jjigae;mangkuk;250;118;12.6;5.3;4.8;fermented soybean stew;;
+Kkotgetang (crab soup);mangkuk;400;68;7.4;1.6;5.8;sup kepiting;;
+Maeuntang (spicy cod soup);mangkuk;400;88;18;1.6;0.8;sup ikan;;
+Beef shabu-shabu (Korean);porsi;400;172;21.5;6.5;7.2;sapi hotpot;;
+Ramyeon, cooked with soup;mangkuk;550;451;9.5;12.5;75.1;ramyun mie korea;;
+Ramyeon with egg, cooked with soup;mangkuk;550;594;14.4;17.5;95.3;ramyun mie korea telur;;
+Kalguksu (knife-cut noodles);mangkuk;600;462;19.8;2.9;89.4;mie;;
+Clam kalguksu (bajirak);mangkuk;600;492;20.6;3.2;95.8;mie kerang;;
+Mul naengmyeon (cold buckwheat noodles in broth);mangkuk;600;330;11.8;3.8;61.9;naengmyun mie dingin;;
+Bibim naengmyeon (spicy cold noodles);mangkuk;400;400;22.7;10.6;53.4;naengmyun mie dingin pedas;;
+Janchi guksu (banquet noodles);mangkuk;600;264;11.6;2.9;48.3;mie;;
+Bibim guksu (spicy mixed noodles);mangkuk;400;408;12;3.8;81.9;mie pedas;;
+Jjamppong;mangkuk;700;406;19.5;10.8;57.8;champong mie seafood pedas;;
+Jjolmyeon (chewy spicy noodles);mangkuk;400;516;12.8;10.1;93;mie;;
+Sujebi (hand-torn noodle soup);mangkuk;600;348;13.9;3.1;66.5;sup;;
+Mandu, meat (steamed);porsi;200;318;24.8;8.9;34.8;korean dumpling pork babi;buah:35;
+Mandu, fried (gunmandu);porsi;200;468;14.1;23;51.1;korean dumpling goreng;buah:35;
+Mandu, kimchi;porsi;200;304;20.5;9.5;34;korean dumpling;buah:35;
+Bulgogi (beef);porsi;150;255;24.6;14.5;6.4;korean bbq daging sapi;;bulgogi
+Samgyeopsal (pork belly, grilled);porsi;120;560;27.1;50;0.4;korean bbq babi panggang samcan samgyupsal pork belly;potong kecil:10;samgyeopsal
+Jeyuk bokkeum (spicy stir-fried pork);porsi;180;351;21.9;25.5;8.5;korean bbq babi pedas pork bulgogi dwaeji;;
+Dakgalbi (spicy stir-fried chicken);porsi;250;465;35;27.4;19.8;korean bbq ayam;;
+Jokbal (braised pig's trotters);porsi;200;466;52.1;27.8;1.9;korean pork kaki babi;potong:20;
+Galbijjim, beef (braised short ribs);porsi;250;213;18.1;7.9;17.4;iga sapi;;
+Galbijjim, pork (braised ribs);porsi;250;485;33.2;30.8;18.6;iga babi;;
+Tteokgalbi (grilled short rib patty);porsi;150;303;32.1;17.7;3.7;korean bbq beef;;
+Yukhoe (Korean beef tartare);porsi;120;156;11.9;7.7;9.7;daging sapi mentah raw beef;;
+Suyuk, beef (boiled beef slices);porsi;150;249;42.6;7.4;3.1;sapi;;
+Dakbokkeumtang (spicy braised chicken);porsi;300;333;35.7;9.7;25.6;ayam dakdoritang;;
+Grilled duck (ori-gui);porsi;150;440;36.1;29.6;7.3;korean bbq bebek;;
+Gopchang-gui (grilled intestine);porsi;150;276;22.3;17.6;7.1;korean bbq usus sapi beef makchang;;
+Hambak steak (Korean hamburg);porsi;180;313;21.8;19.3;12.9;hamburg steak;;
+Korean BBQ galbi (beef short rib, grilled);porsi;200;482;51.8;29.1;3.2;korean bbq sapi la galbi so-galbi kalbi iga;potong:40;korean_bbq_beef
+Tteokbokki;porsi;250;360;8.8;7.4;64.9;topokki dukboki rice cake;;tteokbokki
+Sundae (Korean blood sausage);porsi;200;374;5.5;7.3;71.5;pork babi soondae;potong:15;
+Soy fried chicken drumsticks (ganjang chicken);porsi;200;646;37.7;39.2;35.8;korean fried chicken ayam;;
+Korean fried chicken wings;porsi;200;514;34.3;32.5;21;ayam sayap;;
+Hotteok with nuts;buah;100;314;5.4;7.1;57.1;korean pancake snack;;
+Kimchi jeon (kimchi pancake);porsi;150;201;7.6;6.3;28.5;kimchijeon buchimgae;;
+Haemul pajeon (seafood scallion pancake);porsi;150;257;8.3;12.6;27.4;pajeon seafood;;
+Bindaetteok (mung bean pancake);porsi;150;312;11.9;15.4;31.4;nokdu jeon;;
+Donkkaseu (Korean pork cutlet);porsi;150;420;20.8;26.9;23.8;pork katsu babi tonkatsu donkatsu;;
+Japchae;porsi;200;292;9.4;6.6;48.6;glass noodles soun;;japchae
+Dubu jorim (braised tofu);porsi;60;86;5.8;5.8;2.6;banchan tahu;;
+Myeolchi bokkeum (stir-fried anchovies);porsi;25;69;9.9;1.8;3.4;banchan teri;;
+Ojingeo bokkeum (spicy stir-fried squid);porsi;150;192;14.8;9.8;11.1;cumi;;
+Nakji bokkeum (spicy stir-fried octopus);porsi;150;137;8.7;5.7;12.9;gurita;;
+Eomuk bokkeum (stir-fried fish cake);porsi;60;118;5;4.4;14.6;banchan;;
+Grilled mackerel (godeungeo-gui);potong;120;408;28.1;30.8;4.5;ikan saba;;
+Braised mackerel (godeungeo-jorim);porsi;100;141;11.3;8.8;4.1;ikan saba;;
+Ganjang gejang (soy-marinated crab);porsi;150;93;10.5;1.7;9.1;kepiting;;
+Yangnyeom gejang (spicy marinated crab);porsi;150;146;15.3;0.9;18.9;kepiting;;
+Dotorimuk muchim (acorn jelly salad);porsi;150;111;1.4;4.4;16.4;banchan;;
+Garaetteok (plain rice cake);porsi;100;195;3.9;0.5;43.7;tteok;;
+Injeolmi;porsi;80;194;4.5;1.7;40.1;tteok korean rice cake;;
+Songpyeon, sesame;porsi;60;131;2.8;1.9;25.7;tteok korean rice cake;;
+Chapssaltteok, red bean (Korean mochi);buah;60;177;3;1.5;37.8;tteok;;
+Yakgwa (honey cookie);buah;30;120;1.3;1.4;25.5;korean snack;;
