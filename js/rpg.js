@@ -131,7 +131,7 @@ export function renderRank(_p, rerender) {
     <p class="small muted">A week (Mon-Sun) is held with ${r.goal.workouts}+ workouts and 4+ days with 2+ meals logged. Missing a week uses a shield (you have ${r.shields}/${SHIELD_MAX}; earn one every ${SHIELD_EVERY} held weeks). With no shield the streak restarts, but you never lose XP or levels. Best streak: ${r.bestStreak}.</p>
     <div class="weeks">${r.weeks.slice(-8).map((w) => `<span class="wk ${w.status}" title="${prettyDate(w.start)}: ${STATUS[w.status][1]}">${STATUS[w.status][0]}<small>${w.start.slice(5)}</small></span>`).join('')}</div>
     <button class="btn sm ${paused ? 'primary' : 'ghost'}" data-act="pause">${paused ? '⏸ Standing down this week (tap to undo)' : '⏸ Stand down this week'}</button>
-    <p class="small muted">For sickness, travel or a pain flare: the week neither counts nor breaks the streak.</p>
+    <p class="small muted">For sickness, travel or a pain flare: a missed goal won't break the streak. If you hit the goal anyway, the week still counts.</p>
   </section>
 
   <section class="card"><h2>${esc(label('badges'))}</h2>

@@ -7,7 +7,7 @@ import { CARDIO_DEFAULT, cardioGoalFor, rampWeek, cardioMinutes, hrZone, targetH
 import { esc, n0, bar, sheet, toast, delegate, field } from './ui.js';
 
 
-// Cardio options: low impact first (plantar fasciitis + knees), high impact last and marked.
+// Cardio options: low impact first (heels + knees), high impact last and marked.
 const cardioList = () => [...exercises().filter((e) => e.kind === 'cardio')].sort((a, b) => (a.impact === 'high') - (b.impact === 'high'));
 export const impactTag = (e) => (e?.impact === 'high' ? '<i class="ft imp-high">High impact</i>' : '<i class="ft imp-low">Low impact</i>');
 
@@ -62,7 +62,7 @@ export const cardioActions = (rerender) => ({
 function openLogCardio(rerender) {
   sheet(`<h2>Log cardio</h2>
     <div class="mach">${cardioList().map((e, i) => `<button class="chip ${i ? '' : 'on'} ${e.impact === 'high' ? 'hi' : ''}" data-act="m" data-id="${e.id}">${esc(e.name)}${e.impact === 'high' ? ' ⚠' : ''}</button>`).join('')}</div>
-    <p class="small muted">⚠ = high impact (running, jumping): hardest on plantar fasciitis and knees.</p>
+    <p class="small muted">⚠ = high impact (running, jumping): hardest on heels and knees.</p>
     ${targetLine()}
     <div class="grid3">${field('Minutes', '<input type="number" inputmode="numeric" class="cmin" value="35" min="1" max="240">')}${field('Avg HR', '<input type="number" inputmode="numeric" class="chr" placeholder="optional" min="40" max="230">')}${field('Date', `<input type="date" class="cdate" value="${ymd()}" max="${ymd()}">`)}</div>
     <button class="btn primary" data-act="save">Save</button>
@@ -77,7 +77,7 @@ function openLogCardio(rerender) {
         const hr = Math.round(+el.querySelector('.chr').value || 0);
         if (hr && !(hr >= 40 && hr <= 230)) return toast('Heart rate should be 40-230 bpm, or leave it empty.');
         if (!(min > 0 && min <= 240)) return toast('Enter 1-240 minutes.');
-        update((s) => { s.sessions.push({ id: uid(), date, kind: 'cardio', name: 'Cardio', items: [{ ex, cardio: true, min, done: true, ...(hr ? { hr } : {}) }], finished: new Date().toISOString() }); });
+        update((s) => { s.sessions.push({ id: uid(), date, kind: 'cardio', name: 'Cardio', items: [{ ex, cardio: true, min, done: true, ...(hr ? { hr } : {}) }], finished: date === ymd() ? new Date().toISOString() : `${date}T12:00:00.000Z` }); s.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); });
         close(); toast(`${min} min logged.`); rerender();
       },
     });

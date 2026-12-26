@@ -37,14 +37,26 @@ export function delegate(root, handlers) {
   };
 }
 
-// Bottom sheet. Returns {el, close}. mount(el, close) wires it up.
+const openSheets = []; // close functions, oldest first
+export function closeSheets() { while (openSheets.length) openSheets[openSheets.length - 1](); }
+
+// Bottom sheet. Android's Back button closes it (CloseWatcher, Chrome). Returns {el, close}. mount(el, close) wires it up.
 export function sheet(html, mount) {
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
   wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="sheet-x" aria-label="Close">✕</button>${html}</div>`;
   document.body.appendChild(wrap);
   document.body.classList.add('noscroll');
-  const close = () => { wrap.remove(); if (!document.querySelector('.sheet-wrap')) document.body.classList.remove('noscroll'); };
+  let watcher = null;
+  const close = () => {
+    const i = openSheets.indexOf(close);
+    if (i < 0) return;
+    openSheets.splice(i, 1);
+    watcher?.destroy();
+    wrap.remove(); if (!document.querySelector('.sheet-wrap')) document.body.classList.remove('noscroll');
+  };
+  openSheets.push(close);
+  try { if ('CloseWatcher' in window) { watcher = new window.CloseWatcher(); watcher.onclose = close; } } catch {}
   wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
   wrap.querySelector('.sheet-x').onclick = close;
   if (mount) mount(wrap.querySelector('.sheet'), close);

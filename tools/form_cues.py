@@ -110,7 +110,7 @@ C = {
  'step_mill': (['Hold the rails lightly, stand tall', 'Whole foot on each step', 'Start slow, short bouts'],
                ['Hanging on the rails', 'Toes-only stepping', 'Speed that makes you stumble']),
  'treadmill_jog': (['Short, quick steps, land under your hips', 'Upright posture, relaxed shoulders', 'Short bouts mixed with walking at first'],
-                   ['Over-striding with a hard heel strike', 'Holding the rails', 'Doing too much too soon with plantar fasciitis']),
+                   ['Over-striding with a hard heel strike', 'Holding the rails', 'Doing too much too soon with heel pain']),
  'treadmill_run': (['Land under your hips, quick cadence', 'Relaxed arms at about 90°', 'Build up gradually'],
                    ['Over-striding', 'Looking down at your feet', 'Running through heel or knee pain']),
  'jump_rope': (['Small hops just high enough to clear the rope', 'Land softly on the balls of the feet', 'Turn the rope with the wrists'],

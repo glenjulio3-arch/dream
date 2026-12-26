@@ -1,7 +1,10 @@
 import { get, update, uid } from './store.js';
 import { STYLES, programFor, styleOf, DELOAD_EVERY_WEEKS } from './program.js';
-import { exById } from './data.js';
-import { suggestNext, suggestTimed, ymd, addDays, weeksSince, epley } from './calc.js';
+import { exById, exercises } from './data.js';
+import { ymd, addDays, epley } from './calc.js';
+import { performances, lastLiftDate, nextSet, trainedWeeks } from './gymcore.js';
+import { logPlanChange } from './rpgcore.js';
+import { startRest, stopRest, restPicker, mountRestPicker } from './resttimer.js';
 import { esc, n0, n1, sheet, toast, delegate, buzz } from './ui.js';
 import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
@@ -40,9 +43,21 @@ export function swapKey(style, daysN, dayIdx, slotIdx) {
 
 // Timed holds (plank): seconds only, no weight.
 const isTimed = (ex) => !!ex?.timed;
-// Progression needs the exercise's weight step (inc), which lives on the exercise, not the slot.
-const slotFor = (slot, ex) => ({ ...slot, inc: ex?.inc || 2.5, stack: ex?.stack });
-const nextFor = (slot, ex, last) => (isTimed(ex) ? suggestTimed(slot, last) : suggestNext(slotFor(slot, ex), last));
+// The plan's sets and reps for an item. Exercises you added yourself have no slot in the plan: use a normal range.
+function slotOf(a, it) {
+  const s = it.slot == null ? null : sessionDays(a)[a.dayIdx]?.slots[it.slot];
+  const ex = exById(it.ex);
+  if (s && !s.cardio === !it.cardio) return s;
+  return it.cardio ? { cardio: true, min: 20 } : isTimed(ex) ? { sets: 2, lo: 20, hi: 40 } : { sets: 3, lo: 8, hi: 12 };
+}
+// Progression needs the exercise's weight step (inc) and pin stack, which live on the exercise, not the slot.
+// a: the workout it is for, so an edited past workout only looks at what came before it.
+function nextFor(slot, ex, a) {
+  const o = { skipId: a.id, before: a.date };
+  const ss = get().sessions;
+  return nextSet({ ...slot, inc: ex?.inc || 2.5, stack: ex?.stack }, { perfs: performances(ss, ex.id, o), timed: isTimed(ex), deload: a.deload, today: a.date, lastAny: lastLiftDate(ss, o) });
+}
+const blankSets = (n, w) => Array.from({ length: n }, () => ({ w: w ?? '', reps: '', done: false }));
 
 export function slotExercise(daysN, dayIdx, slotIdx, slot, style = prog().style) {
   return get().swaps[swapKey(styleOf(style), daysN, dayIdx, slotIdx)] || slot.ex;
@@ -55,28 +70,13 @@ export function inDeload(today = ymd()) {
 
 export function deloadDue(today = ymd()) {
   const p = prog();
-  if (!p.blockStart || inDeload(today)) return false;
-  return weeksSince(p.blockStart, today) >= DELOAD_EVERY_WEEKS;
+  return !inDeload(today) && trainedWeeks(get().sessions, p, today) >= DELOAD_EVERY_WEEKS;
 }
 
 function rollBlock() {
   const p = prog();
   if (p.deloadUntil && p.deloadUntil < ymd()) update((s) => { s.program.blockStart = addDays(s.program.deloadUntil, 1); s.program.deloadUntil = null; });
   if (!p.blockStart) update((s) => { s.program.blockStart = ymd(); });
-}
-
-export function lastPerformance(exId, beforeId = null) {
-  const ss = get().sessions;
-  for (let i = ss.length - 1; i >= 0; i--) {
-    const s = ss[i];
-    if (s.id === beforeId || s.deload) continue;
-    const it = s.items.find((x) => x.ex === exId && !x.cardio);
-    if (it) {
-      const sets = it.sets.filter((x) => x.done && +x.reps > 0);
-      if (sets.length) return { sets, date: s.date };
-    }
-  }
-  return null;
 }
 
 export function nextDayName() {
@@ -90,21 +90,51 @@ export function quickStart() {
   startSession(prog().next % days().length);
 }
 
+function buildItems(dayIdx, a) {
+  const p = prog();
+  return days()[dayIdx].slots.map((slot, si) => {
+    const ex = slotExercise(p.days, dayIdx, si, slot);
+    if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
+    const sg = nextFor(slot, exById(ex), a);
+    return { ex, slot: si, sets: blankSets(a.deload ? Math.ceil(slot.sets / 2) : slot.sets, sg.w) };
+  });
+}
+
 function startSession(dayIdx) {
   rollBlock();
   const p = prog();
-  const day = days()[dayIdx];
-  const deload = inDeload();
-  const items = day.slots.map((slot, si) => {
-    const ex = slotExercise(p.days, dayIdx, si, slot);
-    if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
-    const last = lastPerformance(ex);
-    const sg = nextFor(slot, exById(ex), last?.sets);
-    const n = deload ? Math.ceil(slot.sets / 2) : slot.sets;
-    return { ex, slot: si, sets: Array.from({ length: n }, () => ({ w: sg.w ?? '', reps: '', done: false })) };
-  });
-  update((s) => { s.active = { id: uid(), date: ymd(), style: styleOf(p.style), days: p.days, dayIdx, name: day.name, deload, items }; });
+  const a = { id: uid(), date: ymd(), style: styleOf(p.style), days: p.days, dayIdx, name: days()[dayIdx].name, deload: inDeload() };
+  update((s) => { s.active = { ...a, items: buildItems(dayIdx, a) }; });
   location.hash = '#/session';
+}
+
+// ---- workouts done earlier: fix a saved one, or add one you forgot to log ----
+const sessionOrder = (x, y) => (x.date === y.date ? ((x.finished || '') < (y.finished || '') ? -1 : 1) : x.date < y.date ? -1 : 1);
+
+function editSession(id) {
+  const s0 = get().sessions.find((x) => x.id === id);
+  if (!s0) return;
+  update((s) => { s.edit = structuredClone(s0); });
+  location.hash = '#/session?edit=1';
+}
+
+function openMissed() {
+  const p = prog();
+  sheet(`<h2>Add a past workout</h2>
+    <label class="field"><span>Date</span><input type="date" class="md" value="${addDays(ymd(), -1)}" max="${ymd()}"></label>
+    <label class="field"><span>Workout</span><select class="mw">${days().map((d, i) => `<option value="${i}" ${i === p.next % days().length ? 'selected' : ''}>${esc(d.name)}</option>`).join('')}<option value="">Something else (pick exercises)</option></select></label>
+    <button class="btn primary" data-act="go">Fill in the sets</button>`,
+  (el, close) => delegate(el, {
+    go: () => {
+      const date = el.querySelector('.md').value;
+      if (!date || date > ymd()) return toast('Pick today or an earlier date.');
+      const v = el.querySelector('.mw').value;
+      const a = { id: uid(), date, isNew: true, style: styleOf(p.style), days: p.days, dayIdx: v === '' ? null : +v, name: v === '' ? 'Workout' : days()[+v].name, deload: false };
+      update((s) => { s.edit = { ...a, items: v === '' ? [] : buildItems(+v, a) }; });
+      close();
+      location.hash = '#/session?edit=1';
+    },
+  }));
 }
 
 export function renderTrain() {
@@ -115,20 +145,21 @@ export function renderTrain() {
   const html = `
   <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
   ${st.active ? `<a class="card cta" href="#/session"><b>Workout in progress: ${esc(st.active.name)}</b><span>Continue ›</span></a>` : ''}
-  ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${weeksSince(p.blockStart, ymd())} weeks in this block. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
+  ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${trainedWeeks(st.sessions, p, ymd())} weeks since your last lighter week or break. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
   ${cardioCard({ full: true })}
   ${trainToolsHtml()}
   ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
   <section class="card">
     <div class="row between"><h2>${esc(P.label)}</h2><select class="days" aria-label="Days per week">${[3, 4, 5].map((d) => `<option value="${d}" ${d === p.days ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
     <label class="field style-pick"><span>Training style</span><select class="style" aria-label="Training style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === styleOf(p.style) ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
-    <p class="small muted">${esc(P.note)}</p>
+    <p class="small muted">${esc(P.note)}${(st.planLog[st.planLog.length - 1]?.from || '') > ymd() ? ' Your weekly workout goal changes next Monday.' : ''}</p>
     ${P.days.map((d, i) => `<div class="dayrow ${i === p.next % P.days.length ? 'next' : ''}">
       <div><b>${esc(d.name)}</b>${i === p.next % P.days.length ? ' <span class="pill">next</span>' : ''}
       <small class="muted day-ex">${d.slots.map((s, si) => { const e = exById(slotExercise(p.days, i, si, s)); return `<span class="gdot g-${exGroup(e)}">${esc(e?.name || s.ex)}</span>`; }).join(' ')}</small></div>
       <button class="btn sm ${i === p.next % P.days.length ? 'primary' : ''}" data-act="start" data-i="${i}">Start</button></div>`).join('')}
   </section>
-  <section class="card"><h2>History</h2>
+  <section class="card"><div class="row between"><h2>History</h2><button class="btn sm ghost" data-act="missed">＋ Past workout</button></div>
+  ${st.edit ? `<a class="entry" href="#/session?edit=1"><span>✎ ${esc(st.edit.name)}, ${prettyDate(st.edit.date)}<small class="muted">Not saved yet: tap to continue</small></span><span>›</span></a>` : ''}
     ${hist.length ? hist.map((s) => {
       const vol = s.items.reduce((a, it) => a + (it.sets || []).filter((x) => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.reps || 0), 0), 0);
       return `<button class="entry" data-act="view" data-id="${s.id}"><span>${esc(s.name)}${s.deload ? ' (deload)' : ''}<small class="muted">${prettyDate(s.date)}</small></span>${s.kind === 'cardio' ? `<span>${n0(s.items.reduce((a, it) => a + (+it.min || 0), 0))}<small class="muted">min</small></span>` : `<span>${n0(vol)}<small class="muted">kg vol.</small></span>`}</button>`;
@@ -138,7 +169,8 @@ export function renderTrain() {
     mountGym(root, () => location.reload());
     root.querySelector('.days').onchange = (e) => {
       if (st.active) { toast('Finish or discard the current workout first.'); e.target.value = p.days; return; }
-      update((s) => { s.program.days = +e.target.value; s.program.next = 0; });
+      const n = +e.target.value;
+      update((s) => { s.planLog = logPlanChange(s.planLog, s.program.days, n, ymd()); s.program.days = n; s.program.next = 0; });
       location.reload();
     };
     root.querySelector('.style').onchange = (e) => {
@@ -152,6 +184,7 @@ export function renderTrain() {
         if (st.active && !confirm('Discard the workout in progress and start a new one?')) return;
         startSession(+b.dataset.i);
       },
+      missed: () => { if (!st.edit || confirm('You have an unsaved past workout. Start a new one instead?')) openMissed(); },
       deload: () => { update((s) => { s.program.deloadUntil = addDays(ymd(), 6); }); location.reload(); },
       view: (b) => viewSession(b.dataset.id),
     });
@@ -166,52 +199,48 @@ function setsSummary(it, ex = exById(it.ex)) {
 function viewSession(id) {
   const s = get().sessions.find((x) => x.id === id);
   sheet(`<h2>${esc(s.name)} · ${prettyDate(s.date)}</h2>
-    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.min} min${it.hr ? ` · avg ${it.hr} bpm` : ''}` : setsSummary(it)}</small></div>`).join('')}
-    <button class="btn danger sm" data-act="del">Delete this workout</button>`,
+    ${s.items.map((it) => `<div class="hist-item"><b>${esc(exById(it.ex)?.name || it.ex)}</b><small class="muted">${it.cardio ? `${it.done ? '' : 'not done · '}${it.min} min${it.hr ? ` · avg ${it.hr} bpm` : ''}` : setsSummary(it)}</small></div>`).join('')}
+    <div class="row gap"><button class="btn primary sm" data-act="edit">Edit</button><button class="btn danger sm" data-act="del">Delete this workout</button></div>`,
   (el, close) => delegate(el, {
+    edit: () => {
+      const cur = get().edit;
+      if (cur && cur.id !== id && !confirm('You have an unsaved past workout. Drop it and edit this one?')) return;
+      close(); editSession(id);
+    },
     del: () => { if (!confirm('Delete this workout?')) return; update((st) => { st.sessions = st.sessions.filter((x) => x.id !== id); }); close(); location.reload(); },
   }));
 }
 
-export function renderSession(_p, rerender) {
-  const st = get();
-  const a = st.active;
+// One line of your own per exercise (seat height, pin, grip), shown every time.
+export const exNote = (id) => get().exNotes[id] || '';
+export function editExNote(id, rerender) {
+  const v = prompt('Your note for this machine (seat height, handle, pin):', exNote(id));
+  if (v == null) return;
+  update((s) => { if (v.trim()) s.exNotes[id] = v.trim().slice(0, 140); else delete s.exNotes[id]; });
+  rerender();
+}
+export const exNoteHtml = (id) => `<button class="ex-note ${exNote(id) ? '' : 'empty'}" data-act="exnote" data-id="${esc(id)}">📌 ${exNote(id) ? esc(exNote(id)) : 'Add seat / machine note'}</button>`;
+
+// #/session = the workout in progress; #/session?edit=1 = a past workout being changed.
+export function renderSession(params, rerender) {
+  const key = params?.edit ? 'edit' : 'active';
+  const a = get()[key];
   if (!a) { location.hash = '#/train'; return { html: '' }; }
-  const day = sessionDays(a)[a.dayIdx];
+  const past = key === 'edit';
   const html = `
   <header class="top"><a class="icon" href="#/train">‹</a><h1>${esc(a.name)}</h1><span></span></header>
-  ${a.deload ? '<p class="card banner ok small">Deload: half the sets, same weights.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank.</p>'}
-  ${a.items.map((it, ii) => {
-    const ex = exById(it.ex);
-    const slot = day.slots[it.slot];
-    if (it.cardio) {
-      return `<section class="card ex g-${exGroup(ex)}"><div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
-        ${exPics(ex)}
-        <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
-        <label class="inline">Avg HR <input type="number" inputmode="numeric" class="hr" data-i="${ii}" value="${it.hr || ''}" placeholder="opt."></label>
-        <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
-        ${targetLine()}</section>`;
-    }
-    const last = lastPerformance(it.ex);
-    const sg = nextFor(slot, ex, last?.sets);
-    const timed = isTimed(ex);
-    return `<section class="card ex g-${exGroup(ex)}">
-      <div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>
-      ${exPics(ex)}
-      <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${timed ? ' sec hold' : ''} · last: ${last ? setsSummary({ ex: it.ex, sets: last.sets }) : '–'}</span><br>${sg.up ? '⬆ ' : ''}${esc(sg.note)}</p>
-      <div class="sets">${it.sets.map((s, si) => `<div class="set ${s.done ? 'done' : ''}"><span class="muted">${si + 1}</span>
-        ${timed ? '<span class="muted small">hold</span>' : `<input type="number" inputmode="decimal" step="0.5" placeholder="kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">`}
-        <input type="number" inputmode="numeric" placeholder="${timed ? 'sec' : 'reps'}" aria-label="${timed ? 'Seconds held' : 'Reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps}">
-        <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
-      <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button></div>
-      ${exToolsHtml(it.ex, ii)}
-    </section>`;
-  }).join('')}
-  <div class="row gap pad"><button class="btn primary grow" data-act="finish">Finish workout</button><button class="btn danger" data-act="discard">Discard</button></div>`;
+  ${past ? `<section class="card"><label class="field"><span>Date</span><input type="date" class="sdate" value="${a.date}" max="${ymd()}"></label><p class="small muted">Only sets with a ✓ count. ${a.isNew ? 'Fill in what you did, then save.' : 'Nothing changes until you save.'}</p></section>`
+    : `${a.deload ? '<p class="card banner ok small">Lighter week: same weights, half the sets.</p>' : '<p class="small muted pad">Warm up 5-10 min easy on the elliptical or bike first. Weights next, cardio last. Stop each set with 2-3 reps still in the tank.</p>'}<div class="pad">${restPicker()}</div>`}
+  ${a.items.map((it, ii) => itemHtml(a, it, ii, past)).join('')}
+  <button class="btn ghost" data-act="addex">＋ Add an exercise</button>
+  <div class="row gap pad"><button class="btn primary grow" data-act="finish">${past ? 'Save changes' : 'Finish workout'}</button><button class="btn danger" data-act="discard">${past ? 'Cancel' : 'Discard'}</button></div>`;
 
-  const mutate = (fn) => update((s) => fn(s.active));
+  const mutate = (fn) => update((s) => { if (s[key]) fn(s[key]); });
   const mount = (root) => {
     mountGym(root, rerender);
+    mountRestPicker(root);
+    const sd = root.querySelector('.sdate');
+    if (sd) sd.onchange = () => { if (sd.value && sd.value <= ymd()) { mutate((x) => { x.date = sd.value; }); rerender(); } else { sd.value = a.date; toast('Pick today or an earlier date.'); } };
     root.oninput = (e) => {
       const t = e.target;
       if (t.dataset.k) mutate((x) => { x.items[+t.dataset.i].sets[+t.dataset.s][t.dataset.k] = t.value; });
@@ -221,62 +250,159 @@ export function renderSession(_p, rerender) {
     delegate(root, {
       done: (b) => {
         const i = +b.dataset.i, si = +b.dataset.s;
-        const set = get().active.items[i].sets[si];
-        if (!set.done && !(+set.reps > 0)) return toast(isTimed(exById(get().active.items[i].ex)) ? 'Enter seconds first.' : 'Enter reps first.');
-        mutate((x) => { x.items[i].sets[si].done = !set.done; });
-        if (!set.done) buzz('tap');
+        const it = get()[key].items[i], set = it.sets[si];
+        const was = set.done;
+        if (!was && !(+set.reps > 0)) return toast(isTimed(exById(it.ex)) ? 'Enter seconds first.' : 'Enter reps first.');
+        mutate((x) => { x.items[i].sets[si].done = !was; });
+        if (!was && !past) { buzz('tap'); startRest(); }
         rerender();
       },
       addset: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; const l = it.sets[it.sets.length - 1] || {}; it.sets.push({ w: l.w ?? '', reps: '', done: false }); }); rerender(); },
       cdone: (b) => { mutate((x) => { const it = x.items[+b.dataset.i]; it.done = !it.done; }); rerender(); },
-      swap: (b) => openSwap(+b.dataset.i, rerender),
-      finish: () => finish(),
-      discard: () => { if (confirm('Discard this workout?')) { update((s) => { s.active = null; }); location.hash = '#/train'; } },
+      swap: (b) => openSwap(key, +b.dataset.i, rerender),
+      rmex: (b) => {
+        const it = get()[key].items[+b.dataset.i];
+        if ((it.cardio ? it.done : it.sets.some((x) => x.done)) && !confirm(`Remove ${exById(it.ex)?.name || 'this exercise'} and its finished sets?`)) return;
+        mutate((x) => { x.items.splice(+b.dataset.i, 1); }); rerender();
+      },
+      addex: () => openAddExercise(key, rerender),
+      exnote: (b) => editExNote(b.dataset.id, rerender),
+      finish: () => (past ? saveEdit() : finish()),
+      discard: () => {
+        if (!confirm(past ? 'Leave without saving?' : 'Discard this workout?')) return;
+        update((s) => { s[key] = null; }); stopRest(); location.hash = '#/train';
+      },
     });
   };
   return { html, mount };
 }
 
-function openSwap(ii, rerender) {
-  const a = get().active;
+function itemHtml(a, it, ii, past) {
+  const ex = exById(it.ex);
+  if (!ex) return `<section class="card ex"><b>${esc(it.ex)}</b><p class="small muted">This exercise is no longer in the app. Its sets are kept.</p></section>`;
+  const slot = slotOf(a, it);
+  const rm = `<button class="btn sm ghost" data-act="rmex" data-i="${ii}">Remove</button>`;
+  const head = `<div class="ex-h"><a href="#/guide/${it.ex}"><b>${esc(ex.name)}</b> <small>ⓘ</small></a><button class="btn sm ghost" data-act="swap" data-i="${ii}">⇄ Swap</button></div>`;
+  if (it.cardio) {
+    return `<section class="card ex g-${exGroup(ex)}">${head}
+      ${past ? '' : exPics(ex)}
+      <div class="row gap"><label class="inline">Minutes <input type="number" inputmode="numeric" class="min" data-i="${ii}" value="${it.min}"></label>
+      <label class="inline">Avg HR <input type="number" inputmode="numeric" class="hr" data-i="${ii}" value="${it.hr || ''}" placeholder="opt."></label>
+      <button class="btn sm ${it.done ? 'primary' : ''}" data-act="cdone" data-i="${ii}">${it.done ? '✓ Done' : 'Mark done'}</button></div>
+      ${past ? '' : targetLine()}${rm}</section>`;
+  }
+  const last = performances(get().sessions, it.ex, { n: 1, skipId: a.id, before: a.date })[0];
+  const sg = nextFor(slot, ex, a);
+  const timed = isTimed(ex);
+  return `<section class="card ex g-${exGroup(ex)}">
+    ${head}
+    ${past ? '' : exPics(ex)}
+    ${exNoteHtml(it.ex)}
+    <p class="small"><span class="muted">${slot.sets} × ${slot.lo}-${slot.hi}${timed ? ' sec hold' : ''} · last: ${last ? setsSummary({ ex: it.ex, sets: last.sets }) : '–'}</span>${past ? '' : `<br>${sg.up ? '⬆ ' : sg.down ? '⬇ ' : ''}${esc(sg.note)}`}</p>
+    <div class="sets">${it.sets.map((s, si) => `<div class="set ${s.done ? 'done' : ''}"><span class="muted">${si + 1}</span>
+      ${timed ? '<span class="muted small">hold</span>' : `<input type="number" inputmode="decimal" step="0.5" placeholder="kg" aria-label="Weight in kg" data-i="${ii}" data-s="${si}" data-k="w" value="${s.w}">`}
+      <input type="number" inputmode="numeric" placeholder="${timed ? 'sec' : 'reps'}" aria-label="${timed ? 'Seconds held' : 'Reps'}" data-i="${ii}" data-s="${si}" data-k="reps" value="${s.reps || ''}">
+      <button class="btn icon ${s.done ? 'primary' : ''}" data-act="done" data-i="${ii}" data-s="${si}" aria-label="Set done">✓</button></div>`).join('')}</div>
+    <div class="row gap between"><button class="btn sm ghost" data-act="addset" data-i="${ii}">＋ Set</button>${rm}</div>
+    ${exToolsHtml(it.ex, ii)}
+  </section>`;
+}
+
+const exRow = (e) => `<button class="entry" data-act="pick" data-id="${e.id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${e.kind === 'cardio' ? impactTag(e) : exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`;
+
+// A new item for a workout, with weights filled in from your history.
+function newItem(a, id, slot, n = null) {
+  const ex = exById(id);
+  if (ex.kind === 'cardio') return { ex: id, slot, cardio: true, min: 20, done: false };
+  const sl = slotOf(a, { ex: id, slot });
+  return { ex: id, slot, sets: blankSets(n ?? sl.sets, nextFor(sl, ex, a).w) };
+}
+
+function openAddExercise(key, rerender) {
+  sheet(`<h2>Add an exercise</h2><input class="search" type="search" placeholder="Search: row, legs, bike…" autocomplete="off"><div class="results"></div>`,
+  (el, close) => {
+    const inp = el.querySelector('.search'), res = el.querySelector('.results');
+    const draw = () => {
+      const qs = inp.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const list = exercises().filter((e) => qs.every((q) => `${e.name} ${e.muscle} ${e.kind} ${equipLabel(e)} ${EX_GROUPS[exGroup(e)].label}`.toLowerCase().includes(q)));
+      res.innerHTML = list.map(exRow).join('') || '<p class="muted small">No exercise with that name.</p>';
+    };
+    inp.oninput = draw; draw();
+    delegate(el, {
+      pick: (b) => {
+        const it = newItem(get()[key], b.dataset.id, null);
+        update((s) => { s[key]?.items.push(it); });
+        close(); rerender();
+        document.querySelector('#app section.ex:last-of-type')?.scrollIntoView({ block: 'center' });
+      },
+    });
+  });
+}
+
+function openSwap(key, ii, rerender) {
+  const a = get()[key];
   const it = a.items[ii];
   const cur = exById(it.ex);
-  const slotEx = sessionDays(a)[a.dayIdx].slots[it.slot].ex;
-  const opts = [...new Set([slotEx, ...exById(slotEx).swaps, ...cur.swaps])].filter((x) => x !== it.ex);
-  sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">Pick a knee/foot-friendly alternative. Your choice sticks for this slot until you change it.</p>
-    ${opts.map((id) => { const e = exById(id); return `<button class="entry" data-act="pick" data-id="${id}"><img src="${e.imgs[0]}" alt="" loading="lazy"><span>${esc(e.name)} ${e.kind === 'cardio' ? impactTag(e) : exChip(e)}<small class="muted">${esc(equipLabel(e))} · ${esc(e.note)}</small></span><span>›</span></button>`; }).join('')}`,
+  const planned = it.slot == null ? null : sessionDays(a)[a.dayIdx]?.slots[it.slot]?.ex;
+  const opts = [...new Set([planned, ...(planned ? exById(planned).swaps : []), ...cur.swaps])].filter((x) => x && x !== it.ex);
+  const doneN = it.cardio ? +it.done : it.sets.filter((x) => x.done).length;
+  sheet(`<h2>Swap ${esc(cur.name)}</h2><p class="small muted">${doneN ? 'What you already finished stays. The new exercise is added below it for the rest.' : 'Pick an alternative that suits your joints or a free machine.'}${key === 'active' && it.slot != null ? ' Your choice sticks for this spot in the plan until you change it.' : ''}</p>
+    ${opts.map((id) => exRow(exById(id))).join('') || '<p class="muted small">No alternatives listed. Use Remove and Add an exercise instead.</p>'}`,
   (el, close) => delegate(el, {
     pick: (b) => {
       const id = b.dataset.id;
+      const left = it.cardio ? null : it.sets.length - doneN;
+      const next = newItem(a, id, it.slot, it.cardio ? null : Math.max(1, left));
       update((s) => {
-        const x = s.active.items[ii];
-        x.ex = id;
-        if (!x.cardio) x.sets = x.sets.map(() => ({ w: '', reps: '', done: false }));
-        s.swaps[swapKey(sessionStyle(a), a.days, a.dayIdx, x.slot)] = id;
+        const x = s[key].items[ii];
+        if (doneN) {
+          if (!x.cardio) x.sets = x.sets.filter((y) => y.done);
+          s[key].items.splice(ii + 1, 0, next);
+        } else s[key].items[ii] = next;
+        if (key === 'active' && it.slot != null) s.swaps[swapKey(sessionStyle(a), a.days, a.dayIdx, it.slot)] = id;
       });
       close(); rerender();
     },
   }));
 }
 
+const countDone = (a) => a.items.reduce((n, it) => n + (it.cardio ? (it.done ? 1 : 0) : it.sets.filter((s) => s.done).length), 0);
+const cleanItems = (items) => items.map((it) => (it.cardio ? it : { ...it, sets: it.sets.map((x) => ({ w: +x.w || 0, reps: +x.reps || 0, done: x.done })) }));
+
+function saveEdit() {
+  const a = get().edit;
+  if (!countDone(a)) return toast('Tick ✓ on at least one set first.');
+  update((s) => {
+    const { isNew, ...x } = s.edit;
+    // The date can change, so the finish time moves with it (a missed workout gets noon).
+    const time = isNew || !x.finished ? 'T12:00:00.000Z' : x.finished.slice(10);
+    const rec = { ...x, items: cleanItems(x.items), finished: x.date + time };
+    s.sessions = [...s.sessions.filter((y) => y.id !== rec.id), rec].sort(sessionOrder);
+    const newest = !s.sessions.some((y) => y.id !== rec.id && y.kind !== 'cardio' && y.date >= rec.date);
+    if (isNew && newest && rec.dayIdx != null) s.program.next = (rec.dayIdx + 1) % days().length;
+    s.edit = null;
+  });
+  toast(a.isNew ? 'Past workout added.' : 'Workout updated.');
+  location.hash = '#/train';
+}
+
 function finish() {
   const a = get().active;
-  const doneSets = a.items.reduce((n, it) => n + (it.cardio ? (it.done ? 1 : 0) : it.sets.filter((s) => s.done).length), 0);
-  if (!doneSets && !confirm('No sets marked done. Save anyway?')) return;
+  if (!countDone(a) && !confirm('No sets marked done. Save anyway?')) return;
+  stopRest();
   // personal bests (estimated 1RM) for the toast
   const bests = [];
-  for (const it of a.items) {
-    if (it.cardio) continue;
-    const now = Math.max(0, ...it.sets.filter((s) => s.done).map((s) => epley(+s.w || 0, +s.reps || 0)));
-    const prev = Math.max(0, ...get().sessions.flatMap((s) => s.items.filter((x) => x.ex === it.ex && !x.cardio).flatMap((x) => x.sets.filter((y) => y.done).map((y) => epley(+y.w || 0, +y.reps || 0)))));
-    if (now > 0 && prev > 0 && now > prev) bests.push(exById(it.ex).name);
+  for (const id of new Set(a.items.filter((it) => !it.cardio).map((it) => it.ex))) {
+    const best = (items) => Math.max(0, ...items.filter((x) => x.ex === id && !x.cardio).flatMap((x) => x.sets.filter((y) => y.done).map((y) => epley(+y.w || 0, +y.reps || 0))));
+    const now = best(a.items), prev = best(get().sessions.flatMap((s) => s.items));
+    if (now > 0 && prev > 0 && now > prev) bests.push(exById(id)?.name || id);
   }
   const xpBefore = rpgOn() ? rpgState().total : 0;
   update((s) => {
-    const items = s.active.items.map((it) => (it.cardio ? it : { ...it, sets: it.sets.map((x) => ({ w: +x.w || 0, reps: +x.reps || 0, done: x.done })) }));
-    s.sessions.push({ ...s.active, items, finished: new Date().toISOString() });
+    const x = s.active;
+    s.sessions = [...s.sessions, { ...x, items: cleanItems(x.items), finished: new Date().toISOString() }].sort(sessionOrder);
     // Only advance the plan if this workout came from the current plan.
-    if (sessionStyle(s.active) === styleOf(s.program.style) && s.active.days === s.program.days) s.program.next = (s.active.dayIdx + 1) % sessionDays(s.active).length;
+    if (sessionStyle(x) === styleOf(s.program.style) && x.days === s.program.days) s.program.next = (x.dayIdx + 1) % sessionDays(x).length;
     s.active = null;
   });
   const after = rpgOn() ? rpgState().total : 0;

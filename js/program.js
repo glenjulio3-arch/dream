@@ -33,7 +33,7 @@ export const PROGRAMS = {
 };
 
 // ---------- Machines first (default) ----------
-// Glen prefers machines over floor work and free weights. Built from equipment the club lists
+// The preferred style: machines over floor work and free weights. Built from equipment the club lists
 // (selectorized + plate-loaded machines, cables, Smith/racks); any machine it lacks can be swapped.
 const mUpperA = { name: 'Upper A', slots: [S('chest_press', 3, 8, 12), S('seated_row', 3, 8, 12), S('shoulder_press', 2, 8, 12), S('lat_pulldown', 3, 8, 12), S('cable_lateral', 2, 12, 15), S('pushdown', 2, 10, 15), S('machine_curl', 2, 10, 15)] };
 const mLowerA = { name: 'Lower A', slots: [S('leg_press', 3, 10, 15), S('seated_leg_curl', 3, 10, 15), S('hip_abduction', 3, 12, 15), S('seated_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 20)] };

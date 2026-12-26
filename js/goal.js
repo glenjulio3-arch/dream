@@ -1,6 +1,6 @@
 // "This week's target" and goal-date card (Today: compact, Progress: full).
 import { get } from './store.js';
-import { ymd, parseYmd, MAX_RATE_PCT, KCAL_PER_KG } from './calc.js';
+import { ymd, parseYmd, MAX_RATE_PCT } from './calc.js';
 import { weeklyRateKg, targets } from './targets.js';
 import { goalPlan, pctNeeded } from './goalcore.js';
 import { n1, bar } from './ui.js';
@@ -15,9 +15,12 @@ export function plan() {
   // When calories are held at resting energy (floor), the real deficit is smaller than the chosen rate.
   const tg = targets();
   let profile = st.profile;
-  if (tg?.floored) profile = { ...profile, ratePct: Math.max(0, ((tg.tdee - tg.kcal) * 7 / KCAL_PER_KG / tg.kg) * 100) };
-  return { ...goalPlan({ weights: st.weights, profile, today: ymd(), kgPerWeek: weeklyRateKg() }), floored: !!tg?.floored };
+  if (tg?.floored) profile = { ...profile, ratePct: tg.realPct };
+  return { ...goalPlan({ weights: st.weights, profile, today: ymd(), kgPerWeek: weeklyRateKg(), capPct: tg?.maxPct }), floored: !!tg?.floored };
 }
+
+// Why the fastest date is what it is: the 1% cap, or the calorie floor when that bites first.
+const capText = (g) => (g.capPct < MAX_RATE_PCT ? `${g.capPct.toFixed(2)}% a week, because calories never go below your resting energy` : `${MAX_RATE_PCT}%/week cap`);
 
 export function goalCard({ full = false } = {}) {
   const g = plan();
@@ -46,7 +49,7 @@ export function goalCard({ full = false } = {}) {
     <ul class="small goal-list">
       ${g.pct > 0 ? `<li>Plan: ${n1(g.pct)}% of your weight per week, so the weekly target shrinks as you get lighter (${n1(g.weekLoss)} kg now).${g.floored ? ' Calories are held at your resting energy, so the plan uses the smaller deficit that allows.' : ''}</li>` : ''}
       ${pace}
-      <li>Fastest the app allows (${MAX_RATE_PCT}%/week cap): about ${md(g.capDate)}.</li>
+      ${g.capDate ? `<li>Fastest the app allows (${capText(g)}): about ${md(g.capDate)}.</li>` : ''}
       ${g.nextMilestone ? `<li>Next checkpoint: <b>${g.nextMilestone.kg} kg</b> around ${md(g.nextMilestone.date)}.</li>` : ''}
     </ul>
     <div class="row gap wrap goal-what"><label class="inline small">Want ${g.goal} kg by <input type="month" class="goal-by" min="${ymd().slice(0, 7)}"></label></div>
@@ -69,8 +72,8 @@ export function mountGoal(root) {
     const need = pctNeeded(g.now, g.goal, ymd(), end);
     if (need == null) { out.textContent = 'Pick a month in the future.'; return; }
     const kgWk = (g.now * need) / 100;
-    out.textContent = need > MAX_RATE_PCT
-      ? `That needs ${n1(need)}% a week (${n1(kgWk)} kg/week now), above the ${MAX_RATE_PCT}% safety cap. The earliest the app will plan for is about ${md(g.capDate)}.`
+    out.textContent = need > g.capPct
+      ? `That needs ${n1(need)}% a week (${n1(kgWk)} kg/week now), more than the app allows (${capText(g)}).${g.capDate ? ` The earliest it will plan for is about ${md(g.capDate)}.` : ''}`
       : `That needs ${n1(need)}% a week (${n1(kgWk)} kg/week now). To plan for it, set "Weight loss per week" to ${n1(need)} under More › Profile.`;
   };
 }

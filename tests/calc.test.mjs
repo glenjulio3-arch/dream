@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
-import { mifflin, formulaTdee, computeTargets, trendSeries, slopePerDay, adaptiveTdee, suggestNext, nutrientsFor, addDays, daysBetween } from '../js/calc.js';
+import { mifflin, formulaTdee, computeTargets, trendSeries, slopePerDay, adaptiveTdee, checkinStep, suggestNext, nutrientsFor, addDays, daysBetween } from '../js/calc.js';
 import { PROGRAMS } from '../js/program.js';
 
 const glen = { sex: 'm', age: 27, heightCm: 173, goalKg: 75, activity: 1.55, ratePct: 0.7, proteinMin: 120 };
@@ -26,13 +26,23 @@ test('rate is capped at 1% and calories never go below resting energy', () => {
   assert.equal(t.ratePct, 1);
   assert.equal(t.kcal, Math.round(mifflin(glen, 110)));
   assert.ok(t.floored);
+  // the plan shown is the real one, not the rate asked for
+  const room = 2300 - t.kcal;
+  assert.equal(t.deficit, room);
+  assert.equal(t.lossKgWk, +((room * 7) / 7700).toFixed(2));
+  assert.equal(t.realPct, t.maxPct);
+  assert.ok(t.realPct < 0.25);
 });
 
 test('trend smooths and fills gaps', () => {
   const s = trendSeries([{ date: '2026-01-01', v: 110 }, { date: '2026-01-04', v: 108 }]);
   assert.equal(s.length, 4);
   assert.equal(s[1].trend, 110);
-  assert.equal(s[3].trend, 109.8);
+  assert.equal(s[3].trend, 109.46); // the reading counts for the 3 days it covers: 1 - 0.9^3 of the 2 kg gap
+  const daily = trendSeries([{ date: '2026-01-01', v: 110 }, { date: '2026-01-02', v: 108 }]);
+  assert.equal(daily[1].trend, 109.8);
+  const long = trendSeries([{ date: '2026-01-01', v: 110 }, { date: '2026-03-01', v: 100 }]);
+  assert.equal(long.at(-1).trend, +(110 - 10 * (1 - 0.9 ** 14)).toFixed(2)); // capped: one reading never takes over
 });
 
 test('slope needs 4 points over a week', () => {
@@ -52,6 +62,12 @@ test('adaptive TDEE from intake and weight change', () => {
   assert.equal(r.kgPerWeek, -0.7);
   const thin = adaptiveTdee({ dailyKcal: {}, weights, today, formula: 3179 });
   assert.equal(thin.ok, false);
+});
+
+test('check-in moves maintenance by at most 150 kcal', () => {
+  assert.deepEqual(checkinStep(2800, 3200), { next: 2950, limited: true });
+  assert.deepEqual(checkinStep(2800, 2400), { next: 2650, limited: true });
+  assert.deepEqual(checkinStep(2800, 2870), { next: 2870, limited: false });
 });
 
 test('double progression', () => {

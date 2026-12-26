@@ -1,7 +1,7 @@
-import { get, update, onChange, StorageFullError } from './store.js';
+import { get, update, onChange, onExternalChange, syncFromDisk, brokenData, StorageFullError } from './store.js';
 import { loadData } from './data.js';
 import { ymd, formulaTdee } from './calc.js';
-import { esc, toast, delegate } from './ui.js';
+import { esc, toast, delegate, closeSheets } from './ui.js';
 import { renderFood, totalsCard, openAdd, guessMeal, feedbackCard } from './food.js';
 import { renderTrain, renderSession, nextDayName, deloadDue, quickStart } from './train.js';
 import { renderGuides, renderGuide } from './guides.js';
@@ -19,9 +19,14 @@ import { startUpdates, updateBanner, updateActions } from './appupdate.js';
 import { renderPhotos } from './pphotos.js';
 import { pruneMealPhotos } from './photos.js';
 import { renderReminders, writeStatus } from './reminders.js';
+import { renderRecovery } from './recovery.js';
+import { renderMyFoods } from './myfoods.js';
+import { renderUsual } from './usual.js';
+import { keepAwake } from './resttimer.js';
 
 const root = document.getElementById('app');
 const nav = document.getElementById('nav');
+let ready = false; // data loaded
 
 function renderToday(_p, rerender) {
   const st = get();
@@ -38,14 +43,14 @@ function renderToday(_p, rerender) {
   weightWarnings().forEach((w) => banners.push(`<p class="card banner warn small">${esc(w)}</p>`));
   const html = `<header class="top"><h1>Today</h1><span class="muted small">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</span></header>
   ${banners.join('')}
-  ${rpgCard()}
-  ${totalsCard(today)}
-  ${feedbackCard(today, { compact: true })}
   <div class="quick">
     <button class="btn primary" data-act="log">＋ Log food</button>
     ${st.active ? '<a class="btn" href="#/session">▶ Continue workout</a>' : `<a class="btn" href="#/train">🏋 ${esc(nextDayName())}</a>`}
     <a class="btn ${loggedWeightToday ? 'ghost' : ''}" href="#/progress">⚖ ${loggedWeightToday ? 'Weighed ✓' : 'Log weight'}</a>
   </div>
+  ${rpgCard()}
+  ${totalsCard(today)}
+  ${feedbackCard(today, { compact: true })}
   ${diaryCard(today)}
   ${goalCard()}
   ${cardioCard()}
@@ -77,6 +82,8 @@ const ROUTES = {
   photos: renderPhotos,
   diary: renderDiary,
   reminders: renderReminders,
+  myfoods: renderMyFoods,
+  usual: renderUsual,
 };
 
 function parseHash() {
@@ -89,24 +96,62 @@ function parseHash() {
 }
 
 function render() {
+  shownDay = ymd();
+  try { draw(); } catch (e) {
+    if (e instanceof StorageFullError) { toast(e.message, 6000); return; }
+    console.error(e);
+    const view = renderRecovery(e);
+    root.innerHTML = view.html;
+    view.mount(root);
+  }
+}
+
+function draw() {
   document.documentElement.dataset.skin = get().skin || 'subtle';
   applyStyle();
   const { name, params } = parseHash();
   let view;
-  if (get().profile) recordTargets();
-  if (!get().profile) { view = renderOnboarding(); nav.hidden = true; }
+  if (get().profile) trySave(recordTargets);
+  if (brokenData()) { view = renderRecovery(); nav.hidden = true; }
+  else if (!get().profile) { view = renderOnboarding(); nav.hidden = true; }
   else { view = (ROUTES[name] || renderToday)(params, render); nav.hidden = false; }
   const y = window.scrollY;
   root.innerHTML = view.html;
   view.mount?.(root);
-  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', diary: 'today', review: 'progress', photos: 'progress', reminders: 'more' }[name] || name;
+  keepAwake(name === 'session' && !params.edit);
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', diary: 'today', review: 'progress', photos: 'progress', reminders: 'more', myfoods: 'food', usual: 'food' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
-  if (get().profile) checkLevelUp();
+  if (get().profile) trySave(checkLevelUp);
 }
 
-window.addEventListener('hashchange', render);
+// Background saves must not stop the screen from drawing when storage is full.
+function trySave(fn) {
+  try { fn(); } catch (e) { if (!(e instanceof StorageFullError)) throw e; toast(e.message, 6000); }
+}
+
+window.addEventListener('hashchange', () => { closeSheets(); render(); });
+
+// The app can stay open in the background overnight: redraw when the day changes, so food never lands on yesterday.
+let shownDay = ymd();
+let hiddenAt = 0;
+const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+const sheetOpen = () => !!document.querySelector('.sheet-wrap');
+const refresh = (resumed) => {
+  if (!ready) return;
+  const newDay = ymd() !== shownDay;
+  const synced = syncFromDisk();
+  if (newDay) writeStatus();
+  if (newDay && resumed) { closeSheets(); render(); return; } // an open sheet still points at the old day
+  // Meal suggestions and food notes depend on the hour, so redraw after a long pause too.
+  const stale = resumed && Date.now() - hiddenAt > 3600000 && ['today', 'food'].includes(parseHash().name);
+  if ((newDay || synced || stale) && !sheetOpen() && !typing()) render();
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else refresh(true); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(true); });
+setInterval(() => { if (!document.hidden) refresh(false); }, 60000);
+onExternalChange(() => { if (ready && !sheetOpen() && !typing()) render(); });
 window.addEventListener('error', (e) => { if (e.error instanceof StorageFullError) toast(e.error.message, 6000); });
 window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof StorageFullError) toast(e.reason.message, 6000); });
 
@@ -123,10 +168,11 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
     const to = { log: '#/food?add=1', weight: '#/progress?focus=1' }[sc] || '#/today';
     history.replaceState(null, '', location.pathname + to);
   }
+  ready = true;
   render();
   pruneMealPhotos();
   writeStatus(); onChange(() => writeStatus());
   if (sc === 'workout' && get().profile) quickStart();
   // Redraw Today to show the update banner, unless a sheet is open.
-  startUpdates(() => { if (parseHash().name === 'today' && !document.querySelector('.sheet-wrap')) render(); }).catch((e) => console.warn('service worker', e));
+  startUpdates(() => { if (parseHash().name === 'today' && !sheetOpen()) render(); }).catch((e) => console.warn('service worker', e));
 })();

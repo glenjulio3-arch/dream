@@ -3,6 +3,7 @@ import { exercises, exById } from './data.js';
 import { esc, delegate, toast } from './ui.js';
 import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
 import { impactTag } from './cardio.js';
+import { exNoteHtml, editExNote } from './train.js';
 
 // Channels approved in step 1. Videos are only ever played through YouTube's own embed player.
 export const CHANNELS = [
@@ -35,6 +36,7 @@ export function renderGuide({ id }, rerender) {
   const vid = get().videos[id];
   const html = `<header class="top"><button class="icon" data-act="back">‹</button><h1>${esc(e.name)}</h1><span></span></header>
   ${e.gymImg ? `<div class="card gym-pic"><img src="${e.gymImg}" alt="${esc(e.name)} at your gym"><p class="small muted">📸 The one at your gym (your photo)${e.stack ? ` · pin stack ${e.stack[0]}-${e.stack[e.stack.length - 1]} kg` : ''}</p></div>` : ''}
+  ${e.kind === 'cardio' ? '' : `<div class="card">${exNoteHtml(id)}</div>`}
   <div class="card guide-imgs">${e.imgs.map((src, i) => `<img src="${src}" alt="${esc(e.name)} position ${i + 1}" class="${i ? 'b' : 'a'}">`).join('')}</div>
   <div class="card"><h2>Where to find it</h2><p><i class="gchip g-${exGroup(e)}">${EX_GROUPS[exGroup(e)].label}</i> ${e.kind === 'cardio' ? impactTag(e) : ''} ${esc(equipLabel(e))}</p><p>${esc(LOOK_FOR[e.id] || '')}</p></div>
   ${e.keys?.length ? `<div class="card"><h2>Key points</h2><ul class="tips do">${e.keys.map((k) => `<li>${esc(k)}</li>`).join('')}</ul><h2>Common mistakes</h2><ul class="tips dont">${e.mistakes.map((k) => `<li>${esc(k)}</li>`).join('')}</ul><p class="small muted">Common coaching cues written by the app; a trainer or your physio can check them for you.</p></div>` : ''}
@@ -50,6 +52,7 @@ export function renderGuide({ id }, rerender) {
   ${e.swaps.length ? `<div class="card"><h2>Alternatives</h2>${e.swaps.map((s) => `<a class="entry" href="#/guide/${s}"><span>${esc(exById(s).name)}</span><span>›</span></a>`).join('')}</div>` : ''}`;
   const mount = (root) => delegate(root, {
     back: () => history.back(),
+    exnote: () => editExNote(id, rerender),
     setvid: () => {
       const v = parseYouTubeId(root.querySelector('.vid').value);
       if (!v) return toast("That doesn't look like a YouTube link.");
