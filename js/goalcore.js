@@ -29,7 +29,8 @@ const trendOn = (series, d) => {
 };
 
 // weights: [{date, v}], profile: {goalKg, ratePct, startKg}, kgPerWeek: recent slope (or null)
-export function goalPlan({ weights, profile, today, kgPerWeek = null }) {
+// capPct: the fastest rate the calorie floor allows (0 = none)
+export function goalPlan({ weights, profile, today, kgPerWeek = null, capPct = MAX_RATE_PCT }) {
   const goal = profile?.goalKg;
   const series = trendSeries(weights || [], today);
   const now = series.length ? series[series.length - 1].trend : profile?.startKg;
@@ -45,8 +46,8 @@ export function goalPlan({ weights, profile, today, kgPerWeek = null }) {
   const reached = now <= goal;
   const planWeeks = pct > 0 ? weeksAtPct(now, goal, pct) : null; // rate 0 = maintenance: no plan date
   const planDate = planWeeks == null ? null : addDays(today, Math.round(planWeeks * 7));
-  const capWeeks = weeksAtPct(now, goal, MAX_RATE_PCT);
-  const capDate = addDays(today, Math.round(capWeeks * 7));
+  const capWeeks = capPct > 0 ? weeksAtPct(now, goal, capPct) : null;
+  const capDate = capWeeks == null ? null : addDays(today, Math.round(capWeeks * 7));
   const paceWeeks = kgPerWeek == null ? null : weeksAtKg(now, goal, kgPerWeek);
   const paceDate = paceWeeks == null ? null : addDays(today, Math.round(paceWeeks * 7));
   // Next round-number checkpoint (every 5 kg) on the planned curve.
@@ -55,7 +56,7 @@ export function goalPlan({ weights, profile, today, kgPerWeek = null }) {
   return {
     now: +now.toFixed(1), goal, pct, mon, sun, startTrend: +startTrend.toFixed(1), weekLoss, weekTarget, weekSoFar,
     reached, toGo: +(now - goal).toFixed(1),
-    planWeeks: planWeeks == null ? null : +planWeeks.toFixed(1), planDate, capWeeks: +capWeeks.toFixed(1), capDate,
+    planWeeks: planWeeks == null ? null : +planWeeks.toFixed(1), planDate, capPct, capWeeks: capWeeks == null ? null : +capWeeks.toFixed(1), capDate,
     kgPerWeek, paceWeeks: paceWeeks == null ? null : +paceWeeks.toFixed(1), paceDate,
     nextMilestone,
   };

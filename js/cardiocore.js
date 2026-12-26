@@ -1,6 +1,6 @@
 // Weekly cardio goal. Pure (tests/cardio.test.mjs).
 // WHO 2020 adult guidance: 150-300 min/week of moderate-intensity aerobic activity. Default goal is
-// 150 min (Glen already does ~35 min sessions). The ramp fields (from/to/weeks) allow a build-up plan.
+// 150 min. The ramp fields (from/to/weeks) allow a build-up plan.
 import { addDays, daysBetween } from './calc.js';
 
 export const CARDIO_DEFAULT = { from: 150, to: 150, weeks: 1 };

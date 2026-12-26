@@ -1,7 +1,7 @@
-import { get, update, requestPersistence } from './store.js';
+import { get, update, requestPersistence, hasUndoRestore } from './store.js';
 import { ymd } from './calc.js';
 import { esc, field, delegate, toast, buzz, sheet } from './ui.js';
-import { shareBackup, downloadBackup, importBackup } from './backup.js';
+import { shareBackup, downloadBackup, importBackup, undoLastRestore } from './backup.js';
 import { appVersion, checkUpdate, updateActions } from './appupdate.js';
 import { targetsCard, targetsActions } from './progress.js';
 
@@ -81,7 +81,7 @@ export function renderMore(_p, rerender) {
   <section class="card"><h2>Backup</h2>
     <p class="small">Your data lives only on this phone. Clearing Chrome's site data or losing the phone erases it, so keep a copy somewhere else (e.g. Google Drive).</p>
     <p class="small muted">Last backup: ${st.lastBackup ? new Date(st.lastBackup).toLocaleString('en-GB') : 'never'}</p>
-    <div class="row gap wrap"><button class="btn primary" data-act="share">Back up now (share)</button><button class="btn" data-act="download">Download file</button><button class="btn ghost" data-act="restore">Restore…</button></div>
+    <div class="row gap wrap"><button class="btn primary" data-act="share">Back up now (share)</button><button class="btn" data-act="download">Download file</button><button class="btn ghost" data-act="restore">Restore…</button>${hasUndoRestore() ? '<button class="btn ghost" data-act="undorestore">Undo last restore</button>' : ''}</div>
     <input type="file" accept="application/json,.json" class="hidden" id="restore">
     <p class="small muted" id="persist">Checking storage protection…</p>
   </section>
@@ -100,14 +100,15 @@ export function renderMore(_p, rerender) {
   </section>
   <section class="card"><h2>About &amp; sources</h2>
     <ul class="small sources">
-      <li>Calories: Mifflin-St Jeor equation (Mifflin 1990), activity factor, 7,700 kcal per kg (estimate). Recalculated from your own trend every 2 weeks.</li>
+      <li>Calories: Mifflin-St Jeor equation (Mifflin 1990), activity factor, 7,700 kcal per kg (estimate). Checked against your own trend every 2 weeks (first after 3), at most ±150 kcal at a time, using fully logged days only.</li>
       <li>Loss rate default 0.7%/week, cap 1% (Garthe 2011). Protein from 1.6 g/kg of goal weight (Morton 2018).</li>
-      <li>Foods: dishes tagged "TKPI" use Tabel Komposisi Pangan Indonesia 2017 values (Kemenkes RI). Dishes tagged "est." are typical-recipe estimates: treat them as rough. Household portion grams are estimates you can edit.</li>
+      <li>Foods: dishes tagged "TKPI" use Tabel Komposisi Pangan Indonesia 2017 values (Kemenkes RI). Dishes tagged "est." are typical-recipe estimates: treat them as rough. Household portion grams are estimates you can edit; weigh yours under Food › My foods › Usual foods.</li>
+      <li>The "realistically" calorie range is a rough guide, not a measurement: it assumes ±20% for estimated foods, ±10% for official tables, ±5% for labels, and ±15% for portions that weren't weighed.</li>
       <li>Barcodes: Open Food Facts (data © Open Food Facts contributors, ODbL). Scanned products are saved on this phone.</li>
       <li>Exercise pictures and steps: free-exercise-db (Unlicense, public domain).</li>
       <li>Game layer: XP for logging, protein, workouts and new bests; weekly streaks with shields; no penalties and no reward for eating less. Inspired by habit-RPG apps such as Habitica, and by research showing broken streaks demotivate (Silverman &amp; Barasch, Journal of Consumer Research).</li>
       <li>Food feedback: fixed rules on your own targets (protein minimum, ±10% calories, resting-energy floor, fat share, sweet drinks). No AI.</li>
-      <li>Training: double progression, deload every 5 weeks. Not medical advice; follow your physio.</li>
+      <li>Training: double progression, a lighter week after 5 trained weeks, and lighter weights after time off (10% after 2 weeks, 20% after 4: a common rule of thumb, not a study result). Not medical advice; follow your physio.</li>
     </ul>
   </section>`;
   const mount = (root) => {
@@ -138,6 +139,7 @@ export function renderMore(_p, rerender) {
       share: async () => { await shareBackup(); rerender(); },
       download: () => { downloadBackup(); rerender(); },
       restore: () => fi.click(),
+      undorestore: () => undoLastRestore(),
       rpg: () => { update((s) => { s.rpg.off = !s.rpg.off; }); rerender(); },
       buzztest: () => {
         const r = buzz('promo', { force: true });

@@ -33,8 +33,8 @@ const trendAt = (series, d) => {
   return v;
 };
 
-// st: app state. ws: Monday 'YYYY-MM-DD'. targetFor(date) -> {kcal, protein}. lossKgWk: planned loss per week.
-export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null, foodById = null } = {}) {
+// isFull(date): was that day fully logged (js/daycore.js)? st: app state. ws: Monday 'YYYY-MM-DD'. targetFor(date) -> {kcal, protein}. lossKgWk: planned loss per week.
+export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null, foodById = null, isFull = null, waterUntil = null } = {}) {
   const we = addDays(ws, 6);
   const days = DOW.map((name, i) => {
     const date = addDays(ws, i);
@@ -42,7 +42,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
     const t = sumEntries(entries);
     const meals = new Set(entries.map((e) => e.meal)).size;
     const tg = targetFor(date);
-    return { date, name, entries, ...t, meals, full: meals >= 2, future: date > today, target: tg };
+    return { date, name, entries, ...t, meals, full: isFull ? isFull(date) : meals >= 2, future: date > today, target: tg };
   });
   const full = days.filter((d) => d.full);
   const avg = (k) => (full.length ? Math.round(full.reduce((a, d) => a + d[k], 0) / full.length) : null);
@@ -88,7 +88,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
     ws, we, days, logged: full.length, avgKcal: avg('kcal'), avgP: avg('p'), avgC: avg('c'), avgF: avg('f'),
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
     workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal: restAdjusted(workoutGoal, rest), cardioMin, cardioGoal: restAdjustedMinutes(planCardio, rest), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
-    complete: we < today,
+    complete: we < today, early: !!waterUntil && we < waterUntil,
     flagged: foodById ? flaggedSummary(days.filter((d) => !d.future).flatMap((d) => d.entries), foodById) : null,
   };
   out.suggestions = suggestions(out, today);
@@ -98,7 +98,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
 export function suggestions(w, today = ymd()) {
   const s = [];
   const add = (tone, text) => s.push({ tone, text });
-  if (w.logged < 4) add('tip', `Only ${w.logged} day${w.logged === 1 ? '' : 's'} had 2+ meals logged, so the averages below are rough. Aim for 5+ logged days; rough logs still count.`);
+  if (w.logged < 4) add('tip', `Only ${w.logged} day${w.logged === 1 ? '' : 's'} looked fully logged, so the averages below are rough. Aim for 5+ logged days; rough logs still count, and "Done logging" on the Food screen marks a day complete.`);
   else {
     const diff = w.avgKcal - w.tgKcal;
     if (diff > w.tgKcal * 0.1) add('warn', `Average ${w.avgKcal} kcal is ${diff} above target. Find the one or two habits adding the most (drinks, fried snacks, sauces, late snacks) and trim those first.`);
@@ -117,7 +117,8 @@ export function suggestions(w, today = ymd()) {
   if (w.weighIns < 3) add('tip', `${w.weighIns} weigh-in${w.weighIns === 1 ? '' : 's'} this week. 3+ mornings make the trend reliable.`);
   else if (w.change != null && w.endKg) {
     const pct = (-w.change / w.endKg) * 100;
-    if (pct > 1) add('warn', `Trend dropped ${(-w.change).toFixed(1)} kg (${pct.toFixed(1)}% of body weight), faster than the 1%/week cap. Add about 150-200 kcal (mostly carbs around training) to protect muscle.`);
+    if (pct > 1 && w.early) add('tip', `Trend dropped ${(-w.change).toFixed(1)} kg. In the first weeks most of that is water, so don't change your calories because of it.`);
+    else if (pct > 1) add('warn', `Trend dropped ${(-w.change).toFixed(1)} kg (${pct.toFixed(1)}% of body weight), faster than the 1%/week cap. Add about 150-200 kcal (mostly carbs around training) to protect muscle.`);
     else if (w.change >= 0 && w.logged >= 4 && w.avgKcal <= w.tgKcal * 1.05) add('tip', `Trend didn't drop this week while intake was on plan. One flat week is often water (salt, hard training, sleep). If it is flat again next week, first check for unlogged items (drinks, cooking oil, sauces) before eating less.`);
     else if (w.change < 0) add('good', `Trend down ${(-w.change).toFixed(1)} kg${w.lossKgWk ? ` (plan: about ${w.lossKgWk} kg/week)` : ''}.`);
   }

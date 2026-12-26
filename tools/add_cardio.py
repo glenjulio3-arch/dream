@@ -10,7 +10,7 @@ RAW = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises
 # id, name, fedb id (or None), impact, equipment, note, yt search
 NEW = [
     ('rower', 'Rowing machine', 'Rowing_Stationary', 'low', 'machine', 'No impact on heels. Push with the legs first; keep knees in line with the feet. If deep knee bend hurts, shorten the slide (stop the seat earlier).', 'rowing machine technique'),
-    ('incline_walk', 'Treadmill incline walk', 'Walking_Treadmill', 'low', 'machine', 'Walk, don\'t run: low impact. Start at 3-6% incline and a pace you can talk at. Plantar fasciitis: stop if the heel sharpens; supportive shoes.', 'incline treadmill walk'),
+    ('incline_walk', 'Treadmill incline walk', 'Walking_Treadmill', 'low', 'machine', 'Walk, don\'t run: low impact. Start at 3-6% incline and a pace you can talk at. Heel pain: stop if the heel sharpens; supportive shoes.', 'incline treadmill walk'),
     ('stair_climber', 'Stair climber', 'Stairmaster', 'low', 'machine', 'Low impact but hard work for knees: short steps, whole foot on the pedal, slow speed to start. Hold the rails lightly, don\'t lean on them.', 'stair climber technique'),
     ('arm_bike', 'Arm bike (upper-body ergometer)', None, 'low', 'machine', 'Zero load on knees and heels: good on flare-up days. Sit tall, steady circles, moderate resistance.', 'arm ergometer'),
     ('air_bike', 'Air bike (fan bike)', 'Fan_Bike', 'low', 'machine', 'Arms and legs together, no impact. The harder you push, the harder it gets: easy to overdo, so keep it conversational.', 'air bike'),
@@ -19,9 +19,9 @@ NEW = [
     ('outdoor_walk', 'Brisk walk (outdoors)', 'Trail_Running_Walking', 'low', 'body only', 'Brisk pace you can talk at. Flat routes and cushioned shoes are easiest on the heels; avoid long downhills if knees complain.', 'brisk walking technique'),
     ('cycling', 'Cycling (outdoors)', 'Bicycling', 'low', 'other', 'Same knee rule as the gym bike: seat high enough for a slight knee bend at the bottom.', 'bike fit saddle height'),
     ('step_mill', 'Step mill (moving stairs)', 'Step_Mill', 'high', 'machine', 'Much harder than the stair climber and more knee load. Build up to it.', 'stepmill'),
-    ('treadmill_jog', 'Treadmill jog', 'Jogging_Treadmill', 'high', 'machine', 'HIGHER IMPACT: hard on plantar fasciitis and knees. Only short bouts once walking is pain-free; physio check first.', 'treadmill jogging form'),
+    ('treadmill_jog', 'Treadmill jog', 'Jogging_Treadmill', 'high', 'machine', 'HIGHER IMPACT: hard on heels and knees. Only short bouts once walking is pain-free; physio check first.', 'treadmill jogging form'),
     ('treadmill_run', 'Treadmill run', 'Running_Treadmill', 'high', 'machine', 'HIGH IMPACT: the riskiest option for heels and knees. Not recommended for now.', 'running form'),
-    ('jump_rope', 'Jump rope', 'Rope_Jumping', 'high', 'other', 'HIGH IMPACT: lots of landings on the forefoot and heel. Not recommended with plantar fasciitis.', 'jump rope beginner'),
+    ('jump_rope', 'Jump rope', 'Rope_Jumping', 'high', 'other', 'HIGH IMPACT: lots of landings on the forefoot and heel. Not recommended with heel pain.', 'jump rope beginner'),
 ]
 
 ex = json.load(open('data/exercises.json'))

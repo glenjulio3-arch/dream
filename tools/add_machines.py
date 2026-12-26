@@ -1,4 +1,4 @@
-"""Adds machine and cable exercises (Glen prefers machines over floor/free-weight work) to data/exercises.json,
+"""Adds machine and cable exercises to data/exercises.json,
 with free-exercise-db (Unlicense) pictures. Also marks timed holds (plank) and adds machine options to swap lists.
 Run once from the repo root: python3 tools/add_machines.py /path/to/free-exercise-db/dist/exercises.json
 Key points / mistakes are common, widely taught cues written for the app (not individually sourced)."""

@@ -77,10 +77,10 @@ export function dayFeedback({ entries = [], target, floor = 0, isToday = false, 
 
 /**
  * days: [{date, kcal, p, meals}] for the 7 days before today. target: {kcal, protein}.
- * Uses only days with 2+ meals logged.
+ * Uses only fully logged days (d.full from js/daycore.js; without it, 2+ meals).
  */
 export function weekFeedback(days, target) {
-  const full = days.filter((d) => d.meals >= 2);
+  const full = days.filter((d) => d.full ?? d.meals >= 2);
   if (!target || full.length < 3) return null;
   const avg = full.reduce((a, d) => a + d.kcal, 0) / full.length;
   const pDays = full.filter((d) => d.p >= target.protein).length;
@@ -89,5 +89,5 @@ export function weekFeedback(days, target) {
   if (diff > target.kcal * 0.1) { tone = 'warn'; text = `Last 7 days averaged ${r0(avg)} kcal, ${r0(diff)} above target. Look for the one or two habits that add most (drinks, gorengan, late snacks).`; }
   else if (diff < -target.kcal * 0.15) { tone = 'tip'; text = `Last 7 days averaged ${r0(avg)} kcal, ${r0(-diff)} below target. Eating this much less than planned usually backfires; eat up to target.`; }
   else text = `Last 7 days averaged ${r0(avg)} kcal (target ${target.kcal}). Right where it should be.`;
-  return { tone, text, protein: `Protein minimum hit on ${pDays} of ${full.length} logged days.`, logged: full.length };
+  return { tone, text, protein: `Protein minimum hit on ${pDays} of ${full.length} fully logged days.`, logged: full.length };
 }

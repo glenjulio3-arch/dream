@@ -379,7 +379,7 @@ ul.tips li { position: relative; padding-left: 22px; margin: 4px 0; line-height:
 ul.tips.do li::before { content: "✓"; position: absolute; left: 2px; color: var(--t-light); font-weight: 700; }
 ul.tips.dont li::before { content: "✕"; position: absolute; left: 2px; color: var(--bad); font-weight: 700; }
 .guide-imgs img:only-child { grid-column: 1 / -1; }
-/* Photo of the actual machine at Glen's gym (when he's sent one) */
+/* Photo of the actual machine at your gym (when there is one) */
 a.gym-pic { display: block; margin: 8px 0 4px; text-decoration: none; }
 a.gym-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 50% 45%; border-radius: 8px; display: block; }
 .card.gym-pic img { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; display: block; }
@@ -391,3 +391,18 @@ a.gym-pic img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-posi
 .diary-e + .btn { margin-top: 10px; }
 .dr { color: var(--acc); }
 .diarypdf { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; } label:has(> .diarypdf) { margin: 10px 0; }
+
+/* Audit batch: recovery, usual foods, rest timer, notes */
+.stack { display: grid; gap: 10px; }
+.range { margin: 10px 0 0; }
+.loose { margin: 4px 0 8px; }
+.done-day .btn { width: 100%; }
+.myfood .entry { border: 0; }
+.usenow .btn { margin-top: 6px; }
+.ex-note { display: block; width: 100%; text-align: left; background: none; border: 0; color: var(--text); font: inherit; font-size: .9rem; padding: 6px 0; }
+.ex-note.empty { color: var(--muted); }
+.rest-bar { position: fixed; left: 8px; right: 8px; bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom)); z-index: 40; display: flex; align-items: center; gap: 8px; background: var(--card); border: 1px solid var(--acc); border-radius: 12px; padding: 8px 12px; box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+.rest-bar span { flex: 1; } .rest-bar b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.resting #app { padding-bottom: calc(var(--nav) + 90px); }
+.resting .toast { bottom: calc(var(--nav) + 76px + env(safe-area-inset-bottom)); }
+.picks .chip { white-space: normal; text-align: left; max-width: 100%; }

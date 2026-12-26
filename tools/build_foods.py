@@ -119,6 +119,8 @@ def tkpi(path, skip_codes):
         raw = x['Tipe Bahan'].startswith('Mentah')
         u, g = TKPI_UNITS.get(x['Kategori'], ('porsi', 100))
         name = re.sub(r'\s+', ' ', x['Nama']).strip()
+        if x['Kategori'] == 'Susu' and 'bubuk' in name.lower():
+            u, g = 'sendok makan', 8  # powder is spooned, not poured (estimate)
         out.append({
             'id': 'tkpi_' + code.lower(), 'name': name, 'aka': x['Kategori'].lower(),
             'cui': 'BASIC' if raw else 'ID',

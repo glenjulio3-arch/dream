@@ -1,9 +1,9 @@
 // Weekly review screen (#/review) and the "Export for AI review" PDF.
 import { get, update } from './store.js';
 import { addDays, parseYmd, ymd } from './calc.js';
-import { targets } from './targets.js';
+import { targets, dayFull, firstCheckin } from './targets.js';
 import { targetFor } from './rpg.js';
-import { weeklyGoal } from './rpgcore.js';
+import { weeklyGoal, planDaysFor } from './rpgcore.js';
 import { exById, foodById } from './data.js';
 import { esc, n0, n1, delegate, toast } from './ui.js';
 import { MEALS } from './food.js';
@@ -25,11 +25,11 @@ async function stats(ws) {
   const prog = all.filter((p) => p.kind === 'progress').map((p) => p.date).sort();
   return {
     w: weekStats(st, ws, {
-      today: ymd(), targetFor, lossKgWk: targets()?.lossKgWk, workoutGoal: weeklyGoal(st.program?.days).workouts,
+      today: ymd(), targetFor, lossKgWk: targets()?.lossKgWk, workoutGoal: weeklyGoal(planDaysFor(st, ws)).workouts,
       mealPhotos: meal.length, lastProgressPhoto: prog[prog.length - 1] || null,
       stalled: stalledLifts(st.sessions, ymd()).map((id) => exById(id)?.name || id),
-      foodById,
-      weightFlat: targets() ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal }) : null,
+      foodById, isFull: dayFull, waterUntil: firstCheckin(),
+      weightFlat: targets() ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal, isFull: dayFull }) : null,
     }),
     photos: meal,
   };
@@ -107,7 +107,7 @@ function reviewHtml(w) {
       <tr><td>P</td>${w.days.map((d) => `<td class="${d.entries.length && d.p >= d.target.protein ? 'ok' : 'muted'}">${d.entries.length ? d.p : '·'}</td>`).join('')}</tr>
     </table>
     ${w.flagged && w.flagged.top.length ? `<h3 class="small">Flagged foods this week</h3><ul class="flaglist small">${w.flagged.top.map((x) => `<li><span class="flag ${x.level}">${FLAG_LABEL[x.level]}</span> ${esc(x.name)}: ${x.count}x, ${n0(x.kcal)} kcal<br><span class="muted">Swap: ${esc(x.swap)}</span></li>`).join('')}</ul>` : ''}
-    <p class="small muted">Averages use days with 2+ meals logged. kcal: green = near target, orange = well over or under. Protein: green = minimum hit.</p>
+    <p class="small muted">Averages use fully logged days. kcal: green = near target, orange = well over or under. Protein: green = minimum hit.</p>
   </section>
   <section class="card"><h2>Body</h2>
     <div class="stats">${tile(w.endKg == null ? '–' : n1(w.endKg), 'trend kg')}${tile(sign(w.change), `kg this week${w.lossKgWk ? ` (plan −${w.lossKgWk})` : ''}`)}${tile(w.waistChange == null ? (w.waistNow ? n1(w.waistNow.v) : '–') : sign(w.waistChange), w.waistChange == null ? 'waist cm' : 'waist cm change')}</div>
@@ -169,7 +169,7 @@ export async function buildWeekPdf(ws) {
   h2('Daily targets');
   para(`${tg?.kcal ?? '?'} kcal, protein at least ${tg?.protein ?? '?'} g (up to ${tg?.proteinMax ?? '?'} g), carbs about ${tg?.carbs ?? '?'} g, fat about ${tg?.fat ?? '?'} g. Maintenance estimate ${tg?.tdee ?? '?'} kcal.`);
   h2('This week (from my log)');
-  para(`${w.logged} of 7 days logged with 2+ meals. Average ${w.avgKcal ?? '?'} kcal, protein ${w.avgP ?? '?'} g, carbs ${w.avgC ?? '?'} g, fat ${w.avgF ?? '?'} g. Workouts ${w.workouts}/${w.workoutGoal}, cardio ${w.cardioMin}${w.cardioGoal ? `/${w.cardioGoal}` : ''} min. ${w.mealPhotos} meal photos.`);
+  para(`${w.logged} of 7 days fully logged. Average ${w.avgKcal ?? '?'} kcal, protein ${w.avgP ?? '?'} g, carbs ${w.avgC ?? '?'} g, fat ${w.avgF ?? '?'} g. Workouts ${w.workouts}/${w.workoutGoal}, cardio ${w.cardioMin}${w.cardioGoal ? `/${w.cardioGoal}` : ''} min. ${w.mealPhotos} meal photos.`);
   if (w.diary.length && st.diaryInPdf !== false) {
     h2('Diary');
     for (const e of w.diary) para(`${fmt(e.date, { weekday: 'short', day: 'numeric', month: 'short' })} (${diaryType(e.type)[2]}): ${[e.text.replace(/\s+/g, ' '), e.rest ? restText(e.rest) : ''].filter(Boolean).join(' | ')}`);

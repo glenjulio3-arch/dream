@@ -2,7 +2,7 @@
 import { get, update } from './store.js';
 import { ymd } from './calc.js';
 import { exById } from './data.js';
-import { targets } from './targets.js';
+import { targets, dayFull } from './targets.js';
 import { esc, n0, n1, sheet, toast, lineChart } from './ui.js';
 import { PLATE_SETS, PLATE_LOADED, platesPerSide, e1rmHistory, liftStalled, stalledLifts, EARLY_DELOAD_AT, weightPlateau } from './gymcore.js';
 
@@ -41,7 +41,7 @@ export function plateauHtml() {
   const st = get();
   const tg = targets();
   if (!tg) return '';
-  const p = weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: tg.kcal });
+  const p = weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: tg.kcal, isFull: dayFull });
   if (!p) return '';
   return `<section class="card banner warn"><b>Weight trend flat for 3 weeks</b>
     <p class="small">Trend ${p.perWeek > 0 ? '+' : ''}${n1(p.perWeek)} kg/week while you logged ${p.logged} of the last 14 days at ${n0(p.avg)} kcal average (target ${n0(tg.kcal)}). First check for unlogged drinks, cooking oil and sauces. If the log is honest, pick one:</p>
@@ -61,7 +61,7 @@ export function mountGym(root, rerender) {
     const act = b.dataset.gym;
     if (act === 'plates') {
       let kg = '';
-      const a = get().active;
+      const a = location.hash.includes('edit=1') ? get().edit : get().active;
       if (a && b.dataset.i != null) {
         const sets = a.items[+b.dataset.i]?.sets || [];
         kg = (sets.find((s) => !s.done && +s.w > 0) || sets.find((s) => +s.w > 0))?.w || '';

@@ -82,6 +82,8 @@ export function exById(id) { return EX_BY_ID.get(id); }
 
 // Units for a food, with the user's own gram overrides applied. Grams are always offered.
 export function unitsFor(food) {
+  // Quick adds are "1 serving = your guess": they have no real weight, so grams would only mislead.
+  if (food.aka === 'quick' && food.id.startsWith('my_')) return [{ u: 'serving', g: 100, edited: false }];
   const over = get().unitGrams[food.id] || {};
   return [...food.units.map((u) => ({ u: u.u, g: over[u.u] ?? u.g, edited: over[u.u] != null })), { u: 'g', g: 1 }];
 }
@@ -157,10 +159,13 @@ export function searchFoods(q, cuisine = '', limit = 60) {
     s -= Math.min(h.name.length, 80) / 40; // shorter, more generic names first
     scored.push([s, f]);
   }
+  const exact = scored.length > 0;
   if (!scored.length && qs.length > 1) scored.push(...partial(list, qs));
   if (!scored.length) scored.push(...fuzzy(list, qs, new Set(scored.map((x) => x[1]))));
   scored.sort((a, b) => b[0] - a[0]);
-  return scored.slice(0, limit).map((x) => x[1]);
+  const out = scored.slice(0, limit).map((x) => x[1]);
+  if (!exact) out.loose = true; // similar foods only: the screen says so
+  return out;
 }
 
 // ---- No food has every word: show the ones missing only one word, as long as a distinctive word matched

@@ -440,7 +440,7 @@
 "kind": "lower",
 "inc": 1,
 "yt": "plantar fasciitis heel raise",
-"note": "Plantar fasciitis protocol (Rathleff 2015): rolled towel under the toes, 3 s up, 2 s pause, 3 s down, every second day. Start with body weight only.",
+"note": "Heel-raise protocol (Rathleff 2015): rolled towel under the toes, 3 s up, 2 s pause, 3 s down, every second day. Start with body weight only.",
 "swaps": [
 "seated_calf",
 "leg_press_calf"
@@ -1576,7 +1576,7 @@
 "kind": "cardio",
 "inc": 0,
 "yt": "incline treadmill walk",
-"note": "Walk, don't run: low impact. Start at 3-6% incline and a pace you can talk at. Plantar fasciitis: stop if the heel sharpens; supportive shoes.",
+"note": "Walk, don't run: low impact. Start at 3-6% incline and a pace you can talk at. Heel pain: stop if the heel sharpens; supportive shoes.",
 "swaps": [
 "elliptical",
 "bike",
@@ -1907,7 +1907,7 @@
 "kind": "cardio",
 "inc": 0,
 "yt": "treadmill jogging form",
-"note": "HIGHER IMPACT: hard on plantar fasciitis and knees. Only short bouts once walking is pain-free; physio check first.",
+"note": "HIGHER IMPACT: hard on heels and knees. Only short bouts once walking is pain-free; physio check first.",
 "swaps": [
 "elliptical",
 "bike",
@@ -1935,7 +1935,7 @@
 "mistakes": [
 "Over-striding with a hard heel strike",
 "Holding the rails",
-"Doing too much too soon with plantar fasciitis"
+"Doing too much too soon with heel pain"
 ]
 },
 {
@@ -1983,7 +1983,7 @@
 "kind": "cardio",
 "inc": 0,
 "yt": "jump rope beginner",
-"note": "HIGH IMPACT: lots of landings on the forefoot and heel. Not recommended with plantar fasciitis.",
+"note": "HIGH IMPACT: lots of landings on the forefoot and heel. Not recommended with heel pain.",
 "swaps": [
 "elliptical",
 "bike",

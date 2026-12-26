@@ -41,19 +41,25 @@ export function computeTargets(profile, tdee, kg) {
   let kcal = Math.round(tdee - deficit);
   const floored = kcal < floor;
   if (floored) kcal = floor;
+  // What the floor leaves of the chosen rate, and the fastest rate it allows at all.
+  const realLoss = floored ? (Math.max(0, tdee - floor) * 7) / KCAL_PER_KG : lossKgWk;
+  const maxPct = Math.min(MAX_RATE_PCT, ((Math.max(0, tdee - floor) * 7) / KCAL_PER_KG / kg) * 100);
   const goal = profile.goalKg || kg;
   const proteinMin = Math.max(profile.proteinMin ?? 120, 0);
   const proteinMax = Math.max(Math.round(2.2 * goal), proteinMin);
   const fat = Math.max(Math.round((kcal * 0.25) / 9), Math.round(0.6 * goal));
   const carbs = Math.max(Math.round((kcal - proteinMin * 4 - fat * 9) / 4), 0);
   return {
-    kcal, tdee: Math.round(tdee), deficit: Math.round(deficit), ratePct, lossKgWk: +lossKgWk.toFixed(2),
+    kcal, tdee: Math.round(tdee), deficit: floored ? Math.max(0, Math.round(tdee) - floor) : Math.round(deficit), ratePct, lossKgWk: +realLoss.toFixed(2),
+    realPct: +((realLoss / kg) * 100).toFixed(2), maxPct: +maxPct.toFixed(2), floor,
     protein: proteinMin, proteinMax, fat, carbs, floored,
   };
 }
 
 // ---------- weight trend ----------
-// Exponentially smoothed daily trend (alpha 0.1). Days without a weigh-in keep the trend flat.
+// Exponentially smoothed trend: 10% of the gap per day (alpha 0.1). Days without a weigh-in keep the trend flat;
+// the next weigh-in then counts for the days that passed, so weighing twice a week doesn't make the trend lag.
+export const TREND_GAP_CAP = 14; // days one weigh-in can stand for at most
 export function trendSeries(entries, endDate = null, alpha = 0.1) {
   const pts = [...entries].filter((e) => e && e.date && isFinite(e.v)).sort((a, b) => (a.date < b.date ? -1 : 1));
   if (!pts.length) return [];
@@ -61,9 +67,14 @@ export function trendSeries(entries, endDate = null, alpha = 0.1) {
   const last = endDate && endDate > pts[pts.length - 1].date ? endDate : pts[pts.length - 1].date;
   const out = [];
   let t = pts[0].v;
+  let prev = null; // date of the last weigh-in
   for (let d = pts[0].date; d <= last; d = addDays(d, 1)) {
     const raw = byDate.has(d) ? byDate.get(d) : null;
-    if (raw != null) t = t + alpha * (raw - t);
+    if (raw != null) {
+      const gap = prev ? Math.min(daysBetween(prev, d), TREND_GAP_CAP) : 1;
+      t += (1 - (1 - alpha) ** gap) * (raw - t);
+      prev = d;
+    }
     out.push({ date: d, raw, trend: +t.toFixed(2) });
   }
   return out;
@@ -85,7 +96,7 @@ export function slopePerDay(entries, endDate, days = 21) {
 }
 
 // Observed maintenance from intake and weight change over the last `days` days (ending yesterday).
-// Returns null when data is too thin to trust.
+// dailyKcal: fully logged days only (js/daycore.js). Returns {ok: false, reason} when data is too thin to trust.
 export function adaptiveTdee({ dailyKcal, weights, today, formula, days = 14 }) {
   const end = addDays(today, -1);
   const start = addDays(end, -(days - 1));
@@ -148,6 +159,11 @@ export function epley(w, reps) {
   return reps > 0 ? w * (1 + reps / 30) : 0;
 }
 
-export function weeksSince(startDate, today) {
-  return Math.floor(daysBetween(startDate, today) / 7);
+// The check-in moves maintenance by at most this much, so a water swing can't jump the target by hundreds of kcal.
+export const CHECKIN_STEP = 150;
+export const CHECKIN_FIRST_DAYS = 21; // the first weeks of a diet are mostly water, so the first check-in waits
+export const CHECKIN_EVERY_DAYS = 14;
+export function checkinStep(current, estimate, max = CHECKIN_STEP) {
+  const next = Math.round(current + Math.min(Math.max(estimate - current, -max), max));
+  return { next, limited: Math.abs(estimate - current) > max };
 }

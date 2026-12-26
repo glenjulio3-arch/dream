@@ -72,6 +72,23 @@ export function weeklyGoal(days = 4) {
   return { workouts: Math.max(2, (days || 4) - 1), logDays: 4 };
 }
 
+// Training days per week that applied in the week starting `ws`. Changing the plan later never rewrites past weeks.
+export function planDaysFor(st, ws) {
+  let d = null;
+  for (const p of st.planLog || []) if (p.from <= ws) d = p.days;
+  return d ?? st.program?.days;
+}
+
+// New plan log after changing the days. Fewer days count from this week, more days from next Monday,
+// so a change never takes back something already earned this week.
+export function logPlanChange(log, oldDays, newDays, today) {
+  const ws = weekStart(today);
+  const base = log?.length ? [...log] : [{ from: '2000-01-01', days: oldDays }];
+  const cur = planDaysFor({ planLog: base }, ws);
+  const from = newDays > cur ? addDays(ws, 7) : ws;
+  return [...base.filter((p) => p.from < from), { from, days: newDays }];
+}
+
 function dayStats(entries) {
   const t = { kcal: 0, p: 0, meals: new Set() };
   for (const e of entries || []) { t.kcal += e.kcal || 0; t.p += e.p || 0; t.meals.add(e.meal); }
@@ -162,7 +179,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   rec.activeDays = active.length;
 
   // weekly streaks: Monday-Sunday, completed weeks only
-  const goal = weeklyGoal(st.program?.days);
+  const goalFor = (ws) => weeklyGoal(planDaysFor(st, ws));
   const paused = new Set(st.rpg?.pausedWeeks || []);
   const weeks = [];
   let streak = 0, bestStreak = 0, shields = 1, held = 0;
@@ -171,13 +188,13 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   const workoutsIn = (ws) => { let n = 0; for (let i = 0; i < 7; i++) n += perDay[addDays(ws, i)] || 0; return n; };
   for (let ws = weekStart(start); ws <= curWeek; ws = addDays(ws, 7)) {
     const w = { start: ws, workouts: workoutsIn(ws), logDays: countIn(logDaySet, ws), current: ws === curWeek, paused: paused.has(ws) };
+    const goal = goalFor(ws);
     w.held = w.workouts >= goal.workouts && w.logDays >= goal.logDays;
     if (w.current) {
-      if (w.held && !w.paused) { w.status = 'held'; }
-      else w.status = w.paused ? 'paused' : 'open';
-    } else if (w.paused) w.status = 'paused';
-    else if (!w.held && ws === weekStart(start)) w.status = 'warmup'; // partial first week never breaks anything
-    else if (w.held) w.status = 'held';
+      w.status = w.held ? 'held' : w.paused ? 'paused' : 'open';
+    } else if (w.held) w.status = 'held'; // a paused week you hit anyway still counts
+    else if (w.paused) w.status = 'paused';
+    else if (ws === weekStart(start)) w.status = 'warmup'; // partial first week never breaks anything
     else if (shields > 0) { w.status = 'shielded'; shields--; }
     else { w.status = 'missed'; streak = 0; }
     if (w.status === 'held') {
@@ -201,7 +218,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   const drops = []; // {date, seed, bonus} in order; resolved into items below
   for (let ws = weekStart(start); ws <= curWeek; ws = addDays(ws, 7)) {
     const list = opsForWeek(ws, swaps[ws] ?? null).map((op) => {
-      const g = { ...goal, cardio: cardioGoalFor(st.cardioGoal, ws) ?? OLD_MARCH_MIN };
+      const g = { ...goalFor(ws), cardio: cardioGoalFor(st.cardioGoal, ws) ?? OLD_MARCH_MIN };
       const need = op.need(g);
       let got = 0, doneOn = null;
       for (let i = 0; i < 7; i++) {
@@ -262,6 +279,7 @@ export function computeRpg(st, { today = ymd(), targetFor, ranks = RANKS }) {
   const goalKg = st.profile?.goalKg;
 
   const badges = BADGES.map((b) => ({ ...b, got: b.test({ rec, bestStreak, lostKg, nowKg, goalKg }) }));
+  const goal = goalFor(curWeek);
   const thisWeek = weeks[weeks.length - 1] || { workouts: 0, logDays: 0, status: 'open' };
   const equip = {};
   for (const l of loot) if (l.item) equip[itemById(l.item).slot] = equip[itemById(l.item).slot] || null;

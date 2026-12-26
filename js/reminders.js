@@ -2,7 +2,8 @@
 // GitHub job that sends them (.github/workflows/reminders.yml). The VAPID keys are made on the phone,
 // so the private key only exists on this phone and in your own repo secret.
 import { get, update } from './store.js';
-import { ymd } from './calc.js';
+import { ymd, addDays } from './calc.js';
+import { restDates } from './diarycore.js';
 import { esc, delegate, toast } from './ui.js';
 import { dayEntries } from './food.js';
 import { trackStartOf, firstReviewDay } from './reviewcore.js';
@@ -129,7 +130,7 @@ export async function writeStatus() {
     const st = get();
     const d = ymd();
     const es = dayEntries(d);
-    const status = { date: d, meals: [...new Set(es.map((e) => e.meal))], kcal: Math.round(es.reduce((a, e) => a + (e.kcal || 0), 0)), protein: Math.round(es.reduce((a, e) => a + (e.p || 0), 0)), weighed: st.weights.some((w) => w.date === d), trained: st.sessions.some((s) => s.date === d) };
+    const status = { date: d, meals: [...new Set(es.map((e) => e.meal))], kcal: Math.round(es.reduce((a, e) => a + (e.kcal || 0), 0)), protein: Math.round(es.reduce((a, e) => a + (e.p || 0), 0)), weighed: st.weights.some((w) => w.date === d), trained: st.sessions.some((s) => s.date === d), rest: restDates(st.diary, d, addDays(d, 60)) };
     const c = await caches.open('dream-status');
     await c.put('status.json', new Response(JSON.stringify(status), { headers: { 'content-type': 'application/json' } }));
   } catch (e) { console.warn('status write failed', e); }

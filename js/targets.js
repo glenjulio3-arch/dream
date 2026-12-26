@@ -1,5 +1,7 @@
 import { get, update } from './store.js';
-import { computeTargets, formulaTdee, trendSeries, slopePerDay, adaptiveTdee, sumEntries, ymd, daysBetween } from './calc.js';
+import { computeTargets, formulaTdee, trendSeries, slopePerDay, adaptiveTdee, checkinStep, CHECKIN_FIRST_DAYS, CHECKIN_EVERY_DAYS, sumEntries, ymd, addDays } from './calc.js';
+import { isFullDay, fullDayKcal } from './daycore.js';
+import { trackStartOf } from './reviewcore.js';
 
 export function weightTrend(endDate = ymd()) {
   return trendSeries(get().weights, endDate);
@@ -24,21 +26,42 @@ export function targets() {
   return { ...computeTargets(st.profile, tdee, kg), kg, formula: Math.round(formula), source: st.tdee?.source || 'formula' };
 }
 
+// A day counts as fully logged when you tick "Done logging", or log 2+ meals and a believable amount of food.
+export function dayFull(date) {
+  const st = get();
+  return isFullDay(st.foodLog[date], { done: !!st.dayDone[date], minKcal: minFullKcal() });
+}
+export function minFullKcal() {
+  const p = get().profile;
+  return p ? fullDayKcal(formulaTdee(p, currentKg() ?? p.startKg)) : 0;
+}
+
 export function dailyKcalMap() {
   const out = {};
-  for (const [d, entries] of Object.entries(get().foodLog)) out[d] = sumEntries(entries).kcal;
+  for (const [d, entries] of Object.entries(get().foodLog)) if (dayFull(d)) out[d] = sumEntries(entries).kcal;
   return out;
 }
 
-// Every 2 weeks: suggest replacing the formula with what the trend shows.
+// First day the trend can be trusted: before it, fast loss is mostly water and glycogen.
+export function firstCheckin() {
+  const st = get();
+  return addDays([st.profile.startDate, trackStartOf(st)].filter(Boolean).sort().pop(), CHECKIN_FIRST_DAYS);
+}
+
+// Check-in every 2 weeks (first one after 3): move maintenance towards what your own trend shows.
 export function recalcStatus(today = ymd()) {
   const st = get();
   if (!st.profile) return null;
-  const since = st.tdee?.date ?? st.profile.startDate;
-  const due = daysBetween(since, today) >= 14;
+  const first = firstCheckin();
+  const next = st.tdee?.date ? addDays(st.tdee.date, CHECKIN_EVERY_DAYS) : first;
+  const nextOn = next > first ? next : first;
+  if (today < nextOn) return { due: false, nextOn };
   const kg = currentKg() ?? st.profile.startKg;
-  const res = adaptiveTdee({ dailyKcal: dailyKcalMap(), weights: st.weights, today, formula: formulaTdee(st.profile, kg) });
-  return { due, ...res };
+  const formula = formulaTdee(st.profile, kg);
+  const res = adaptiveTdee({ dailyKcal: dailyKcalMap(), weights: st.weights, today, formula });
+  if (!res.ok) return { due: true, nextOn, ...res };
+  const current = Math.round(st.tdee?.value ?? formula);
+  return { due: true, nextOn, ...res, current, ...checkinStep(current, res.tdee) };
 }
 
 export function applyRecalc(value, source) {

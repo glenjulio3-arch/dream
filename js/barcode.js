@@ -46,7 +46,7 @@ export function openScanner(onCode) {
 }
 
 // Open Food Facts product lookup. Data © Open Food Facts contributors, ODbL.
-// Returns a food in the app's format, or null if missing / no calories on file.
+// Returns a food in the app's format (numbers the entry lacks are NaN: check with checkPer100), or null if not found.
 export async function lookupBarcode(code) {
   const url = `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=code,product_name,product_name_id,product_name_en,brands,nutriments,serving_quantity,serving_size,product_quantity`;
   const r = await fetch(url);
@@ -54,16 +54,16 @@ export async function lookupBarcode(code) {
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (j.status !== 1 || !j.product) return null;
+  const num = (x) => (x == null || x === '' ? NaN : +x);
   const p = j.product, n = p.nutriments || {};
   const kcal = n['energy-kcal_100g'] ?? (n['energy_100g'] != null ? n['energy_100g'] / 4.184 : null);
-  if (kcal == null) return null;
   const name = p.product_name_id || p.product_name || p.product_name_en || `Product ${code}`;
   const units = [];
   if (+p.serving_quantity > 0) units.push({ u: `serving${p.serving_size ? ` (${p.serving_size})` : ''}`, g: +p.serving_quantity });
   if (+p.product_quantity > 0) units.push({ u: 'whole pack', g: +p.product_quantity });
   return {
     id: 'off_' + code, barcode: code, name, brand: p.brands || '', cui: 'MINE', aka: '',
-    per100: { kcal: +kcal, p: +(n.proteins_100g || 0), c: +(n.carbohydrates_100g || 0), f: +(n.fat_100g || 0) },
+    per100: { kcal: num(kcal), p: num(n.proteins_100g), c: num(n.carbohydrates_100g), f: num(n.fat_100g) },
     units, src: { type: 'off', label: `Open Food Facts ${code} (check against the label)` },
   };
 }
