@@ -21,11 +21,11 @@ export function renderMyFoods(_p, rerender) {
     const g = u.u === 'g' ? 100 : u.g;
     const nn = nutrientsFor(f, g);
     const chk = isQuick(f) ? {} : checkPer100(f.per100);
-    return `<div class="row between li myfood"><button class="entry grow" data-act="edit" data-id="${esc(f.id)}"><span>${esc(f.name)}${chk.error || chk.warn ? ' <span class="flag doubt">? Check numbers</span>' : ''}<small class="muted">1 ${esc(u.u === 'g' ? '100 g' : u.u)} · P ${n1(nn.p)} C ${n1(nn.c)} F ${n1(nn.f)} · ${isQuick(f) ? 'quick add' : f.src?.type === 'off' ? 'barcode' : 'label'} · logged ${n[f.id] || 0}×</small></span><span>${n0(nn.kcal)}<small class="muted">kcal</small></span></button><button class="btn icon ghost sm" data-act="del" data-id="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">✕</button></div>`;
+    return `<div class="row between li myfood"><button class="entry grow" data-act="edit" data-id="${esc(f.id)}"><span>${esc(f.name)}${chk.error || chk.warn ? ' <span class="flag doubt">? Check numbers</span>' : ''}<small class="muted">1 ${esc(u.u === 'g' ? '100 g' : u.u)} · P ${n1(nn.p)} C ${n1(nn.c)} F ${n1(nn.f)} · ${f.recipe ? 'recipe' : isQuick(f) ? 'quick add' : f.src?.type === 'off' ? 'barcode' : 'label'} · logged ${n[f.id] || 0}×</small></span><span>${n0(nn.kcal)}<small class="muted">kcal</small></span></button><button class="btn icon ghost sm" data-act="del" data-id="${esc(f.id)}" aria-label="Delete ${esc(f.name)}">✕</button></div>`;
   };
   const html = `<header class="top"><a class="icon" href="#/food" aria-label="Back">‹</a><h1>My foods</h1><span></span></header>
   <section class="card">
-    <button class="btn sm primary" data-act="new">＋ Add from a label</button>
+    <button class="btn sm primary" data-act="new">＋ Add from a label</button> <a class="btn sm" href="#/build">🍳 New recipe</a>
     ${foods.length ? foods.map(row).join('') : '<p class="muted small">Nothing yet. Foods you scan, quick add or copy from a label show up here.</p>'}
     <p class="small muted">Tap a food to fix its numbers. Meals you already logged keep the numbers they had.</p>
   </section>

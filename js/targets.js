@@ -1,5 +1,6 @@
 import { get, update } from './store.js';
 import { computeTargets, formulaTdee, trendSeries, slopePerDay, adaptiveTdee, checkinStep, CHECKIN_FIRST_DAYS, CHECKIN_EVERY_DAYS, sumEntries, ymd, addDays } from './calc.js';
+import { dayDelta, maintOn, maintNear, maintEnd } from './plancore.js';
 import { isFullDay, fullDayKcal } from './daycore.js';
 import { trackStartOf } from './reviewcore.js';
 
@@ -17,13 +18,30 @@ export function weeklyRateKg() {
   return s == null ? null : s * 7;
 }
 
-export function targets() {
+// The diet plan's targets, as if no maintenance week were running.
+export const dietTargets = () => targets(null);
+
+// Targets for a date: eating at maintenance during planned maintenance weeks. date null = the plain diet plan.
+export function targets(date = ymd()) {
   const st = get();
   if (!st.profile) return null;
+  const maint = date ? maintOn(st.maint, date) : null;
+  const profile = maint ? { ...st.profile, ratePct: 0 } : st.profile;
   const kg = currentKg() ?? st.profile.startKg;
   const formula = formulaTdee(st.profile, kg);
   const tdee = st.tdee?.value ?? formula;
-  return { ...computeTargets(st.profile, tdee, kg), kg, formula: Math.round(formula), source: st.tdee?.source || 'formula' };
+  return { ...computeTargets(profile, tdee, kg), maint, kg, formula: Math.round(formula), source: st.tdee?.source || 'formula' };
+}
+
+// What to eat on one day: the targets plus a planned bigger day, or its share of paying for one.
+// Never below resting energy.
+export function dayTargets(date = ymd()) {
+  const t = targets(date);
+  if (!t) return null;
+  const want = dayDelta(get().plans, date);
+  const kcal = want < 0 ? Math.max(Math.min(t.floor, t.kcal), t.kcal + want) : t.kcal + want;
+  const delta = kcal - t.kcal;
+  return delta ? { ...t, kcal, carbs: Math.max(0, Math.round(t.carbs + delta / 4)), delta } : { ...t, delta: 0 };
 }
 
 // A day counts as fully logged when you tick "Done logging", or log 2+ meals and a believable amount of food.
@@ -54,7 +72,12 @@ export function recalcStatus(today = ymd()) {
   if (!st.profile) return null;
   const first = firstCheckin();
   const next = st.tdee?.date ? addDays(st.tdee.date, CHECKIN_EVERY_DAYS) : first;
-  const nextOn = next > first ? next : first;
+  let nextOn = next > first ? next : first;
+  // Weight shifts by water and food volume around a maintenance week, so wait until 2 clean weeks have passed.
+  for (const m of maintNear(st.maint, addDays(nextOn > today ? nextOn : today, -CHECKIN_EVERY_DAYS), nextOn > today ? nextOn : today)) {
+    const after = addDays(maintEnd(m), CHECKIN_EVERY_DAYS + 1);
+    if (after > nextOn) nextOn = after;
+  }
   if (today < nextOn) return { due: false, nextOn };
   const kg = currentKg() ?? st.profile.startKg;
   const formula = formulaTdee(st.profile, kg);

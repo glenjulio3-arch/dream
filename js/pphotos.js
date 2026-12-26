@@ -1,9 +1,10 @@
-// Progress photos (#/photos): front/side/back, side-by-side compare, separate photo backup.
+// Progress photos (#/photos): front/side/back, side-by-side compare, backup.
 import { get } from './store.js';
 import { ymd, trendSeries } from './calc.js';
 import { esc, n1, delegate, sheet, toast, field } from './ui.js';
 import { prettyDate } from './food.js';
-import { POSES, addPhoto, allPhotos, deletePhoto, photoUrl, releaseUrls, pickImage, photoBackupBlob, importPhotoBackup } from './photos.js';
+import { shareBackup, importPhotos } from './backup.js';
+import { POSES, addPhoto, allPhotos, deletePhoto, photoUrl, releaseUrls, pickImage } from './photos.js';
 
 let pose = 'front';
 let pick = { a: null, b: null }; // compare dates
@@ -22,8 +23,8 @@ export function renderPhotos(_p, rerender) {
   </section>
   <div class="pp-body"><p class="muted pad">Loading…</p></div>
   <section class="card"><h2>Photo backup</h2>
-    <p class="small">Progress photos are not in the normal weekly backup (they would make it huge). Save them separately now and then.</p>
-    <div class="row gap wrap"><button class="btn" data-act="pbackup">⇪ Save photo backup</button><button class="btn ghost" data-act="prestore">Restore photo backup</button></div>
+    <p class="small">The normal backup includes all your photos, progress and meal. One tap saves everything in one file.</p>
+    <div class="row gap wrap"><button class="btn" data-act="pbackup">⇪ Back up now</button><button class="btn ghost" data-act="prestore">Restore only photos from a file</button></div>
     <input type="file" accept="application/json,.json" class="hidden" id="prestore">
   </section>`;
   const mount = async (root) => {
@@ -41,21 +42,12 @@ export function renderPhotos(_p, rerender) {
         sheet(`<img class="photo-full" src="${photoUrl(p)}" alt=""><p class="small muted">${esc(prettyDate(p.date))} · ${esc(p.pose)}${kgOn(p.date) ? ` · ${n1(kgOn(p.date))} kg trend` : ''}</p><button class="btn danger" data-act="del">Delete photo</button>`,
           (el, close) => { el.querySelector('[data-act="del"]').onclick = async () => { if (!confirm('Delete this photo?')) return; await deletePhoto(p.id); close(); rerender(); }; });
       },
-      pbackup: async () => {
-        const { blob, count } = await photoBackupBlob();
-        if (!count) return toast('No progress photos yet.');
-        const file = new File([blob], `dream-photos-${ymd()}.json`, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: 'Progress photo backup' }); return toast(`Backed up ${count} photos.`); } catch (e) { if (e.name === 'AbortError') return; }
-        }
-        const url = URL.createObjectURL(file); const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10000); toast(`Saved ${count} photos to Downloads.`);
-      },
+      pbackup: async () => { await shareBackup(); rerender(); },
       prestore: () => root.querySelector('#prestore').click(),
     });
     root.querySelector('#prestore').onchange = async (e) => {
       const f = e.target.files?.[0]; if (!f) return;
-      try { toast(`Restored ${await importPhotoBackup(f)} photos.`); rerender(); } catch (err) { toast(err.message, 5000); }
+      try { await importPhotos(JSON.parse(await f.text())); rerender(); } catch { toast('Could not read that file.', 5000); }
     };
     let list;
     try { list = (await allPhotos()).filter((p) => p.kind === 'progress'); } catch { list = []; }

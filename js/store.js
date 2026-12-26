@@ -30,6 +30,9 @@ export function blankState() {
     exNotes: {}, // exercise id -> own note, e.g. "seat 4, pin 6"
     planLog: [], // [{from: Monday, days}] oldest first: training days per week over time, so past weeks keep their goal
     restSec: 90, // rest timer after each set; 0 = off
+    plans: [], // [{id, date, extra, cuts: {date: kcal}}]: planned bigger days (js/plancore.js)
+    maint: [], // [{from: Monday, weeks}]: planned maintenance weeks
+    draft: null, // plate or recipe being built {name, items, servings, weight, id?}
     edit: null, // finished or missed workout being edited (same shape as active)
     diaryInPdf: true, // print diary entries on the AI-review PDF
     aiNotes: '', // optional context printed on the weekly AI-review PDF
@@ -82,6 +85,9 @@ export function stateProblem(d) {
   if (d.customFoods != null && !(Array.isArray(d.customFoods) && d.customFoods.every((f) => obj(f) && f.id && typeof f.name === 'string' && obj(f.per100) && Array.isArray(f.units)))) return 'the custom foods are damaged';
   if (d.savedMeals != null && !(Array.isArray(d.savedMeals) && d.savedMeals.every((m) => obj(m) && Array.isArray(m.items)))) return 'the saved meals are damaged';
   if (d.diary != null && !(Array.isArray(d.diary) && d.diary.every((e) => obj(e) && day(e.date) && (e.rest == null || (day(e.rest.from) && e.rest.days > 0))))) return 'the diary is damaged';
+  if (d.plans != null && !(Array.isArray(d.plans) && d.plans.every((p) => obj(p) && day(p.date) && Number.isFinite(p.extra) && obj(p.cuts) && Object.entries(p.cuts).every(([k, v]) => day(k) && Number.isFinite(v))))) return 'the planned days are damaged';
+  if (d.maint != null && !(Array.isArray(d.maint) && d.maint.every((m) => obj(m) && day(m.from) && m.weeks > 0))) return 'the maintenance weeks are damaged';
+  if (d.draft != null && !(obj(d.draft) && Array.isArray(d.draft.items) && d.draft.items.every((e) => obj(e) && Number.isFinite(e.kcal)))) return 'the recipe in progress is damaged';
   return null;
 }
 

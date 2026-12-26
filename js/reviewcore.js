@@ -34,7 +34,7 @@ const trendAt = (series, d) => {
 };
 
 // isFull(date): was that day fully logged (js/daycore.js)? st: app state. ws: Monday 'YYYY-MM-DD'. targetFor(date) -> {kcal, protein}. lossKgWk: planned loss per week.
-export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null, foodById = null, isFull = null, waterUntil = null } = {}) {
+export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, workoutGoal = 3, mealPhotos = 0, lastProgressPhoto = null, stalled = [], weightFlat = null, foodById = null, isFull = null, waterUntil = null, maint = false } = {}) {
   const we = addDays(ws, 6);
   const days = DOW.map((name, i) => {
     const date = addDays(ws, i);
@@ -88,7 +88,7 @@ export function weekStats(st, ws, { today = ymd(), targetFor, lossKgWk = null, w
     ws, we, days, logged: full.length, avgKcal: avg('kcal'), avgP: avg('p'), avgC: avg('c'), avgF: avg('f'),
     tgKcal, tgProtein, proteinDays, startKg, endKg, change, weighIns, lossKgWk, waistNow, waistChange,
     workouts: week.filter((s) => !isCardioOnly(s)).length, workoutGoal: restAdjusted(workoutGoal, rest), cardioMin, cardioGoal: restAdjustedMinutes(planCardio, rest), prs: [...new Set(prs)], mealPhotos, lastProgressPhoto, stalled, weightFlat,
-    complete: we < today, early: !!waterUntil && we < waterUntil,
+    complete: we < today, maint, early: !!waterUntil && we < waterUntil,
     flagged: foodById ? flaggedSummary(days.filter((d) => !d.future).flatMap((d) => d.entries), foodById) : null,
   };
   out.suggestions = suggestions(out, today);
@@ -115,6 +115,7 @@ export function suggestions(w, today = ymd()) {
     else if (fl.low > 0) add('good', `Low-value foods were only ${pct}% of your calories this week.`);
   }
   if (w.weighIns < 3) add('tip', `${w.weighIns} weigh-in${w.weighIns === 1 ? '' : 's'} this week. 3+ mornings make the trend reliable.`);
+  else if (w.maint) add('good', `Maintenance week: trend ${w.change > 0 ? '+' : ''}${(w.change ?? 0).toFixed(1)} kg. Up to about a kilo more is food and water, not fat.`);
   else if (w.change != null && w.endKg) {
     const pct = (-w.change / w.endKg) * 100;
     if (pct > 1 && w.early) add('tip', `Trend dropped ${(-w.change).toFixed(1)} kg. In the first weeks most of that is water, so don't change your calories because of it.`);

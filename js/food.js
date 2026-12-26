@@ -2,7 +2,7 @@ import { get, update, uid, StorageFullError } from './store.js';
 import { foodById, searchFoods, unitsFor, CUISINES, srcTag, foodsLoaded } from './data.js';
 import { nutrientsFor, sumEntries, ymd, addDays, parseYmd, mifflin } from './calc.js';
 import { dayFeedback, weekFeedback, proteinPicks } from './feedback.js';
-import { targets, dayFull } from './targets.js';
+import { dayTargets, dayFull } from './targets.js';
 import { esc, n0, n1, sheet, toast, delegate, bar, field } from './ui.js';
 import { openScanner, lookupBarcode } from './barcode.js';
 import { foodType, foodTypeOf, FOOD_TYPES } from './colors.js';
@@ -29,7 +29,7 @@ export function prettyDate(d) {
 
 export function totalsCard(date) {
   const tot = sumEntries(dayEntries(date));
-  const tg = targets();
+  const tg = dayTargets(date);
   if (!tg) return '';
   const left = tg.kcal - tot.kcal;
   const rg = dayRange(dayEntries(date), foodById, get().checked);
@@ -37,19 +37,21 @@ export function totalsCard(date) {
     <div class="kcal-row"><div><b class="big">${n0(tot.kcal)}</b><span class="muted"> / ${n0(tg.kcal)} kcal</span></div>
     <div class="${left < 0 ? 'warn' : 'ok'}">${left >= 0 ? n0(left) + ' left' : n0(-left) + ' over'}</div></div>
     ${bar(tot.kcal, tg.kcal, { cls: 'kcal' })}
+    ${tg.delta ? `<p class="small muted">${tg.delta > 0 ? `Planned bigger day: +${n0(tg.delta)} kcal.` : `${n0(-tg.delta)} kcal less, to pay for a planned bigger day.`} <a href="#/week">Week plan ›</a></p>` : ''}
     <div class="macros">
       <div><span>Protein <b>${tot.p}</b>/${tg.protein}+ g</span>${bar(tot.p, tg.proteinMax, { min: tg.protein, cls: 'p' })}</div>
       <div><span>Carbs <b>${tot.c}</b>/${tg.carbs} g</span>${bar(tot.c, tg.carbs, { cls: 'c' })}</div>
       <div><span>Fat <b>${tot.f}</b>/${tg.fat} g</span>${bar(tot.f, tg.fat, { cls: 'f' })}</div>
     </div>
     ${rg ? `<p class="small muted range">Realistically ${n0(rg.lo)}-${n0(rg.hi)} kcal${rg.estShare ? `, ${rg.estShare}% of it from estimated foods` : ''}. <a href="#/usual">Make it sharper ›</a></p>` : ''}
+    ${date === ymd() ? '<div class="row gap wrap fits-row"><a class="btn sm" href="#/fits">🍽 What fits now?</a><a class="btn sm" href="#/week">📅 Week budget</a></div>' : ''}
   </div>`;
 }
 
 // Rule-based feedback for one day. compact: Today screen (first 2 notes, no picks).
 export function feedbackCard(date, { compact = false } = {}) {
   const st = get();
-  const tg = targets();
+  const tg = dayTargets(date);
   if (!tg) return '';
   const isToday = date === ymd();
   const t = (st.targetLog || {})[date] || tg;
@@ -64,7 +66,8 @@ export function feedbackCard(date, { compact = false } = {}) {
       const es = dayEntries(d); const s2 = sumEntries(es);
       return { date: d, kcal: s2.kcal, p: s2.p, meals: new Set(es.map((e) => e.meal)).size, full: dayFull(d) };
     });
-    week = weekFeedback(days, { kcal: tg.kcal, protein: tg.protein });
+    const tgs = days.filter((d) => d.full).map((d) => (st.targetLog[d.date] || tg).kcal); // planned bigger days and maintenance weeks had their own target
+    week = weekFeedback(days, { kcal: tgs.length ? Math.round(tgs.reduce((a, b) => a + b, 0) / tgs.length) : tg.kcal, protein: tg.protein });
   }
   const shown = compact ? notes.filter((n) => n.tone !== 'good').slice(0, 2) : notes;
   if (!shown.length && !week) return '';
@@ -92,6 +95,7 @@ export function renderFood(params, rerender) {
     <button class="btn sm" data-act="copyfrom">⟳ Copy from a day</button>
     <button class="btn sm" data-act="custom">＋ Custom food</button>
     <a class="btn sm" href="#/myfoods">✎ My foods</a>
+    <a class="btn sm" href="#/build?d=${date}">🍳 Plate or recipe</a>
   </div>
   ${entries.length ? `<p class="small muted swipe-tip">Swipe an item left to delete, right to edit.</p>${ftLegend()}` : ''}
   ${MEALS.map(([key, label]) => {
@@ -326,9 +330,10 @@ function openSavedMeals(date, rerender) {
 
 let sortFilling = false; // search order chosen in the add sheet; kept until the app is closed
 
-export function openAdd(date, meal, rerender) {
+// collect: instead of logging, hand the finished entry to this function (plate and recipe builder).
+export function openAdd(date, meal, rerender, collect = null) {
   let cui = '';
-  sheet(`<h2>Add to ${MEALS.find((m) => m[0] === meal)[1].toLowerCase()}</h2>
+  sheet(`<h2>Add to ${collect ? 'your plate' : MEALS.find((m) => m[0] === meal)[1].toLowerCase()}</h2>
     <input class="search" type="search" placeholder="Search: nasi padang, kfc, pho, ramen…" autocomplete="off">
     <div class="chips">${['', ...Object.keys(CUISINES)].map((c) => `<button class="chip ${c === '' ? 'on' : ''}" data-act="cui" data-c="${c}">${c ? CUISINES[c] : 'All'}</button>`).join('')}</div>
     <button class="btn sm fill-sort" data-act="sort"></button>
@@ -359,16 +364,16 @@ export function openAdd(date, meal, rerender) {
     delegate(el, {
       cui: (b) => { cui = b.dataset.c; el.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); draw(); },
       sort: () => { sortFilling = !sortFilling; draw(); res.scrollTop = 0; },
-      pick: (b) => { close(); openPortion(foodById(b.dataset.id), { date, meal }, rerender); },
-      scan: () => { close(); scanFlow(date, rerender, meal); },
-      custom: () => { close(); openCustomFood({}, (food) => openPortion(food, { date, meal }, rerender)); },
-      quick: () => { const name = input.value.trim(); close(); openQuickAdd(date, meal, name, rerender); },
+      pick: (b) => { close(); openPortion(foodById(b.dataset.id), { date, meal, collect }, rerender); },
+      scan: () => { close(); scanFlow(date, rerender, meal, collect); },
+      custom: () => { close(); openCustomFood({}, (food) => openPortion(food, { date, meal, collect }, rerender)); },
+      quick: () => { const name = input.value.trim(); close(); openQuickAdd(date, meal, name, rerender, collect); },
     });
   });
 }
 
 // Log something that isn't in the list with a best guess: name + kcal (+ protein). Saved to My foods for next time.
-export function openQuickAdd(date, meal, name, rerender) {
+export function openQuickAdd(date, meal, name, rerender, collect = null) {
   sheet(`<h2>Quick add</h2>
     <p class="small muted">Your best guess for what you ate. It's saved to My foods so you can find it next time.</p>
     ${field('Name', `<input class="nm" value="${esc(name || '')}" placeholder="e.g. bokkenpootje">`)}
@@ -402,16 +407,17 @@ export function openQuickAdd(date, meal, name, rerender) {
         const rec = { id: uid(), meal: el.querySelector('.m').value, foodId: food.id, name: nm, qty, unit: 'serving', grams: Math.round(100 * qty), ...nn };
         update((s) => {
           s.customFoods.unshift(food);
-          s.foodLog[date] = [...(s.foodLog[date] || []), rec];
+          if (!collect) s.foodLog[date] = [...(s.foodLog[date] || []), rec];
           s.recent = [food.id, ...s.recent.filter((x) => x !== food.id)].slice(0, 30);
         });
-        close(); rerender();
+        close(); if (collect) collect(rec); else rerender();
       },
     });
   });
 }
 
-export function openPortion(food, { date, meal, entry }, rerender) {
+// start: {qty, unit} to open with (your usual portion).
+export function openPortion(food, { date, meal, entry, collect = null, start = null }, rerender) {
   const quick = isQuick(food);
   const custom = !food.gone && String(food.cui) === 'MINE';
   let units = unitsFor(food);
@@ -429,21 +435,22 @@ export function openPortion(food, { date, meal, entry }, rerender) {
     changed = !food.gone && (!now || Math.abs(now.g - was) > 0.6 / (qty || 1) || Math.abs(per100.kcal - food.per100.kcal) * g0 > 150);
     units = now ? units.map((u) => (u === now ? { ...u, g: was } : u)) : [{ u: unit, g: was }, ...units];
   }
-  if (!entry && unit === 'g') qty = 100;
+  if (!entry && start && units.some((u) => u.u === start.unit)) ({ unit, qty } = start);
+  else if (!entry && unit === 'g') qty = 100;
   const g = () => (units.find((u) => u.u === unit)?.g ?? 1) * qty;
   sheet(`<h2>${esc(food.name)}</h2>
     ${changed ? '<p class="flagnote small usenow">This food or its portion was changed after you logged it. This entry keeps its old numbers. <button class="btn sm" data-act="usenow">Use the new numbers</button></p>' : ''}
     ${mismatchNote(food)}
     ${flagNote(food)}
     ${fillingNote(food)}
-    <p class="small muted">Source: ${food.src?.url ? `<a href="${esc(food.src.url)}" target="_blank" rel="noopener">${esc(food.src.label)}</a>` : esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ` ⚠️ Estimate, not official.${quick ? '' : ' Check a label if you can, and edit grams per unit to match your portions.'}` : ''}${custom ? ' · <a href="#" data-act="editfood">edit food</a>' : ''}</p>
+    <p class="small muted">Source: ${food.src?.url ? `<a href="${esc(food.src.url)}" target="_blank" rel="noopener">${esc(food.src.label)}</a>` : esc(food.src?.label || 'unknown')}${food.src?.type === 'est' ? ` ⚠️ Estimate, not official.${quick ? '' : ' Check a label if you can, and edit grams per unit to match your portions.'}` : ''}${custom ? ' · <a href="#" data-act="editfood">edit food</a>' : ''}${food.cui === 'PACK' ? ' · <a href="#" data-act="fixlabel">my pack says otherwise</a>' : ''}</p>
     <div class="portion">
       <div class="qty"><button class="btn icon" data-act="minus">−</button><input type="number" inputmode="decimal" step="0.5" min="0" class="q" value="${qty}"><button class="btn icon" data-act="plus">＋</button></div>
       <select class="u">${units.map((u) => `<option value="${esc(u.u)}" ${u.u === unit ? 'selected' : ''}>${esc(u.u)}</option>`).join('')}</select>
     </div>
     <p class="small grams"></p>
     <div class="nut card"></div>
-    ${field('Meal', `<select class="m">${MEALS.map(([k, l]) => `<option value="${k}" ${k === meal ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}
+    <div ${collect ? 'hidden' : ''}>${field('Meal', `<select class="m">${MEALS.map(([k, l]) => `<option value="${k}" ${k === meal ? 'selected' : ''}>${l}</option>`).join('')}</select>`)}</div>
     <div class="row gap"><button class="btn primary grow" data-act="save">${entry ? 'Save' : 'Add'}</button>${entry ? '<button class="btn danger" data-act="del">Delete</button>' : ''}</div>`,
   (el, close) => {
     const q = el.querySelector('.q'), us = el.querySelector('.u');
@@ -475,6 +482,7 @@ export function openPortion(food, { date, meal, entry }, rerender) {
         const m = el.querySelector('.m').value;
         const same = entry && entry.unit === unit && entry.qty === qty && per100 !== food.per100 && Math.abs(g() - entry.grams) < 1;
         const rec = same ? { ...entry, meal: m } : { id: entry?.id || uid(), meal: m, foodId: food.id, name: food.name, qty, unit, grams: Math.round(g()), ...nn };
+        if (collect) { close(); collect(rec); return; }
         update((s) => {
           const list = s.foodLog[date] || [];
           s.foodLog[date] = entry ? list.map((e) => (e.id === entry.id ? rec : e)) : [...list, rec];
@@ -490,8 +498,9 @@ export function openPortion(food, { date, meal, entry }, rerender) {
         el.querySelector('.usenow').remove();
         draw();
       },
-      editfood: () => { close(); openEditFood(food, (f) => openPortion(f, { date, meal, entry }, rerender)); },
-      del: () => { close(); deleteEntry(date, entry.id, rerender); },
+      editfood: () => { close(); openEditFood(food, (f) => openPortion(f, { date, meal, entry, collect, start }, rerender)); },
+      fixlabel: () => { close(); openCustomFood({ barcode: food.src.code, name: food.name, per100: food.per100, serving: units[0]?.u === 'g' ? '' : units[0]?.g, why: 'Volunteers typed these numbers. Copy the ones on your pack; scanning it uses yours from then on.' }, (f) => openPortion(f, { date, meal, entry, collect, start }, rerender)); },
+      del: () => { close(); if (collect) collect(null); else deleteEntry(date, entry.id, rerender); },
     });
   });
 }
@@ -550,6 +559,11 @@ function numberFields(x) {
 
 // Fix one of your own foods. Days already logged keep the numbers they were saved with.
 export function openEditFood(food, done) {
+  if (food.recipe) { // recipes are changed through their ingredients
+    update((s) => { s.draft = { id: food.id, name: food.name, ...structuredClone(food.recipe) }; });
+    location.hash = '#/build';
+    return;
+  }
   const quick = isQuick(food);
   const u0 = food.units[0];
   const sv = quick ? 100 : u0?.g; // quick adds: nominal 100 g, so per100 = per serving
@@ -594,10 +608,10 @@ export function deleteFood(food) {
   return true;
 }
 
-export async function scanFlow(date, rerender, meal = guessMeal()) {
-  const log = (f) => openPortion(f, { date, meal }, rerender);
+export async function scanFlow(date, rerender, meal = guessMeal(), collect = null) {
+  const log = (f) => openPortion(f, { date, meal, collect }, rerender);
   openScanner(async (code) => {
-    const hit = get().customFoods.find((f) => f.barcode === code);
+    const hit = get().customFoods.find((f) => f.barcode === code) || foodById('off_' + code); // your own first, then the built-in packaged list (works offline)
     if (hit) return log(hit);
     toast('Looking up ' + code + '…');
     try {
