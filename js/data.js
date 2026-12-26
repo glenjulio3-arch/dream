@@ -9,8 +9,8 @@ let FOOD_BY_ID = new Map();
 let RETIRED = {};
 
 // Extra food packs load after the app is up, so start-up stays fast. Order = search tie-break priority.
-export const PACKS = ['data/foods-menus.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json'];
-const PACK_RANK = [2.7, 2.5, 1.5, 0]; // core list is 3
+export const PACKS = ['data/foods-menus.json', 'data/foods-chains.json', 'data/foods-tkpi.json', 'data/foods-usda.json', 'data/foods-packaged.json'];
+const PACK_RANK = [2.7, 2.5, 1.5, 0, 1]; // core list is 3
 let packsReady = false;
 let packsPromise = null;
 
@@ -58,7 +58,7 @@ export function loadPacks(fetcher = (u) => fetch(u).then((r) => r.json())) {
 export function foodsLoaded() { return packsReady; }
 export function foodCount() { return FOODS.length; }
 
-export const CUISINES = { CHAIN: 'Restaurants', ID: 'Indonesian', WEST: 'Western', JP: 'Japanese', KR: 'Korean', CN: 'Chinese', IN: 'Indian', ASIA: 'Other Asian', SNACK: 'Snacks', DRINK: 'Drinks', BASIC: 'Basics', MINE: 'My foods' };
+export const CUISINES = { CHAIN: 'Restaurants', ID: 'Indonesian', WEST: 'Western', JP: 'Japanese', KR: 'Korean', CN: 'Chinese', IN: 'Indian', ASIA: 'Other Asian', SNACK: 'Snacks', DRINK: 'Drinks', BASIC: 'Basics', PACK: 'Packaged', MINE: 'My foods' };
 
 export function allFoods() {
   return [...get().customFoods, ...FOODS];
@@ -75,6 +75,8 @@ export function srcTag(f) {
   if (s.type === 'official') return `official ${s.country || ''}`.trim();
   if (s.type === 'usda') return 'USDA';
   if (s.type === 'tkpi') return 'TKPI';
+  if (s.type === 'off') return 'label (OFF)';
+  if (s.type === 'recipe') return 'recipe';
   return '';
 }
 export function exercises() { return EXERCISES; }

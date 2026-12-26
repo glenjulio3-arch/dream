@@ -1,6 +1,7 @@
 // Gym tools UI: plate calculator, estimated-1RM chart, plateau banners (train, session, progress).
 import { get, update } from './store.js';
-import { ymd } from './calc.js';
+import { ymd, addDays } from './calc.js';
+import { maintNear } from './plancore.js';
 import { exById } from './data.js';
 import { targets, dayFull } from './targets.js';
 import { esc, n0, n1, sheet, toast, lineChart } from './ui.js';
@@ -40,7 +41,7 @@ export function trainToolsHtml() {
 export function plateauHtml() {
   const st = get();
   const tg = targets();
-  if (!tg) return '';
+  if (!tg || maintNear(st.maint, addDays(ymd(), -21), ymd()).length) return ''; // a flat trend is the point of a maintenance week
   const p = weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: tg.kcal, isFull: dayFull });
   if (!p) return '';
   return `<section class="card banner warn"><b>Weight trend flat for 3 weeks</b>

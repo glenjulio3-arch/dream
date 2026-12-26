@@ -4,6 +4,7 @@ import { targets, currentKg, weeklyRateKg, recalcStatus, applyRecalc, firstCheck
 import { esc, n0, n1, delegate, lineChart, toast, field } from './ui.js';
 import { prettyDate } from './food.js';
 import { plateauHtml, mountGym } from './gymtools.js';
+import { maintEnd } from './plancore.js';
 import { goalCard, mountGoal } from './goal.js';
 
 let range = 90;
@@ -32,7 +33,9 @@ export function targetsCard({ full = false } = {}) {
   return `<section class="card"><h2>Daily targets</h2>
     <div class="nutrow"><div><b>${n0(tg.kcal)}</b><small>kcal</small></div><div><b>${tg.protein}+</b><small>protein g</small></div><div><b>${tg.carbs}</b><small>carbs g</small></div><div><b>${tg.fat}</b><small>fat g</small></div></div>
     <p class="small muted">Maintenance ${n0(tg.tdee)} kcal (${tg.source === 'trend' ? 'from your weight trend' : 'Mifflin-St Jeor × activity'}) − ${n0(tg.deficit)} kcal = about ${n1(tg.lossKgWk)} kg a week (${tg.realPct.toFixed(2)}%). Protein ${tg.protein}-${tg.proteinMax} g.</p>
-    ${tg.floored ? `<p class="small muted">You asked for ${n1(tg.ratePct)}% a week, but your calories never go below your resting energy (${n0(tg.floor)} kcal). So ${tg.realPct.toFixed(2)}% is the real plan; more activity is the way to speed it up.</p>` : ''}
+    ${tg.maint ? `<p class="small"><b>Maintenance week:</b> eat at maintenance until ${prettyDate(maintEnd(tg.maint))}.</p>` : ''}
+    <p class="small"><a href="#/week">Week budget and maintenance weeks ›</a></p>
+    ${tg.floored && !tg.maint ? `<p class="small muted">You asked for ${n1(tg.ratePct)}% a week, but your calories never go below your resting energy (${n0(tg.floor)} kcal). So ${tg.realPct.toFixed(2)}% is the real plan; more activity is the way to speed it up.</p>` : ''}
     ${full || rc?.due ? `<div class="recalc">${rc?.ok ? `<p class="small"><b>2-week check-in.</b> On ${rc.days} fully logged days in the last 2 weeks you ate about ${n0(rc.avgIntake)} kcal and your weight moved ${rc.kgPerWeek > 0 ? '+' : ''}${n1(rc.kgPerWeek)} kg/week. That points to a maintenance of about <b>${n0(rc.tdee)} kcal</b>${rc.clamped ? ' (limited to ±25% of the formula)' : ''}; the app uses ${n0(rc.current)} now.</p>${rc.limited ? `<p class="small muted">Water can fake part of that, so the app moves at most ${CHECKIN_STEP} kcal per check-in. If the trend holds, the next one moves further.</p>` : ''}<button class="btn sm primary" data-act="recalc">Set maintenance to ${n0(rc.next)} kcal</button>` : `<p class="small muted">${rc?.due ? `2-week check-in: not enough data yet. ${esc(rc.reason || '')}` : `Next check-in: ${prettyDate(rc.nextOn)}. It uses fully logged days and your weight trend.${tg.source === 'trend' ? '' : ' The first one waits 3 weeks because early loss is mostly water.'}`}</p>`}
     ${tg.source === 'trend' ? '<button class="btn sm ghost" data-act="formula">Back to formula</button>' : ''}</div>` : ''}
   </section>`;

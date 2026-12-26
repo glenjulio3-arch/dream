@@ -1,7 +1,8 @@
 // Photos (meal diary + progress photos). Stored only on this phone in IndexedDB as compressed JPEGs.
 // They are never uploaded by the app; they leave the phone only in files you share yourself
-// (the weekly AI-review PDF, or a photo backup).
+// (the weekly AI-review PDF, or your backup).
 import { addDays, ymd } from './calc.js';
+import { cleanPhoto } from './backupcore.js';
 
 const DB = 'dream-photos', STORE = 'p';
 export const MEAL_PHOTO_DAYS = 21; // meal photos older than this are deleted automatically
@@ -106,26 +107,36 @@ export function pickImage({ camera = true } = {}) {
   });
 }
 
-// ---------- photo backup (progress photos only; meal photos are short-lived) ----------
-const b64 = (blob) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.readAsDataURL(blob); });
+// ---------- photos in backup files ----------
+const b64 = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 
-export async function photoBackupBlob() {
-  const list = (await allPhotos()).filter((p) => p.kind === 'progress');
-  const photos = [];
-  for (const { blob, ...rest } of list) photos.push({ ...rest, jpeg: await b64(blob) });
-  return { blob: new Blob([JSON.stringify({ app: 'dream-fitness-photos', exportedAt: new Date().toISOString(), photos })], { type: 'application/json' }), count: photos.length };
+// Every photo as text ({...record, jpeg}), for the backup file.
+export async function photosForBackup() {
+  const out = [];
+  for (const { blob, ...rest } of await allPhotos()) out.push({ ...rest, jpeg: await b64(blob) });
+  return out;
 }
 
-export async function importPhotoBackup(file) {
-  const obj = JSON.parse(await file.text());
-  if (obj?.app !== 'dream-fitness-photos' || !Array.isArray(obj.photos)) throw new Error('This is not a photo backup from this app.');
+export async function photoStats() {
+  try {
+    const list = await allPhotos();
+    const n = (k) => list.filter((p) => p.kind === k).length;
+    return { meal: n('meal'), progress: n('progress'), bytes: list.reduce((a, p) => a + (p.blob?.size || 0), 0) };
+  } catch { return null; }
+}
+
+// Adds the photos this phone doesn't have yet. -> {added, had, bad}
+export async function restorePhotos(photos) {
   const have = new Set((await allPhotos()).map((p) => p.id));
-  let n = 0;
-  for (const { jpeg, ...rest } of obj.photos) {
-    if (have.has(rest.id) || !jpeg) continue;
-    const bytes = Uint8Array.from(atob(jpeg), (c) => c.charCodeAt(0));
-    await putPhoto({ ...rest, blob: new Blob([bytes], { type: 'image/jpeg' }) });
-    n++;
+  const r = { added: 0, had: 0, bad: 0 };
+  for (const raw of photos) {
+    const p = cleanPhoto(raw);
+    if (!p) { r.bad++; continue; }
+    if (have.has(p.id)) { r.had++; continue; }
+    const { jpeg, ...rest } = p;
+    await putPhoto({ ...rest, blob: new Blob([Uint8Array.from(atob(jpeg), (c) => c.charCodeAt(0))], { type: 'image/jpeg' }) });
+    have.add(p.id);
+    r.added++;
   }
-  return n;
+  return r;
 }

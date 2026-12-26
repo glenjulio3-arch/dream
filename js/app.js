@@ -8,6 +8,10 @@ import { renderGuides, renderGuide } from './guides.js';
 import { renderProgress, targetsCard, targetsActions, weightWarnings } from './progress.js';
 import { renderMore, renderOnboarding } from './more.js';
 import { backupDue, shareBackup } from './backup.js';
+import { loadAutoBackup, takeSnapshot, autoWrite, autoStuck, writeNow } from './autobackup.js';
+import { renderFits } from './fits.js';
+import { renderBuild } from './build.js';
+import { renderWeek } from './week.js';
 import { recalcStatus, currentKg } from './targets.js';
 import { rpgCard, renderRank, renderTheme, recordTargets, checkLevelUp } from './rpg.js';
 import { loadImages, applyStyle } from './theme.js';
@@ -35,7 +39,8 @@ function renderToday(_p, rerender) {
   const rc = recalcStatus();
   const banners = [];
   if (updateBanner()) banners.push(updateBanner());
-  if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends a copy to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
+  if (autoStuck()) banners.push('<div class="card banner"><b>Automatic backup needs a tap</b><p class="small">Your backup file hasn\'t been updated for a few days, because Chrome wants your OK again.</p><button class="btn sm primary" data-act="autonow">Save now</button></div>');
+  else if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends everything, photos included, to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
   if (rc?.due) banners.push(`<a class="card banner" href="#/progress"><b>2-week target check-in</b><p class="small">${rc.ok ? 'Your weight trend suggests a new maintenance estimate. Tap to review.' : 'Not enough data yet: ' + esc(rc.reason)}</p></a>`);
   if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Deload week due</b><p class="small">Tap to start a lighter week.</p></a>');
   if (reviewBanner()) banners.push(reviewBanner());
@@ -60,6 +65,7 @@ function renderToday(_p, rerender) {
     act1375: () => { update((s) => { s.profile.activity = 1.375; s.actAsked = true; }); toast('Activity set to 1.375. Targets updated.'); rerender(); },
     actkeep: () => { update((s) => { s.actAsked = true; }); rerender(); },
     backup: async () => { await shareBackup(); rerender(); },
+    autonow: async () => { await writeNow(); rerender(); },
     ...diaryActions(rerender),
     ...updateActions,
     ...targetsActions(rerender),
@@ -84,6 +90,9 @@ const ROUTES = {
   reminders: renderReminders,
   myfoods: renderMyFoods,
   usual: renderUsual,
+  fits: renderFits,
+  build: renderBuild,
+  week: renderWeek,
 };
 
 function parseHash() {
@@ -119,7 +128,7 @@ function draw() {
   root.innerHTML = view.html;
   view.mount?.(root);
   keepAwake(name === 'session' && !params.edit);
-  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', diary: 'today', review: 'progress', photos: 'progress', reminders: 'more', myfoods: 'food', usual: 'food' }[name] || name;
+  const tab = { session: 'train', guides: 'train', guide: 'train', rank: 'today', theme: 'today', diary: 'today', review: 'progress', photos: 'progress', reminders: 'more', myfoods: 'food', usual: 'food', fits: 'food', build: 'food', week: 'food' }[name] || name;
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (render.last === location.hash) window.scrollTo(0, y); else window.scrollTo(0, 0);
   render.last = location.hash;
@@ -148,7 +157,7 @@ const refresh = (resumed) => {
   const stale = resumed && Date.now() - hiddenAt > 3600000 && ['today', 'food'].includes(parseHash().name);
   if ((newDay || synced || stale) && !sheetOpen() && !typing()) render();
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) hiddenAt = Date.now(); else refresh(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { hiddenAt = Date.now(); if (ready) takeSnapshot().then(autoWrite); } else refresh(true); });
 window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(true); });
 setInterval(() => { if (!document.hidden) refresh(false); }, 60000);
 onExternalChange(() => { if (ready && !sheetOpen() && !typing()) render(); });
@@ -157,7 +166,7 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
 
 (async () => {
   try {
-    await Promise.all([loadData(), loadImages()]);
+    await Promise.all([loadData(), loadImages(), loadAutoBackup()]);
   } catch (e) {
     root.innerHTML = '<p class="pad">Could not load app data. Check your connection and reload.</p>';
     return;
@@ -170,7 +179,7 @@ window.addEventListener('unhandledrejection', (e) => { if (e.reason instanceof S
   }
   ready = true;
   render();
-  pruneMealPhotos();
+  pruneMealPhotos().then(() => takeSnapshot()).then(autoWrite);
   writeStatus(); onChange(() => writeStatus());
   if (sc === 'workout' && get().profile) quickStart();
   // Redraw Today to show the update banner, unless a sheet is open.

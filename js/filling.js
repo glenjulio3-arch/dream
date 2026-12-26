@@ -47,6 +47,7 @@ export function filling(food) {
   const aka = (food.aka || '').toLowerCase();
   if (LIQUID.test(name) || SIDE.test(name) || DRY.test(name) || food.id === 'oat') return null;
   if (food.src?.type === 'usda' || food.src?.type === 'tkpi') { if (SIDE_CAT.test(aka)) return null; }
+  if (food.cui === 'PACK') return null; // powders, dry noodles and drinks are mixed in, by dry weight
   if (food.cui === 'MINE' && (MY_LIQUID.test(name) || (food.units || []).some((u) => /\d\s*(ml|cl|l)\b/i.test(u.u)))) return null;
   const known = measured(name);
   if (known) return known;

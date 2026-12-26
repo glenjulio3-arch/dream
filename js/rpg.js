@@ -1,7 +1,7 @@
 // Game layer screens: Today card, rank page, theme pack editor, promotion pop-up.
 import { get, update } from './store.js';
 import { ymd, addDays } from './calc.js';
-import { targets } from './targets.js';
+import { dayTargets } from './targets.js';
 import { computeRpg, XP, weekStart, PR_CAP, SHIELD_EVERY, SHIELD_MAX, CAMPAIGN, WORKOUT_XP_PER_WEEK } from './rpgcore.js';
 import { theme, label, badgeName, itemName, namesToText, parseNames, quoteFor, image, setImage, fileToDataUrl, exportPack, validatePack, importPack, resetTheme, saveThemeText, parseRanks, ranksToText, IMAGE_SLOTS, DEFAULT_THEME, STYLE_KEYS } from './theme.js';
 import { esc, n0, sheet, toast, delegate, field, SIGIL, buzz, decrypt } from './ui.js';
@@ -15,12 +15,12 @@ export const rpgOn = () => !get().rpg?.off;
 export function targetFor(d) {
   const log = get().targetLog || {};
   if (log[d]) return log[d];
-  const t = targets();
+  const t = dayTargets(d);
   return t ? { kcal: t.kcal, protein: t.protein } : null;
 }
 
 export function recordTargets() {
-  const t = targets();
+  const t = dayTargets();
   if (!t) return;
   const d = ymd();
   const cur = get().targetLog?.[d];

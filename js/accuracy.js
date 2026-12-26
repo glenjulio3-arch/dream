@@ -2,7 +2,7 @@
 // All percentages are assumptions, not measurements: they only show which entries are soft.
 import { kcalMismatch } from './flags.js';
 
-export const SOURCE_ERR = { label: 0.05, off: 0.05, tkpi: 0.1, usda: 0.1, official: 0.1, lab: 0.1, est: 0.2 };
+export const SOURCE_ERR = { label: 0.05, off: 0.05, tkpi: 0.1, usda: 0.1, official: 0.1, lab: 0.1, est: 0.2, recipe: 0.1 };
 export const QUICK_ERR = 0.25; // your own guess for the whole item
 export const PORTION_ERR = { weighed: 0.05, household: 0.15 };
 

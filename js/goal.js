@@ -1,7 +1,8 @@
 // "This week's target" and goal-date card (Today: compact, Progress: full).
 import { get } from './store.js';
-import { ymd, parseYmd, MAX_RATE_PCT } from './calc.js';
-import { weeklyRateKg, targets } from './targets.js';
+import { ymd, addDays, parseYmd, MAX_RATE_PCT } from './calc.js';
+import { weeklyRateKg, targets, dietTargets } from './targets.js';
+import { shiftForMaint, maintEnd, maintNear } from './plancore.js';
 import { goalPlan, pctNeeded } from './goalcore.js';
 import { n1, bar } from './ui.js';
 
@@ -13,10 +14,14 @@ const signed = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + n1(Math.abs(x));
 export function plan() {
   const st = get();
   // When calories are held at resting energy (floor), the real deficit is smaller than the chosen rate.
-  const tg = targets();
+  const tg = dietTargets();
   let profile = st.profile;
   if (tg?.floored) profile = { ...profile, ratePct: tg.realPct };
-  return { ...goalPlan({ weights: st.weights, profile, today: ymd(), kgPerWeek: weeklyRateKg(), capPct: tg?.maxPct }), floored: !!tg?.floored };
+  const g = goalPlan({ weights: st.weights, profile, today: ymd(), kgPerWeek: maintNear(st.maint, addDays(ymd(), -21), ymd()).length ? null : weeklyRateKg(), capPct: tg?.maxPct });
+  if (!g) return null;
+  // Planned maintenance weeks push the projected dates back.
+  const shift = (d) => shiftForMaint(st.maint, ymd(), d);
+  return { ...g, planDate: shift(g.planDate), capDate: shift(g.capDate), nextMilestone: g.nextMilestone && { ...g.nextMilestone, date: shift(g.nextMilestone.date) }, maint: targets()?.maint || null, floored: !!tg?.floored };
 }
 
 // Why the fastest date is what it is: the 1% cap, or the calorie floor when that bites first.
@@ -29,7 +34,7 @@ export function goalCard({ full = false } = {}) {
     return `<section class="card goal"><h2>Goal reached</h2><p>Your trend is ${n1(g.now)} kg, at or under your ${g.goal} kg goal. Set a new goal under More › Profile, or switch to maintenance (rate 0).</p></section>`;
   }
   const lost = Math.max(0, -g.weekSoFar);
-  const week = `<div class="goal-week">
+  const week = g.maint ? `<div class="goal-week"><p><b>Maintenance week until ${sd(maintEnd(g.maint))}</b></p><p class="small muted">Goal: hold steady. A rise of up to about a kilo is food and water, not fat.</p></div>` : `<div class="goal-week">
       <div class="row between"><span><b>This week: ${signed(-g.weekLoss)} kg</b> <small class="muted">→ ${n1(g.weekTarget)} kg by ${sd(g.sun)}</small></span></div>
       ${bar(lost, g.weekLoss, { cls: 'goalbar' })}
       <small class="muted">So far (trend): ${signed(g.weekSoFar)} kg since Monday's ${n1(g.startTrend)} kg.</small>

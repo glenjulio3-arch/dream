@@ -1,7 +1,8 @@
 // Weekly review screen (#/review) and the "Export for AI review" PDF.
 import { get, update } from './store.js';
 import { addDays, parseYmd, ymd } from './calc.js';
-import { targets, dayFull, firstCheckin } from './targets.js';
+import { maintNear } from './plancore.js';
+import { targets, dietTargets, dayFull, firstCheckin } from './targets.js';
 import { targetFor } from './rpg.js';
 import { weeklyGoal, planDaysFor } from './rpgcore.js';
 import { exById, foodById } from './data.js';
@@ -25,11 +26,11 @@ async function stats(ws) {
   const prog = all.filter((p) => p.kind === 'progress').map((p) => p.date).sort();
   return {
     w: weekStats(st, ws, {
-      today: ymd(), targetFor, lossKgWk: targets()?.lossKgWk, workoutGoal: weeklyGoal(planDaysFor(st, ws)).workouts,
+      today: ymd(), targetFor, lossKgWk: dietTargets()?.lossKgWk, maint: maintNear(st.maint, ws, addDays(ws, 6)).length > 0, workoutGoal: weeklyGoal(planDaysFor(st, ws)).workouts,
       mealPhotos: meal.length, lastProgressPhoto: prog[prog.length - 1] || null,
       stalled: stalledLifts(st.sessions, ymd()).map((id) => exById(id)?.name || id),
       foodById, isFull: dayFull, waterUntil: firstCheckin(),
-      weightFlat: targets() ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal, isFull: dayFull }) : null,
+      weightFlat: targets() && !maintNear(st.maint, addDays(ymd(), -21), ymd()).length ? weightPlateau({ weights: st.weights, foodLog: st.foodLog, today: ymd(), targetKcal: targets().kcal, isFull: dayFull }) : null,
     }),
     photos: meal,
   };

@@ -35,7 +35,7 @@ test('every food is well formed', () => {
     for (const k of ['kcal', 'p', 'f', 'c']) assert.ok(Number.isFinite(f.per100[k]) && f.per100[k] >= 0, `${f.id} ${k}`);
     assert.ok(f.per100.kcal <= 950, `${f.id} kcal/100 g too high`);
     assert.ok(f.units.length && f.units.every((u) => u.u && u.g > 0), `${f.id} units`);
-    assert.ok(['tkpi', 'usda', 'official', 'est', 'lab'].includes(f.src.type) && f.src.label, `${f.id} src`);
+    assert.ok(['tkpi', 'usda', 'official', 'est', 'lab', 'off'].includes(f.src.type) && f.src.label, `${f.id} src`);
     if (f.src.type === 'official') assert.ok(f.src.url && f.src.country && /may differ/.test(f.src.label), `${f.id} official src`);
     if (f.src.type === 'est') assert.match(f.src.label, /[Ee]stimate/);
   }
