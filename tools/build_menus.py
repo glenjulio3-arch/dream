@@ -6,13 +6,13 @@
 Reads tools/src/menu_*.txt. Writes:
   data/foods-menus.json  new foods
   data/foods.json        a few core foods get better-sourced values (same id, so old diary entries still open)
-  data/foods-tkpi.json   household units for TKPI foods that replace an estimate
+  data/foods-tkpi.json   household units for TKPI foods that replace an estimate, and corrected misprints
   data/retired.json      {duplicate id: id to use instead}; hidden from search, still opens from old entries
 --sr is only needed after adding an ingredient: it refreshes tools/src/menu_ingredients_values.txt.
 """
 import argparse, collections, csv, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_foods import ROOT, SRC, per100, rows, slug, write
+from build_foods import ROOT, SRC, fix_tkpi, per100, rows, slug, write
 
 NAMES = {  # ingredient key -> readable name, where the key itself is not clear
     'porkbelly_raw': 'raw pork belly', 'porkground': 'minced pork', 'porkshoulder': 'roast pork shoulder', 'porkblade': 'pork shoulder',
@@ -209,6 +209,7 @@ def main():
     tk = data('foods-tkpi.json')
     for r in tk['rows']:
         r[8] = TKPI_UNITS.get(r[0], r[8])
+    fix_tkpi(tk['rows'])
     write('foods-tkpi.json', tk)
     us = data('foods-usda.json')['rows']
     known = {f['id'] for f in core + foods + data('foods-chains.json')} | {r[0] for r in tk['rows'] + us}

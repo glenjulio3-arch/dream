@@ -44,7 +44,7 @@ Short dated notes (medical, pain, sick, sleep, travel, eating out, win, other) f
 ## Food flags
 Rule-based, no AI (`js/flags.js`). **⚠ Low value**: lots of calories for little protein (sugary drinks, gorengan, pastries, chips, fries, sweets). **◐ Watch**: fine in a normal portion but easy to overdo (fried mains, santan dishes, instant noodles, big fast-food portions, oils). A curated keyword list is checked first; everything else uses protein share of calories and energy density. Protein-rich foods (≥30% of kcal from protein) are never flagged. Each flag has a swap tip; where the swap is a food in the list, the saving is shown as an estimate. Flags show in search results, the food sheet and the weekly review. Logging stays allowed and nothing changes XP.
 
-**? Check numbers** marks 18 TKPI foods whose published calories disagree with their own protein, fat and carbs by more than 25% (`kcalMismatch`). The values stay as published. USDA drinks and sweeteners are left out because alcohol and sugar-free sweeteners explain their gap.
+**? Check numbers** marks TKPI foods whose calories disagree with their own protein, fat and carbs by more than 25% (`kcalMismatch`). None are left: 32 misprinted TKPI rows are corrected in `tools/src/tkpi_fixes.txt`, with the reason for each, and the food sheet shows what was changed. Dried tea, bay leaf and lamtoro leaf keep their published calories, which are lower or higher than 4/9/4 because of their fibre. USDA drinks and sweeteners are left out because alcohol and sugar-free sweeteners explain their gap.
 
 ## Filling label
 High / Medium / Low fullness per calorie for solid foods (`js/filling.js`), shown in search and on the food sheet; search can sort by it. It is an estimate from calories, protein and fat: the "Fullness Factor" equation (US patent 7620531) without its fibre term, because the food list has no fibre. Against 31 foods from Holt et al. 1995 the rank correlation was 0.65. The High/Medium/Low cut-offs are our own. Boiled potato, popcorn and sweetened yogurt follow the study instead of the equation. Foods flagged Low value or Watch are never High. Drinks, condiments, foods listed by dry weight and quick adds get no label.
@@ -62,7 +62,7 @@ Unit tests: `npm test` (Node 20+, no dependencies). They also run on every pull 
 When you change any file, bump `VERSION` in `sw.js` so installed phones pick up the update.
 
 ## Sources & licences
-- TKPI 2017 (Tabel Komposisi Pangan Indonesia, Kemenkes RI) values via panganku.org, used for personal tracking with attribution.
+- TKPI 2017 (Tabel Komposisi Pangan Indonesia, Kemenkes RI) values via panganku.org, with corrections (see Food flags), used for personal tracking with attribution.
 - USDA FoodData Central, FNDDS 2021-2023 survey foods (public domain / CC0), October 2024 release.
 - McDonald's Malaysia product pages and KFC Japan nutrition table (2026-11-25), copied exactly; URL kept on each item.
 - Open Food Facts (© contributors, [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)): `data/foods-packaged.json` is an extract of 2,506 products sold in Indonesia (December 2026 export, filtered by `tools/build_packaged.py`; that file stays under the ODbL). Other barcodes are looked up live.

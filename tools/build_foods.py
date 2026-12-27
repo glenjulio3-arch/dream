@@ -9,7 +9,7 @@ Outputs (core data/foods.json is left as is):
   data/foods-tkpi.json    rest of TKPI 2017 (Indonesian food composition table)
   data/foods-usda.json    USDA FNDDS 2021-2023 survey foods (cooked dishes, CC0)
 
-Numbers are copied exactly from the sources. per100 is derived (serving value / grams * 100),
+Numbers are copied exactly from the sources, except TKPI misprints corrected in tools/src/tkpi_fixes.txt. per100 is derived (serving value / grams * 100),
 so 1 serving of an official item gives back the published number.
 """
 import argparse, csv, json, os, re, unicodedata
@@ -195,8 +195,16 @@ def usda(d):
     return out
 
 
+def fix_tkpi(rows_):
+    """Correct misprinted TKPI rows from tools/src/tkpi_fixes.txt. Safe to run twice."""
+    by = {r[9]: r for r in rows_}
+    for code, k, p, f, c, note in rows(os.path.join(SRC, 'tkpi_fixes.txt')):
+        by[code][4:8] = [float(k), float(p), float(f), float(c)]
+        by[code][10:] = [note]
+
+
 def compact(data, src_type, label):
-    """Row format, expanded by js/data.js: [id, name, aka, cui, kcal, p, f, c, [[unit, g], ...], code]."""
+    """Row format, expanded by js/data.js: [id, name, aka, cui, kcal, p, f, c, [[unit, g], ...], code, note?]."""
     rows = [[f['id'], f['name'], f['aka'], f['cui'], f['per100']['kcal'], f['per100']['p'], f['per100']['f'], f['per100']['c'],
              [[u['u'], u['g']] for u in f['units']], f['src']['code']] for f in data]
     return {'format': 'rows-v1', 'src': {'type': src_type, 'label': label}, 'rows': rows}
@@ -219,5 +227,7 @@ if __name__ == '__main__':
     core = json.load(open(os.path.join(ROOT, 'data', 'foods.json'), encoding='utf-8'))
     skip = {f['src'].get('code') for f in core if f['src'].get('type') == 'tkpi'}
     write('foods-chains.json', chains())
-    write('foods-tkpi.json', compact(tkpi(a.tkpi, skip), 'tkpi', 'TKPI 2017 {code}'))
+    tk = compact(tkpi(a.tkpi, skip), 'tkpi', 'TKPI 2017 {code}')
+    fix_tkpi(tk['rows'])
+    write('foods-tkpi.json', tk)
     write('foods-usda.json', compact(usda(a.fndds), 'usda', 'USDA FNDDS 2021-2023, food code {code}'))

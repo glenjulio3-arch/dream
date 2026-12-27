@@ -1,0 +1,44 @@
+# Corrections to TKPI 2017 rows, per 100 g. code;kcal;protein;fat;carbs;note shown in the app
+# How the wrong number was found: water + protein + fat + carbs + ash must make 100 g, and calories must be about
+# 4 x protein + 9 x fat + 4 x carbs. "2020 edition" = the ministry's own list of corrections ("Daftar ralat") in TKPI 2020.
+#
+# Macros add up to 100 g, calories do not match them: calories recalculated.
+AP040;73;2.3;0.2;15.6;calories corrected from 156
+AP108;149;1.9;1.3;32.4;calories corrected from 181
+BP031;174;2.6;2.5;35.4;calories corrected from 250
+DP042;91;2.1;6.0;7.1;calories corrected from 9
+DR004;29;1.6;0.2;5.3;calories corrected from 226
+ER049;60;1.6;0.2;13.0;calories corrected from 86
+FP011;405;18.0;10.6;59.3;calories corrected from 212
+FP035;246;24.6;16.3;0.2;calories corrected from 491
+GP039;388;60.1;6.5;22.4;calories corrected from 316
+GP071;135;15.2;4.3;8.8;calories corrected from 15
+GR078;80;11.0;1.7;5.1;calories corrected from 217
+# Same, and USDA SR Legacy lists 434-446 kcal for soy and 337 for kidney beans with similar macros.
+CP059;472;30.0;20.0;43.0;calories corrected from 344
+CP086;449;35.9;20.6;29.9;calories corrected from 347
+CR018;382;30.2;15.6;30.1;calories corrected from 286
+CR025;334;16.7;1.6;63.2;calories corrected from 280
+# Calories are right, one macro is misprinted: the value that makes 100 g also matches the calories.
+AP022;339;10.0;1.7;76.3;carbs corrected from 6.3 g
+BP021;344;1.1;0.2;84.5;carbs corrected from 28.3 g
+BR033;120;2.8;0.5;26.1;carbs corrected from 82.3 g
+FP040;72;11.4;2.3;1.4;fat corrected from 4.9 g
+GP085;107;15.9;0.6;9.4;carbs corrected from 0.4 g
+# 2020 edition.
+BP024;460;0.8;18.7;71.8;carbs corrected from 17.2 g (TKPI 2020)
+CP021;365;45.0;13.0;17.0;corrected with TKPI 2020
+CP024;300;12.0;1.5;61.0;corrected with TKPI 2020
+CP070;88;10.0;4.0;3.0;corrected with TKPI 2020
+GP056;79;16.3;1.0;1.1;protein corrected from 6.3 g (TKPI 2020)
+MP002;615;5.5;52.9;29.2;fat corrected from 42.6 g (TKPI 2020)
+# 2020 edition fixes one number; calories follow the macros (cocoa: USDA lists 479 for the same fat content).
+AP047;349;10.6;2.2;71.7;carbs corrected from 85.3 g (TKPI 2020), calories from 403
+MP004;442;8.0;23.8;48.9;fat corrected from 4 g (TKPI 2020), calories from 311
+# 2020 edition: calories 149, which match these macros. Its carbs (21.5) do not match its own calories, so they stay.
+ER023;149;2.5;3.0;28.0;calories corrected from 134 (TKPI 2020)
+# Nutrients add up to 130 g and 150 g: impossible. Protein is the only number that can be 30 or 50 too high.
+GP060;456;44.3;26.9;9.2;protein corrected from 74.3 g, calories from 598
+GP022;359;18.3;15.2;37.2;calories corrected from 582 (protein, was 68.3 g, and carbs uncertain)
+# Nutrients add up to 60 g: carbs are the missing 40 g. USDA lists 353 kcal and 75.4 g carbs.
+MP009;353;12.3;0.5;74.9;carbs corrected from 35 g, calories from 129
