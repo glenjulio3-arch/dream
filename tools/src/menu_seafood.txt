@@ -1,0 +1,114 @@
+# Jakarta seafood restaurant dishes (menus of Aroma Sop Seafood, Aneka Seafood, Bandar Djakarta). The restaurants publish no
+# nutrition values: these are recipe estimates from USDA ingredient values. Weights are the part you eat (no shell, head or bone) plus sauce.
+# cui;name;first unit = sum of all ingredients;ingredient grams;aka;extra units
+# ---- prawns
+ID;Udang bakar kecap (grilled prawns, sweet soy);porsi;shrimp 120,sbakar 30;udang bakar jimbaran;ekor besar:25
+ID;Udang bakar madu pedas (spicy honey grilled prawns);porsi;shrimp 120,smadu 35;honey grilled;ekor besar:26
+ID;Udang telur asin (salted egg prawns);porsi;shrimp 110,kulittepung 40,stelurasin 45;salted egg;ekor besar:33
+ID;Udang goreng cabe garam (salt and chili prawns);porsi;shrimp 120,kulittepung 25,scabegaram 20;goreng garam lada garam salt pepper;ekor besar:28
+ID;Udang saus padang;porsi;shrimp 120,spadang 80;padang sauce;ekor besar:33
+ID;Udang goreng mentega;porsi;shrimp 120,smentega 45,oil 5;butter prawns mentega;ekor besar:28
+ID;Udang butter garlic;porsi;shrimp 120,sbuttergarlic 25;garlic butter bawang;ekor besar:24
+ID;Udang lada hitam (black pepper prawns);porsi;shrimp 120,sladahitam 60,oil 5;black pepper;ekor besar:31
+ID;Udang asam manis (sweet and sour prawns);porsi;shrimp 120,sasammanis 90,oil 5;sweet sour;ekor besar:36
+ID;Udang saus tiram (oyster sauce prawns);porsi;shrimp 120,stiram 60;oyster sauce;ekor besar:30
+ID;Udang saus Singapore;porsi;shrimp 120,ssingapore 90;chili sauce singapura;ekor besar:35
+ID;Udang bakar keju (cheese baked prawns);porsi;shrimp 120,mozzarella 30,mayo 15,butter 5;cheese mozzarella;ekor besar:28
+ID;Udang mayonnaise (fried prawns with mayo);porsi;shrimp 110,kulittepung 40,mayo 30,condensed 10;mayones wasabi;ekor besar:32
+ID;Udang pete tauco;porsi;shrimp 110,greenbean 40,stauco 60;petai pete;
+ID;Udang pancet / ronggeng saus padang (mantis shrimp);porsi;shrimp 120,spadang 80;mantis shrimp udang ronggeng;
+# ---- squid
+ID;Cumi bakar kecap (grilled squid, sweet soy);porsi;squidcooked 100,sbakar 30;cumi bakar jali;
+ID;Cumi telur asin (salted egg squid);porsi;squidfried 130,stelurasin 45;salted egg calamari;
+ID;Cumi goreng tepung;porsi;squidfried 130,oil 10;calamari ring crispy;
+ID;Cumi goreng cabe garam (salt and chili squid);porsi;squidfried 130,scabegaram 20;goreng garam lada garam salt pepper;
+ID;Cumi saus padang;porsi;squidcooked 100,spadang 80;padang sauce;
+ID;Cumi lada hitam (black pepper squid);porsi;squidcooked 100,sladahitam 60,oil 5;black pepper;
+ID;Cumi goreng mentega;porsi;squidcooked 100,smentega 45,oil 5;butter squid;
+ID;Cumi asam manis (sweet and sour squid);porsi;squidcooked 100,sasammanis 90,oil 5;sweet sour;
+ID;Cumi saus tiram (oyster sauce squid);porsi;squidcooked 100,stiram 60;oyster sauce;
+# ---- crab
+ID;Kepiting saus padang;ekor (meat + sauce);crabmeat 130,spadang 110;crab padang rajungan;setengah ekor:120
+ID;Kepiting telur asin (salted egg crab);ekor (meat + sauce);crabmeat 130,kulittepung 25,stelurasin 60;salted egg rajungan;setengah ekor:107.5
+ID;Kepiting lada hitam (black pepper crab);ekor (meat + sauce);crabmeat 130,sladahitam 90,oil 8;black pepper rajungan;setengah ekor:114
+ID;Kepiting saus tiram (oyster sauce crab);ekor (meat + sauce);crabmeat 130,stiram 90;oyster sauce rajungan;setengah ekor:110
+ID;Kepiting saus Singapore (chili crab);ekor (meat + sauce);crabmeat 130,ssingapore 130;singapura chili rajungan;setengah ekor:130
+ID;Kepiting asam manis (sweet and sour crab);ekor (meat + sauce);crabmeat 130,sasammanis 110;sweet sour rajungan;setengah ekor:120
+ID;Kepiting butter garlic;ekor (meat + sauce);crabmeat 130,sbuttergarlic 30;garlic butter mentega rajungan;setengah ekor:80
+ID;Kepiting rebus / kukus (boiled or steamed crab, no sauce);ekor (meat only);crabmeat 130;kepiting asap rajungan boiled;setengah ekor:65
+ID;Kepiting soka goreng tepung (fried soft-shell crab);ekor;crabmeat 65,kulittepung 45;soft shell soka;
+ID;Kepiting soka telur asin (soft-shell crab, salted egg);ekor;crabmeat 65,kulittepung 45,stelurasin 30;soft shell soka salted egg;
+ID;Kepiting soka cabe garam (soft-shell crab, chili salt);ekor;crabmeat 65,kulittepung 40,scabegaram 12;soft shell soka salt pepper;
+# ---- fish
+ID;Ikan bakar kecap (gurame / kerapu / bawal / baronang);porsi;snappercooked 130,sbakar 35;gurame kerapu kakap kuwe jimbaran grilled fish;ekor sedang:330
+ID;Ikan bakar rica / cabe ijo;porsi;snappercooked 130,chili 25,onion 10,oil 10;gurame kerapu bawal baronang rica-rica pedas;ekor sedang:350
+ID;Ikan bakar bumbu kuning;porsi;snappercooked 130,skuning 35;gurame kerapu bawal baronang turmeric;ekor sedang:330
+ID;Ikan bakar sambal matah;porsi;snappercooked 130,smatah 40,oil 3;gurame kerapu kakap bawal bali;ekor sedang:346
+ID;Bawal bakar kecap (grilled pomfret);porsi;pompano 120,sbakar 35;pomfret pompano;
+ID;Gurame goreng kering (crispy fried gurame);porsi;carp 130,flour 8,oil 14;gurame terbang gurami fried fish;ekor sedang:304
+ID;Kerapu / kakap goreng tepung asam manis (fillet);porsi;grouper 110,kulittepung 45,sasammanis 90;ikan fillet dori sweet sour grouper snapper;
+ID;Ikan saus padang (gurame / kerapu);porsi;snappercooked 130,flour 6,oil 10,spadang 80;gurame kerapu kakap padang sauce;ekor sedang:452
+ID;Ikan tauco (gurame / kakap);porsi;snappercooked 130,flour 6,oil 10,stauco 70;gurame kerapu kakap;ekor sedang:432
+ID;Ikan tim Hongkong (steamed fish, soy sauce);porsi;grouper 140,soy 15,ginger 5,scallion 8,oil 8,sugar 2,water 20;kerapu kakap malas gurame steam steamed hong kong style;ekor sedang:396
+ID;Ikan tim Nyonya (steamed fish, tangy sauce);porsi;grouper 140,chili 15,tomato 20,pineapple 20,sugar 5,oil 8,water 20;kerapu kakap gurame nyonya steam steamed;ekor sedang:456
+ID;Ikan tim Tiociu (steamed fish, salted plum broth);porsi;grouper 140,tomato 20,tofu 30,mustardgreen 20,ginger 4,oil 3,water 60;kerapu kakap gurame teochew steam steamed;ekor sedang:554
+ID;Gurame pesmol;porsi;carp 120,oil 10,skuning 45,cucumber 15,carrot 15;ikan pesmol gurami kuning;
+ID;Ikan kuah pindang / asam pedas;mangkuk;grouper 120,tomato 30,pineapple 25,onion 8,chili 8,sugar 4,oil 4,water 200;pindang patin kerapu kuah kuning sour fish soup;
+ID;Ikan kuah sayur asin (fish soup with pickled mustard);mangkuk;grouper 120,mustardgreen 50,tofu 30,ginger 4,oil 4,water 200;kerapu sup ikan;
+ID;Gurame kudu-kudu telur asin (fried fish chunks, salted egg);porsi;grouper 110,kulittepung 45,stelurasin 45;ikan kudu kudu salted egg;
+# ---- clams, scallops, lobster
+ID;Kerang dara rebus (boiled cockles) + sauce;porsi;clam 80,chili 10,peanut 5,sugar 3,vinegar 5;blood cockles;
+ID;Kerang dara saus padang;porsi;clam 80,spadang 70;blood cockles;
+ID;Kerang dara saus tiram;porsi;clam 80,stiram 50;blood cockles oyster sauce;
+ID;Kerang hijau saus padang;porsi;mussel 90,spadang 80;green mussels;
+ID;Kerang hijau rebus (boiled green mussels);porsi;mussel 90;mussels;
+ID;Kerang bambu saus padang (razor clams);porsi;clam 90,spadang 70;razor clam batik tahu;
+ID;Kerang bambu bawang putih (garlic razor clams);porsi;clam 90,garlic 8,oil 10,glass 30,soy 5;razor clam steam garlic vermicelli;
+ID;Scallop / kerang kampak bakar keju;porsi;scallop 90,mozzarella 25,mayo 10,butter 5;kerang simping cheese baked;buah:22
+ID;Scallop bawang putih (garlic steamed scallops);porsi;scallop 90,garlic 8,oil 8,glass 30,soy 5;kerang simping kampak garlic;buah:24
+ID;Keong macan rebus (boiled sea snails) + sauce;porsi;whelk 80,chili 10,peanut 5,sugar 3,vinegar 5;whelk babylonia;
+ID;Tiram goreng telur (oyster omelette);porsi;oyster 80,eggraw 100,starch 25,oil 18,scallion 5;oyster omelet orh luak;
+ID;Lobster rebus / kukus (steamed lobster);half lobster (meat);lobster 130;steam steamed;
+ID;Lobster bakar madu (honey grilled lobster);half lobster (meat);lobster 130,smadu 30;grilled;
+ID;Lobster bakar keju (cheese baked lobster);half lobster (meat);lobster 130,mozzarella 35,mayo 15,butter 8;cheese mozzarella thermidor;
+ID;Lobster butter garlic;half lobster (meat);lobster 130,sbuttergarlic 25;garlic butter;
+# ---- mixed, soups
+ID;Seafood campur saus padang (mixed seafood platter);porsi;shrimp 40,squidcooked 30,crabmeat 25,mussel 25,corn 40,spadang 90;seafood tumpah kiloan mix;
+ID;Seafood campur butter garlic (mixed seafood);porsi;shrimp 40,squidcooked 30,crabmeat 25,mussel 25,corn 40,sbuttergarlic 30;seafood tumpah mix;
+ID;Sup kepala ikan (clear fish head soup);mangkuk;snappercooked 90,taro 40,mustardgreen 25,tomato 20,ginger 4,oil 4,water 220;sop kepala kakap bening aroma;
+ID;Sop seafood (clear seafood soup);mangkuk;shrimp 35,squidcooked 25,fishcake 25,grouper 30,carrot 20,cabbage 25,oil 4,water 230;sup seafood aroma;
+ID;Sup jagung kepiting (crab corn soup);mangkuk;crabmeat 25,corn 60,eggraw 20,starch 8,sugar 2,oil 2,water 150;corn soup crab;
+ID;Sup asparagus kepiting (crab asparagus soup);mangkuk;crabmeat 25,asparagus 40,eggraw 20,starch 8,oil 2,water 150;asparagus soup crab;
+ID;Sapo tahu seafood (claypot tofu);porsi;tofufried 80,shrimp 35,squidcooked 25,fishcake 20,carrot 20,napa 40,stiram 80;claypot sapo egg tofu;
+ID;Capcay seafood;porsi;shrimp 35,squidcooked 25,fishcake 20,napa 60,carrot 30,mushroom 15,bokchoy 40,stiram 60;cap cay vegetables stir fry;
+ID;Fuyunghai seafood (crab / shrimp omelette);porsi;eggraw 110,shrimp 25,crabmeat 20,cabbage 25,flour 10,oil 20,sasammanis 70;fu yung hai puyunghai;
+# ---- rice and noodles
+ID;Nasi goreng seafood;piring;rice 250,shrimp 35,squidcooked 25,fishcake 15,egg 25,oil 15,soy 8,kecap 6,onion 10;fried rice;
+ID;Nasi goreng ikan asin (salted fish fried rice);piring;rice 260,snappercooked 20,egg 35,oil 16,soy 6,sprouts 20,onion 10;fried rice salted fish;
+ID;Mie goreng seafood;piring;noodleegg 230,shrimp 35,squidcooked 25,fishcake 20,egg 20,bokchoy 40,oil 16,kecap 10,soy 8;fried noodles;
+ID;Bihun goreng seafood;piring;ricenoodle 230,shrimp 35,squidcooked 25,fishcake 20,egg 20,napa 40,oil 15,kecap 8,soy 8;fried vermicelli;
+ID;Kwetiau siram seafood;piring;ricenoodle 230,shrimp 35,squidcooked 25,fishcake 20,egg 25,bokchoy 40,oil 12,stiram 100;flat noodles gravy;
+ID;Mantao goreng (fried buns);buah;bread 30,oil 4;mantou bun roti;
+ID;Mantao kukus (steamed buns);buah;flour 21,sugar 2,oil 0.5,water 11;mantou bun roti;
+# ---- vegetables and sides
+ID;Kangkung cah bawang putih (garlic water spinach);porsi;kangkung 150,garlic 8,oil 12,oystersauce 5;kangkong garlic;
+ID;Kangkung terasi / belacan;porsi;kangkung 150,garlic 5,chili 10,oil 13,fishsauce 4,sugar 2;kangkong cah;
+ID;Kangkung tauco;porsi;kangkung 150,stauco 60;kangkong cah;
+ID;Kangkung hotplate sapi / seafood;porsi;kangkung 150,beeflean 30,shrimp 20,eggraw 25,stiram 50,oil 6;kangkong hot plate;
+ID;Toge ikan asin (bean sprouts with salted fish);porsi;beansproutfried 140,snappercooked 15,oil 12,garlic 5,fishsauce 3;tauge taoge cah;
+ID;Kailan cah bawang putih (garlic Chinese broccoli);porsi;kailan 150,garlic 8,oil 12,oystersauce 6;chinese broccoli;
+ID;Kailan cah sapi (beef and Chinese broccoli);porsi;kailan 130,beeflean 60,stiram 50,oil 8;chinese broccoli beef;
+ID;Baby pakcoy bawang putih (garlic pak choi);porsi;bokchoy 150,garlic 8,oil 12,oystersauce 6;bok choy pokcoy;
+ID;Buncis ebi / sapi cincang (green beans, minced topping);porsi;greenbean 140,beefground 25,shrimp 10,garlic 5,oil 14,soy 5;buncis szechuan;
+ID;Pare telur (bitter melon with egg);porsi;bittergourd 120,eggraw 55,oil 12,garlic 4;pare cah bitter gourd;
+ID;Daun ubi / daun labu tumis;porsi;pumpkinleaves 150,garlic 6,oil 12,chili 5;daun singkong cah;
+ID;Terong crispy (crispy fried eggplant);porsi;eggplant 100,kulittepung 60;terong goreng tepung cabe garam;
+ID;Jamur crispy (crispy fried mushrooms);porsi;oystermush 80,kulittepung 55;jamur goreng tepung enoki;
+ID;Tahu cabe garam (salt and chili tofu);porsi;tofufried 130,starch 10,scabegaram 18;tahu lada garam aroma salt pepper;
+ID;Tahu isi seafood (tofu stuffed with shrimp paste);porsi;tofufried 90,shrimp 30,fishcake 20,starch 5,oil 8;tahu udang;buah:38
+ID;Bakwan udang (shrimp fritter);buah;shrimp 15,flour 14,cabbage 12,oil 7,water 12;fritter;
+ID;Lumpia udang / seafood roll (fried);buah;shrimp 20,fishcake 5,flour 8,oil 5;spring roll kulit tahu ekado;
+ID;Ayam goreng mentega (butter kecap chicken);porsi;chthigh 130,oil 8,smentega 50;butter chicken;
+ID;Ayam goreng bawang putih (garlic fried chicken);porsi;chthigh 130,flour 8,garlic 10,oil 14;garlic;
+ID;Sapi lada hitam (black pepper beef);porsi;beeflean 110,onion 30,redpepper 25,sladahitam 60,oil 8;black pepper beef hotplate;
+ID;Sambal mangga;sdm;mango 8,chili 4,onion 2,sugar 0.5,oil 0.5;sambal;

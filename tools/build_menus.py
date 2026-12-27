@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pork, Korean BBQ and sushi menu pack, plus the duplicate list.
+"""Menu pack (pork, Korean BBQ, sushi, Jakarta seafood, Shihlin, Kopi Kenangan, cakes and pastries), plus the duplicate list.
 
   python3 tools/build_menus.py [--sr <unzipped USDA SR Legacy csv dir>]
 
@@ -25,10 +25,29 @@ NAMES = {  # ingredient key -> readable name, where the key itself is not clear
     'greenbean': 'green beans', 'soysprout': 'soybean sprouts', 'oystermush': 'mushrooms', 'mustardgreen': 'pickled mustard greens', 'redpepper': 'red pepper',
     'spleaves': 'steamed leaves', 'oystersauce': 'oyster sauce', 'fishsauce': 'fish sauce', 'bbqsauce': 'barbecue sauce', 'hotsauce': 'chili sauce',
     'tempurashrimp': 'fried battered shrimp', 'foiegras': 'foie gras', 'condensed': 'condensed milk', 'redbean': 'sweet red bean', 'coconutmilk': 'coconut milk',
-    'panko': 'breadcrumbs', 'bun': 'bread roll', 'bokchoy': 'pak choi', 'gomadressing': 'sesame dressing', 'mayo': 'mayonnaise',
+    'panko': 'breadcrumbs', 'bun': 'bread roll', 'crabmeat': 'crab meat', 'snappercooked': 'cooked fish (snapper)', 'grouper': 'cooked fish (grouper)', 'carp': 'cooked fish (carp, closest to gurame)',
+    'duckegg': 'duck egg', 'beansproutfried': 'fried bean sprouts', 'bittergourd': 'bitter melon', 'pumpkinleaves': 'boiled pumpkin leaves', 'kangkung': 'water spinach',
+    'sweetpotato': 'sweet potato', 'chickenskinfried': 'fried chicken skin', 'chocsyrup': 'chocolate sauce', 'malt': 'malt powder', 'semisweet': 'chocolate',
+    'whitechoc': 'white chocolate', 'almondpaste': 'almond paste', 'puffpastry': 'puff pastry', 'palmsugar': 'palm sugar', 'applefill': 'apple filling',
+    'pisang': 'banana', 'yolk': 'egg yolk', 'squidfried': 'fried floured squid', 'squidcooked': 'cooked squid (cuttlefish)', 'lemonjuice': 'lemon juice', 'somen': 'cooked wheat vermicelli', 'espresso': 'coffee', 'bokchoy': 'pak choi', 'gomadressing': 'sesame dressing', 'mayo': 'mayonnaise',
 }
 # Core foods that keep their id but take the new values (row name -> core id).
 CORE = {'Sushi salmon nigiri': 'sushi_salmon', 'Sushi roll (maki, average)': 'sushi_roll', 'Tonkotsu ramen': 'ramen_tonkotsu', 'Shoyu ramen': 'ramen_shoyu'}
+
+
+# Published per-serving tables in menu_official.txt: source key -> (brand, number order, src)
+OFFICIAL = {
+    'CJ': ('Chateraise', 'kpfc', {'type': 'official', 'country': 'JP', 'url': 'https://www.chateraise.co.jp/',
+           'label': 'Chateraise Japan official, per piece, seen Dec 2026. Grams are our estimate. Indonesian shops may differ.'}),
+    'CJ2': ('Chateraise', 'kpfc', {'type': 'official', 'country': 'JP', 'url': 'https://arisanfit.com/chateraise-calories',
+            'label': 'Chateraise Japan values as listed by arisanfit.com, Nov 2026. Grams are our estimate. Indonesian shops may differ.'}),
+    'PB': ('Paris Baguette', 'kfcp', {'type': 'official', 'country': 'US', 'url': 'https://parisbaguette.com/wp-content/uploads/2026/09/2026-Fall-Nutrition-Chart-US.pdf',
+           'label': 'Paris Baguette US official, per serving, fall 2026. Grams are our estimate. Indonesian shops may differ.'}),
+    'TLJ': ('Tous les Jours', 'kfcp', {'type': 'official', 'country': 'US', 'url': 'https://www.tljus.com/menus',
+            'label': 'Tous les Jours US official, per serving, seen Dec 2026. Indonesian shops may differ.'}),
+    'SBX': ('Starbucks', 'kpfc', {'type': 'official', 'country': 'SG', 'url': 'https://www.starbucks.com.sg/',
+            'label': 'Starbucks Singapore official, per piece, seen Dec 2026. Indonesian shops may differ.'}),
+}
 
 
 def split_units(first, g, extra):
@@ -116,11 +135,25 @@ def build(sr):
     for cui, name, u, g, key, aka, extra, note in (r[:8] for r in rows(os.path.join(SRC, 'menu_usda.txt'))):
         add(cui, name, split_units(u, g, extra), 100, vals[key], aka,
             {'type': 'usda', 'code': 'FDC ' + ids[key][0], 'label': f'USDA SR Legacy, FDC {ids[key][0]}. {note}'.strip()})
-    for cui, name, u, recipe, aka, extra in rows(os.path.join(SRC, 'menu_recipes.txt')):
+    for code, cui, name, u, g, a, b, c, d, aka, extra in rows(os.path.join(SRC, 'menu_official.txt')):
+        brand, order, src = OFFICIAL[code]
+        v = dict(zip(order, map(float, (a, b, c, d))))
+        add(cui, name, split_units(u, g, extra), float(g), [v[k] for k in 'kpfc'], aka + ' bakery cake pastry kue', dict(src), brand)
+    for name, u, g, kcal, recipe, aka, extra in rows(os.path.join(SRC, 'menu_kenangan.txt')):
+        n = total(vals, recipe)[1]
+        add('DRINK', name, split_units(u, g, extra), float(g), [x * float(kcal) / n[0] for x in n], aka + ' coffee kopken',
+            {'type': 'est', 'url': 'https://bbtea.sg/menus/kenangan-coffee/',
+             'label': "Calories listed by BBTea.sg for the chain's Singapore shops. Protein, fat and carbs are our estimate. Indonesian cups are usually sweeter."}, 'Kopi Kenangan')
+    recipes = [(None, '', r) for r in rows(os.path.join(SRC, 'menu_recipes.txt'))]
+    recipes += [(None, ' seafood jakarta aneka bandar djakarta', r) for r in rows(os.path.join(SRC, 'menu_seafood.txt'))]
+    recipes += [(r[0], ' shilin' if r[0] == 'Shihlin' else '', r[1:]) for r in rows(os.path.join(SRC, 'menu_brand_recipes.txt'))]
+    for brand, more, (cui, name, u, recipe, aka, extra) in recipes:
         g, n, items = total(vals, recipe)
         shown = ', '.join(f"{gg:g} g {NAMES.get(k, k)}" for k, gg in items if k != 'water')
-        x = add(cui, name, split_units(u, g, extra), g, n, aka,
-                {'type': 'est', 'label': f'Estimate added up from USDA ingredient values for a typical recipe: {shown}.'})
+        label = f'Estimate added up from USDA ingredient values for a typical recipe: {shown}.'
+        if brand:
+            label = f'{brand} publishes no numbers. {label}'
+        x = add(cui, name, split_units(u, g, extra), g, n, aka + more, {'type': 'est', 'label': label}, brand)
         if name in CORE:
             core_new[CORE[name]] = x
     return [f for f in out if not any(f is v for v in core_new.values())], core_new, vals
@@ -167,6 +200,11 @@ SAME = {
     'est_bika_ambon': 'tkpi_ap035', 'est_brongkos': 'tkpi_fp039', 'est_kue_sus_cream_puff': 'tkpi_ap075',
     'est_soto_kudus': 'tkpi_fp078', 'est_sop_saudara': 'tkpi_fp073', 'tkpi_fp041': 'teriyaki_chicken', 'tkpi_fp040': 'bulgogi',
     'est_pastel_goreng': 'pastel', 'est_kerupuk_putih': 'kerupuk_putih', 'est_lele_goreng': 'lele_goreng', 'est_risoles_ragout': 'risoles',
+    'est_kepiting_saus_padang': 'mn_kepiting_saus_padang', 'est_kerang_hijau_saus_padang': 'mn_kerang_hijau_saus_padang',
+    'est_udang_goreng_mentega': 'mn_udang_goreng_mentega', 'est_cumi_goreng_tepung': 'mn_cumi_goreng_tepung',
+    'est_kopi_kenangan_es_kopi_kenangan_mantan_regular': 'mn_kopi_kenangan_kopi_kenangan_mantan_iced_regular',
+    'est_kopi_kenangan_kopi_kenangan_black_aren_regular': 'mn_kopi_kenangan_kopi_susu_black_aren_iced_regular',
+    'est_starbucks_butter_croissant_starbucks': 'mn_starbucks_buttery_croissant',
     'tkpi_kr003': 'mn_lard_minyak_babi',
     'usda_75502520': 'kimchi', 'usda_92410310': 'soft_drink', 'usda_51166000': 'croissant', 'usda_58124500': 'samosa', 'usda_27445220': 'kungpao',
     'usda_58150100': 'bibimbap', 'usda_58150520': 'tteokbokki',

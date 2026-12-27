@@ -1,0 +1,31 @@
+# Chain items whose maker publishes no numbers: recipe estimates. brand;cui;name;first unit = sum;ingredient grams;aka;extra units
+Shihlin;CN;XXL Crispy Chicken;porsi;chbreast 180,flour 15,starch 20,oil 25;ji pai jipai fried chicken ayam goreng taiwan;setengah porsi:120
+Shihlin;CN;XXL Crispy Chicken + rice (Happy Ricebox);box;rice 200,chbreast 120,flour 10,starch 14,oil 17,mayo 10,cabbage 30;nasi ricebox ji pai ayam goreng taiwan;
+Shihlin;CN;Crispy Popcorn Chicken;porsi;chthigh 120,flour 10,starch 18,oil 18;yan su ji ayam goreng taiwan;
+Shihlin;CN;Seafood Tempura (fried fish cake);porsi;fishcake 130,starch 8,oil 14;tenbura taiwan;
+Shihlin;CN;Crunchy Chicken Skin;porsi;chickenskinfried 60;kulit ayam goreng crispy taiwan;
+Shihlin;CN;Sweet Plum Potato Fries (sweet potato);porsi;sweetpotato 130,starch 12,oil 16,sugar 5;ubi goreng plum kentang taiwan;
+Shihlin;CN;Crispy Salt Pepper Mushroom;porsi;oystermush 80,flour 14,starch 14,oil 20;jamur crispy goreng taiwan;
+Shihlin;CN;Egg Crepe, crispy floss;buah;tortilla 60,eggraw 50,oil 10,chbreast 12,sugar 3,mayo 10;dan bing telur abon taiwan;
+Shihlin;CN;Egg Crepe, sausage cheese;buah;tortilla 60,eggraw 50,oil 10,kielbasa 40,cheddar 18,mayo 8;dan bing telur sosis keju taiwan;
+Shihlin;CN;Egg Crepe, mushroom cheese;buah;tortilla 60,eggraw 50,oil 12,mushroom 40,cheddar 18,mayo 8;dan bing telur jamur keju taiwan;
+Shihlin;CN;Handmade Oyster Mee Sua;mangkuk;somen 150,oyster 40,chthigh 15,starch 12,soy 8,oil 5,sugar 2,water 220;misua mie sua mi sua taiwan;
+Shihlin;CN;Crispy Chicken Salad Wrap;buah;tortilla 60,chbreast 60,flour 6,starch 7,oil 9,lettuce 30,tomato 15,mayo 15;wrap ayam taiwan;
+Shihlin;DRINK;Honey Lemon;gelas;honey 28,lemonjuice 15,water 357;madu lemon taiwan;
+Shihlin;DRINK;Winter Melon Tea;gelas;palmsugar 28,water 372;wintermelon teh taiwan;
+Kopi Kenangan;DRINK;Kopi Kenangan Mantan (iced), regular;gelas regular;milk 252,palmsugar 26,espresso 60,water 137;es kopi susu gula aren kenangan latte;gelas large:594
+Kopi Kenangan;DRINK;Kopi Susu Black Aren (iced), regular;gelas regular;milk 252,palmsugar 32,espresso 60,water 131;es kopi susu gula aren;gelas large:594
+Kopi Kenangan;DRINK;Pandan Aren Latte (iced), regular;gelas regular;milk 252,palmsugar 28,espresso 60,water 135;es kopi susu gula aren;gelas large:594
+Kopi Kenangan;DRINK;Butterscotch Sea Salt Latte (iced), regular;gelas regular;milk 252,palmsugar 24,espresso 60,cream 12,water 127;es kopi susu aren;gelas large:594
+Kopi Kenangan;DRINK;Milo Dinosaurus (iced), regular;gelas regular;milk 200,malt 45,condensed 20,water 210;susu coklat dinosaur;gelas large:594
+Kopi Kenangan;DRINK;Thai Tea (iced), regular;gelas regular;condensed 45,creamer 12,sugar 10,water 408;teh susu;gelas large:594
+Kopi Kenangan;DRINK;Milk Tea (iced), regular;gelas regular;creamer 25,milk 60,palmsugar 22,water 368;teh susu;gelas large:594
+Kopi Kenangan;SNACK;Roti Coklat Klasik;buah;bun 55,chocsyrup 15,butter 5;roti coklat chocolate bun;
+Kopi Kenangan;SNACK;Roti Susu Manis;buah;bun 55,condensed 15,butter 6;condensed milk bun;
+Kopi Kenangan;SNACK;Roti Keju Manis;buah;bun 55,condensed 10,cheddar 12,butter 5;cheese bun;
+Kopi Kenangan;SNACK;Roti Martabak (chocolate, peanut, cheese);buah;bun 55,condensed 10,semisweet 7,peanut 6,cheddar 7,butter 6;;
+Kopi Kenangan;SNACK;Roti Srikaya;buah;bun 55,coconutmilk 5,eggraw 4,sugar 8,butter 5;kaya toast bun;
+Kopi Kenangan;SNACK;Roti Daging Asap Keju (smoked beef cheese);buah;bun 60,beeflean 25,cheddar 15,mayo 10;smoked beef cheese sandwich;
+Kopi Kenangan;SNACK;Roti Baso Ayam / Sapi;buah;bun 55,chthigh 25,starch 4,hotsauce 8,mayo 6;bakso bun meatball;
+Chateraise;SNACK;Tiramisu mille crepe;slice;crepeskin 60,whip 45,creamcheese 12,cocoa 2,sugar 3;crepes cake jepang;
+Chateraise;SNACK;Blueberry rare cheese cake;slice;creamcheese 35,yogurt 20,cream 15,sugar 12,jam 10,sponge 12;no-bake cheesecake jepang;

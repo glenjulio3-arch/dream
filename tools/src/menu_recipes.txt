@@ -217,3 +217,43 @@ JP;Mentai sauce (mentaiko mayo);sdm;mayo 12,roe 3;saus;
 JP;Teriyaki / unagi sauce;sdm;soy 7,sugar 6,sake 3,starch 1;saus kabayaki tare;
 JP;Seasoned sushi rice (shari);porsi;srice 100;nasi sushi vinegared;
 DRINK;Sake (rice wine);gelas kecil;sake 45;alkohol drink nihonshu;tokkuri:180
+# ---- cakes, breads and pastries
+SNACK;Salt bread;buah;bun 58,butter 10;shio pan roti garam salt butter roll sogeum ppang;besar:90
+SNACK;Salt bread, chocolate filled;buah;bun 58,butter 10,semisweet 15;roti garam shio pan coklat;
+SNACK;Salt bread, matcha / custard cream filled;buah;bun 58,butter 10,custardfill 35;roti garam shio pan vanilla;
+SNACK;Salt bread, truffle / garlic cream cheese;buah;bun 58,butter 12,creamcheese 25,sugar 3;roti garam shio pan bawang;
+SNACK;Salt bread, egg mayo;buah;bun 58,butter 10,egg 35,mayo 12;roti garam shio pan telur;
+SNACK;Salt bread, mentai;buah;bun 58,butter 10,mayo 15,roe 5;roti garam shio pan mentaiko;
+SNACK;Salt bread, sausage;buah;bun 58,butter 8,kielbasa 40;roti garam shio pan sosis;
+SNACK;Korean garlic cream cheese bread;buah;bun 80,creamcheese 35,butter 18,sugar 8,garlic 5;roti bawang putih;setengah buah:73
+SNACK;Basque burnt cheesecake;slice;creamcheese 65,cream 28,eggraw 22,sugar 18,flour 2;burnt cheese cake keju;slice kecil:90
+SNACK;Japanese cotton cheesecake;slice;creamcheese 24,eggraw 26,milk 14,sugar 12,butter 5,flour 7;souffle cheese cake keju jepang;
+SNACK;Matcha / chocolate mille crepe cake;slice;crepeskin 60,whip 55,sugar 3;mille crepes cake uji chateraise;
+SNACK;Chiffon cake;slice;eggraw 24,sugar 14,flour 13,oil 6,milk 7;bolu chiffon pandan;
+SNACK;Tres leches cake;slice;sponge 60,milk 30,condensed 20,whip 25;milk cake;
+SNACK;Dubai chewy cookie (pistachio kunafa mochi);buah;mochiskin 25,pistachio 15,puffpastry 10,whitechoc 8,cocoa 1;dujjonku dubai chocolate;
+SNACK;Egg tart (Hong Kong / Portuguese);buah;puffpastry 24,milk 15,cream 8,yolk 9,sugar 7;pastel de nata tart telur dan tat;
+SNACK;Pain au chocolat;buah;croissant 60,semisweet 13;chocolate croissant coklat;
+SNACK;Almond croissant;buah;croissant 60,almondpaste 20,almond 6,butter 6,sugar 5;;
+SNACK;Pistachio croissant (cream filled);buah;croissant 60,pistachio 14,whitechoc 14,cream 12;;
+SNACK;Cromboloni (chocolate / pistachio / matcha);buah;croissant 62,semisweet 12,custardfill 35;new york roll croissant supreme bomboloni;
+SNACK;Bomboloni (custard filled donut);buah;bun 45,oil 7,sugar 6,custardfill 30;donat isi;
+SNACK;Pain suisse;buah;croissant 65,custardfill 25,semisweet 12;chocolate custard pastry coklat;
+SNACK;Kouign-amann;buah;croissant 60,butter 8,sugar 18;kouign amann pastry;
+SNACK;Cheese danish;buah;croissant 50,creamcheese 28,sugar 8;pastry keju;
+SNACK;Apple pie / turnover (puff pastry);buah;puffpastry 55,applefill 45;pai apel strudel;
+SNACK;Canele;buah;milk 28,flour 11,sugar 22,yolk 5,butter 4;cannele de bordeaux;
+SNACK;Macaron;buah;almond 4,sugar 7,eggraw 2,butter 2.5;french macarons;
+SNACK;Madeleine;buah;flour 8,sugar 8,eggraw 8,butter 8;;
+SNACK;Financier;buah;almond 8,sugar 11,butter 9,flour 4,eggraw 6;;
+SNACK;Opera cake;slice;sponge 35,butter 14,semisweet 16,almond 6,sugar 8,cream 8;kopi coklat;
+SNACK;Banana bread;slice;pisang 28,flour 20,sugar 13,butter 9,eggraw 8;bolu pisang cake;
+SNACK;Bolen pisang coklat (puff pastry);buah;puffpastry 28,pisang 30,semisweet 5;molen banana;
+SNACK;Roti sobek (pull-apart bread), chocolate;potong;bun 42,chocsyrup 8;roti sobek coklat keju;
+SNACK;Choux cream bread / custard bun;buah;bun 50,custardfill 35;roti krim cream pan;
+SNACK;Soft baked cookie (big, chocolate chip);buah;flour 26,butter 18,sugar 20,semisweet 20,eggraw 8;soft cookies levain coklat;
+SNACK;Strawberry daifuku (mochi);buah;mochiskin 30,redbean 28,strawberry 20;ichigo daifuku chateraise;
+SNACK;Mochi cream daifuku;buah;mochiskin 38,whip 20,custardfill 10;mochi krim;
+SNACK;Dorayaki, red bean;buah;sponge 45,redbean 30;pancake jepang kacang merah;
+SNACK;Castella (kasutera, Taiwanese / Japanese sponge);slice;eggraw 30,sugar 17,flour 16,honey 3,oil 3,milk 4;old cake kastela bolu;
+SNACK;Panna cotta;cup;cream 55,milk 45,sugar 12,strawberry 15;puding;

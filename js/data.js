@@ -116,6 +116,8 @@ const SYN_GROUPS = [
   ['roti', 'bread'], ['sayur', 'vegetable'], ['jagung', 'corn'], ['bubur', 'porridge', 'congee'], ['kepiting', 'crab', 'kani'],
   ['kerang', 'clam', 'mussel'], ['serabi', 'surabi'], ['kwetiau', 'kwetiaw', 'kway teow'], ['bakso', 'baso', 'meatball'],
   ['dimsum', 'dim sum'], ['shawarma', 'syawarma'], ['tempe', 'tempeh'], ['kari', 'curry'], ['manis', 'sweet'],
+  ['shihlin', 'shilin', 'shillin'], ['chateraise', 'chateriase', 'chatraise', 'chateraize'], ['aromasop', 'bandar'], ['kopken', 'kenangan'],
+  ['gurame', 'gurami', 'gourami'], ['kerapu', 'grouper'], ['kakap', 'snapper'], ['toge', 'tauge', 'taoge'], ['kangkung', 'kangkong'],
 ];
 const SYN = new Map();
 for (const g of SYN_GROUPS) for (const w of g) SYN.set(w, g);

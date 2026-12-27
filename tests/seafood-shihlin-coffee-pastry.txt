@@ -1,0 +1,97 @@
+# query > text expected in one of the first 5 results (Jakarta seafood restaurants, Shihlin, Kopi Kenangan, cakes and pastries)
+udang bakar madu
+udang telur asin
+salted egg prawns > udang telur asin
+udang saus padang
+udang goreng mentega
+udang mayonnaise
+cumi goreng tepung
+cumi telur asin
+cumi saus padang
+cumi bakar
+kepiting saus padang
+kepiting lada hitam
+chili crab > kepiting saus singapore
+kepiting telur asin
+kepiting soka
+ikan bakar kecap
+gurame bakar > ikan bakar
+gurame goreng
+gurame asam manis
+kerapu tim hongkong > ikan tim hongkong
+steamed grouper > ikan tim
+kakap goreng asam manis > kakap goreng tepung asam manis
+kerang dara
+kerang hijau
+kerang bambu
+scallop keju > scallop
+lobster bakar keju
+lobster mentega > lobster
+udang ronggeng > udang pancet
+sop seafood
+sup kepala ikan
+sup jagung kepiting
+sup asparagus > sup asparagus kepiting
+sapo tahu seafood
+capcay seafood
+fuyunghai seafood
+nasi goreng seafood
+kwetiau siram seafood
+mantao
+kangkung cah > kangkung
+kangkung terasi
+tauge ikan asin > toge ikan asin
+kailan sapi > kailan cah sapi
+pare telur
+tahu cabe garam
+sapi lada hitam
+ayam goreng mentega
+seafood tumpah > seafood campur
+bandar djakarta > udang
+aneka seafood kepiting > kepiting
+shihlin > xxl crispy chicken
+shilin fried chicken > xxl crispy chicken
+ji pai > xxl crispy chicken
+shihlin mee sua > oyster mee sua
+shihlin popcorn chicken > popcorn chicken
+kopi kenangan mantan
+kopken mantan > kopi kenangan mantan
+black aren
+kopi kenangan latte > latte
+kenangan mocha > mocha
+kopi kenangan matcha > matcha latte
+kopi kenangan alpukat > avocado
+salt bread
+roti garam > salt bread
+shio pan > salt bread
+chateraise shortcake > strawberry shortcake
+bolen pisang
+chateriase cream puff > double fantasy
+chateraise mochi > mochi cream
+chateraise dorayaki > dorayaki
+chateraise pudding > pudding
+chateraise roll cake > roll cake
+chateraise souffle cheesecake > souffle cheese cake
+chateraise chocobacky > chocobacky
+paris baguette croissant > croissant
+tous les jours salt bread > salt and butter roll
+almond croissant
+pain au chocolat
+cromboloni
+bomboloni
+cheese danish
+basque cheesecake > basque burnt cheesecake
+burnt cheesecake
+japanese cheesecake > japanese cotton cheesecake
+mille crepe
+egg tart
+macaron
+madeleine
+financier
+canele
+opera cake
+chiffon cake
+banana bread
+strawberry daifuku
+kasutera
+melon pan
