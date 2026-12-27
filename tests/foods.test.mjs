@@ -117,10 +117,23 @@ test('pork, Korean BBQ and sushi menus are findable and add up', () => {
   }
 });
 
-test('TKPI foods whose calories disagree with their macros are flagged, and only those', async () => {
+test('misprinted TKPI foods are corrected and none still disagree with their macros', async () => {
   const { kcalMismatch } = await import('../js/flags.js');
   const flagged = all.filter((f) => !retired[f.id] && kcalMismatch(f));
-  assert.equal(flagged.length, 18, flagged.map((f) => f.name).join(', '));
-  assert.deepEqual(kcalMismatch(all.find((f) => f.id === 'tkpi_fp035')), { kcal: 491, macros: 246 });
+  assert.deepEqual(flagged.map((f) => f.name), []);
+  const boar = all.find((f) => f.id === 'tkpi_fp035');
+  assert.equal(boar.per100.kcal, 246);
+  assert.match(boar.src.label, /corrected from 491/);
+  assert.deepEqual(kcalMismatch({ ...boar, per100: { ...boar.per100, kcal: 491 } }), { kcal: 491, macros: 246 }); // the check still works
+  // every line of the corrections file is in the shipped data
+  const fixes = readFileSync(new URL('../tools/src/tkpi_fixes.txt', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('#')).map((l) => l.split(';'));
+  for (const [code, kcal, p, f, c, note] of fixes) {
+    const x = all.find((y) => y.id === `tkpi_${code.toLowerCase()}`);
+    assert.deepEqual(x.per100, { kcal: +kcal, p: +p, f: +f, c: +c }, code);
+    assert.ok(x.src.label.endsWith(note), code);
+    const m = 4 * p + 9 * f + 4 * c;
+    assert.ok(Math.abs(m - kcal) / kcal < 0.1, `${code}: ${kcal} kcal vs ${Math.round(m)}`);
+  }
+  for (const x of all.filter((y) => y.src.type === 'tkpi')) assert.ok(x.per100.p + x.per100.f + x.per100.c <= 101, `${x.name}: more than 100 g of macros per 100 g`);
   assert.equal(kcalMismatch(all.find((f) => f.id === 'usda_93505000')), null); // vodka: alcohol, not an error
 });

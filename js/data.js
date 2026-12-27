@@ -36,9 +36,9 @@ function setFoods(list) {
 export function expandPack(data, rank = 0) {
   if (Array.isArray(data)) return data.map((f) => ({ ...f, _rank: rank }));
   const { type, label } = data.src;
-  return data.rows.map(([id, name, aka, cui, kcal, p, f, c, units, code]) => ({
+  return data.rows.map(([id, name, aka, cui, kcal, p, f, c, units, code, note]) => ({
     id, name, aka, cui, per100: { kcal, p, f, c }, units: units.map(([u, g]) => ({ u, g })),
-    src: { type, code, label: label.replace('{code}', code) }, _rank: rank,
+    src: { type, code, label: label.replace('{code}', code) + (note ? `, ${note}` : '') }, _rank: rank,
   }));
 }
 
