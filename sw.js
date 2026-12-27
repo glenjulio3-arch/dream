@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v27';
+const VERSION = 'dream-v28';
 const SHELL = [
   './',
   'index.html',

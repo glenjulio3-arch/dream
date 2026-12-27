@@ -47,6 +47,14 @@ test('official chain items give back the published numbers for one serving', () 
   assert.deepEqual(one('kfc_original_recipe_chicken'), { kcal: 218, p: 16.5, f: 12.8, c: 9.1 });
 });
 
+test('Chateraise, Paris Baguette, Tous les Jours and Starbucks items give back the published numbers', () => {
+  const one = (id) => { const f = all.find((x) => x.id === id); const g = f.units[0].g; return Object.fromEntries(Object.entries(f.per100).map(([k, v]) => [k, Math.round(v * g / 10) / 10])); };
+  assert.deepEqual(one('mn_chateraise_strawberry_shortcake'), { kcal: 285, p: 2.8, f: 22.1, c: 18.7 });
+  assert.deepEqual(one('mn_paris_baguette_croissant'), { kcal: 230, p: 4, f: 14, c: 23 });
+  assert.deepEqual(one('mn_tous_les_jours_salt_and_butter_roll_salt_bread'), { kcal: 210, p: 4, f: 11, c: 23 });
+  assert.deepEqual(one('mn_starbucks_almond_croissant'), { kcal: 422, p: 8.5, f: 21, c: 49.9 });
+});
+
 test('search finds chains, Indonesian dishes and misspellings', () => {
   const names = (q, c) => data.searchFoods(q, c).map((f) => f.name);
   assert.match(names('kfc')[0], /KFC/);
@@ -105,8 +113,8 @@ test('no two visible foods share a name', () => {
   }
 });
 
-test('pork, Korean BBQ and sushi menus are findable and add up', () => {
-  const list = readFileSync(new URL('./pork-kbbq-sushi.txt', import.meta.url), 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#'));
+test('menu packs are findable and add up', () => {
+  const list = ['pork-kbbq-sushi.txt', 'seafood-shihlin-coffee-pastry.txt'].flatMap((f) => readFileSync(new URL(`./${f}`, import.meta.url), 'utf8').split('\n').map((x) => x.trim()).filter((x) => x && !x.startsWith('#')));
   // Partial matches do not count here: every word of the query has to match.
   const missing = list.filter((l) => { const [q, want] = l.split(' > '); return !data.searchFoods(q).slice(0, 5).some((f) => f.name.toLowerCase().includes((want || q).toLowerCase())); });
   assert.deepEqual(missing, []);

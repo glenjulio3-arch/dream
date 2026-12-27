@@ -20,3 +20,24 @@ lapcheong;Chinese pork sausage;porktender 60,porkfat 35,sugar 10
 chukawakame;seasoned seaweed;wakame 70,sugar 14,sesameoil 5,sesame 3,vinegar 8
 nori;nori;laver 660
 gimdry;seasoned roasted seaweed;laver 460,sesameoil 30
+# seafood sauces and coatings, per 100 g
+spadang;Padang sauce;chili 25,tomato 18,catsup 20,oystersauce 8,sugar 4,onion 7,garlic 3,eggraw 5,oil 10
+stelurasin;salted egg butter sauce;duckegg 45,butter 25,milk 24,sugar 3,garlic 3
+sladahitam;black pepper sauce;oystersauce 25,kecap 15,onion 20,butter 12,starch 3,water 25
+sasammanis;sweet and sour sauce;catsup 30,sugar 12,vinegar 6,pineapple 16,onion 10,carrot 5,starch 3,oil 5,water 13
+smentega;kecap butter sauce;butter 25,kecap 30,oystersauce 10,garlic 7,onion 15,water 13
+sbakar;sweet soy grill glaze;kecap 55,butter 14,garlic 8,chili 5,water 18
+smadu;honey chili grill glaze;honey 35,hotsauce 25,kecap 15,butter 10,garlic 5,water 10
+stiram;oyster sauce gravy;oystersauce 28,garlic 5,oil 10,sugar 3,starch 4,water 50
+ssingapore;Singapore chili sauce;catsup 25,hotsauce 12,eggraw 15,sugar 8,oil 8,starch 3,garlic 4,water 25
+sbuttergarlic;butter garlic sauce;butter 62,garlic 28,oil 10
+stauco;tauco (soybean paste) sauce;miso 22,garlic 5,chili 12,sugar 4,oil 12,tomato 15,water 30
+scabegaram;chili salt garlic with frying oil;garlic 30,chili 25,scallion 15,oil 30
+skuning;yellow spice paste;onion 35,garlic 12,ginger 8,chili 10,oil 20,coconutmilk 15
+smatah;sambal matah;onion 45,chili 20,oil 25,ginger 5,sugar 2,vinegar 3
+kulittepung;fried flour coating (with oil);flour 38,starch 20,oil 27,water 15
+custardfill;custard cream;milk 60,yolk 14,sugar 16,starch 5,cream 10
+whip;sweet whipped cream;cream 92,sugar 8
+sponge;sponge cake;eggraw 48,sugar 28,flour 28,butter 6,milk 5
+mochiskin;soft mochi skin;mochi 82,sugar 18
+crepeskin;crepe;milk 48,eggraw 22,flour 20,butter 7,sugar 6

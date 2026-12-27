@@ -157,3 +157,46 @@ cream;170859;340;2.84;36.08;2.84;Cream, fluid, heavy whipping
 milk;171265;61;3.15;3.25;4.8;Milk, whole, 3.25% milkfat, with added vitamin D
 condensed;171275;321;7.91;8.7;54.4;Milk, canned, condensed, sweetened
 redbean;173729;237;3.8;0.03;55.01;Beans, adzuki, mature seeds, canned, sweetened
+mussel;174217;172;23.8;4.48;7.39;Mollusks, mussel, blue, cooked, moist heat
+lobster;172009;143;26.41;1.94;3.12;Crustaceans, spiny lobster, mixed species, cooked, moist heat
+whelk;171984;275;47.68;0.8;15.52;Mollusks, whelk, unspecified, cooked, moist heat
+crabmeat;172007;110;22.32;1.24;0.95;Crustaceans, crab, dungeness, cooked, moist heat
+grouper;171963;118;24.84;1.3;0;Fish, grouper, mixed species, cooked, dry heat
+snappercooked;173699;128;26.3;1.72;0;Fish, snapper, mixed species, cooked, dry heat
+pompano;173683;211;23.69;12.14;0;Fish, pompano, florida, cooked, dry heat
+carp;174185;162;22.86;7.17;0;Fish, carp, cooked, dry heat
+duckegg;172189;185;12.81;13.77;1.45;Egg, duck, whole, fresh, raw
+beansproutfried;169138;50;4.3;0.21;10.59;Mung beans, mature seeds, sprouted, cooked, stir-fried
+kailan;169392;22;1.14;0.72;3.81;Broccoli, chinese, cooked
+bittergourd;168394;19;0.84;0.18;4.32;Balsam-pear (bitter gourd), pods, cooked, boiled, drained, without salt
+pumpkinleaves;168447;21;2.72;0.22;3.39;Pumpkin leaves, cooked, boiled, drained, without salt
+asparagus;168390;22;2.4;0.22;4.11;Asparagus, cooked, boiled, drained
+taro;168486;142;0.52;0.11;34.6;Taro, cooked, without salt
+kangkung;169302;20;2.08;0.24;3.7;Water convolvulus, cooked, boiled, drained, without salt
+wintermelon;170475;14;0.4;0.2;3.04;Waxgourd, (chinese preserving melon), cooked, boiled, drained, without salt
+sweetpotato;168484;76;1.37;0.14;17.72;Sweet potato, cooked, boiled, without skin
+lemonjuice;167747;22;0.35;0.24;6.9;Lemon juice, raw
+catsup;168556;101;1.04;0.1;27.4;Catsup
+chickenskinfried;171454;502;19.09;42.58;9.34;Chicken, broilers or fryers, skin only, cooked, fried, flour
+creamer;171263;529;2.48;32.92;59.29;Cream substitute, powdered
+espresso;171891;9;0.12;0.18;1.67;Beverages, coffee, brewed, espresso, restaurant-prepared
+chocsyrup;168835;350;4.6;8.9;62.9;Syrups, chocolate, fudge-type
+cocoa;169593;228;19.6;13.7;57.9;Cocoa, dry powder, unsweetened
+malt;174864;372;0;0;93.33;Beverages, OVALTINE, Classic Malt powder
+semisweet;167976;480;4.2;30;63.9;Candies, semisweet chocolate
+whitechoc;167571;539;5.87;32.09;59.24;Candies, white chocolate
+almondpaste;170160;458;9;27.74;47.81;Nuts, almond paste
+almond;170567;579;21.15;49.93;21.55;Nuts, almonds
+pistachio;170184;560;20.16;45.32;27.17;Nuts, pistachio nuts, raw
+strawberry;167762;32;0.67;0.3;7.68;Strawberries, raw
+mango;169910;60;0.82;0.38;14.98;Mangos, raw
+parmesan;171247;420;28.42;27.84;13.91;Cheese, parmesan, grated
+croissant;174987;406;8.2;21;45.8;Croissants, butter
+puffpastry;172738;558;7.4;38.5;45.7;Puff pastry, frozen, ready-to-bake, baked
+jam;169641;278;0.37;0.07;68.86;Jams and preserves
+palmsugar;168833;380;0.12;0;98.09;Sugars, brown
+peanutbutter;174266;598;22.21;51.36;22.31;Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)
+yogurt;171284;61;3.47;3.25;4.66;Yogurt, plain, whole milk
+pisang;173944;89;1.09;0.33;22.84;Bananas, raw
+applefill;168822;100;0.1;0.1;26.1;Pie fillings, apple, canned
+squidcooked;172010;158;32.48;1.4;1.64;Mollusks, cuttlefish, mixed species, cooked, moist heat

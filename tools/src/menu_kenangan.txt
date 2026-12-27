@@ -1,0 +1,24 @@
+# Kenangan Coffee (Kopi Kenangan's shops in Singapore). Calories per cup from bbtea.sg/menus/kenangan-coffee; protein, fat and carbs are our
+# estimate: split as in the recipe column, scaled to the listed calories. Cup volumes 355/475/594 ml are our reading of the sizes.
+# name;unit;grams;kcal;recipe that sets the macro split;aka;extra units
+Americano (iced), regular;gelas regular;475;2;espresso 60;kopi hitam black coffee;gelas large:594
+Latte (iced), regular;gelas regular;475;154;milk 250,espresso 60;kopi susu cafe latte;gelas small:355|gelas large:594
+Latte (hot), regular;gelas regular;355;173;milk 280,espresso 60;kopi susu cafe latte panas;
+Cappuccino (iced), regular;gelas regular;475;120;milk 195,espresso 60;kopi susu;gelas small:355|gelas large:594
+Cappuccino (hot), regular;gelas regular;355;135;milk 220,espresso 60;kopi susu panas;
+Kenangan Latte (iced), Singapore recipe, less sugar;gelas regular;475;209;milk 250,espresso 60,palmsugar 14;kopi susu gula aren less sweet;gelas small:355|gelas large:594
+Caramel / hazelnut / vanilla latte (iced), regular;gelas regular;475;214;milk 250,espresso 60,sugar 15;kopi susu;gelas small:355|gelas large:594
+Creamy Aren Latte (iced), regular;gelas regular;475;326;milk 250,espresso 60,cream 28,palmsugar 20;kopi susu gula aren;gelas small:355|gelas large:594
+Creamy Latte (iced), regular;gelas regular;475;246;milk 250,espresso 60,cream 28;kopi susu;gelas small:355|gelas large:594
+Spanish Latte (iced), regular;gelas regular;475;240;milk 220,espresso 60,condensed 32;kopi susu kental manis;gelas small:355|gelas large:594
+Mocha (iced), regular;gelas regular;475;293;milk 250,espresso 60,chocsyrup 40;kopi coklat;gelas small:355|gelas large:594
+Salted Caramel Macchiato (iced), regular;gelas regular;475;284;milk 250,espresso 60,sugar 22,cream 14;kopi susu;gelas small:355|gelas large:594
+Avocado Coffee (iced), regular;gelas regular;475;341;milk 200,espresso 60,avocado 70,condensed 32;kopi alpukat;gelas small:355|gelas large:594
+Avocado Milk (iced), regular;gelas regular;475;366;milk 220,avocado 80,condensed 32;susu alpukat;gelas small:355|gelas large:594
+Chocolate (iced), regular;gelas regular;475;287;milk 250,chocsyrup 38;susu coklat dutch chocolate;gelas small:355|gelas large:594
+Matcha Latte (iced), regular;gelas regular;475;246;milk 250,sugar 24;green tea susu;gelas small:355|gelas large:594
+Tiramisu Latte (iced);gelas;355;270;milk 190,espresso 60,sugar 18,cream 22;kopi susu;
+Pistachio Macchiato (iced);gelas;355;229;milk 190,espresso 60,sugar 15,pistachio 8;kopi susu;
+Kenangan Latte Frappe, regular;gelas regular;475;379;milk 200,cream 40,palmsugar 28;blended aren;gelas small:355|gelas large:594
+Avocado Coffee Frappe, regular;gelas regular;475;466;milk 200,avocado 80,condensed 40,cream 25;blended kopi alpukat;gelas small:355|gelas large:594
+Shaken tea, passion fruit / strawberry, regular;gelas regular;475;134;sugar 34;es teh buah;gelas small:355|gelas large:594
