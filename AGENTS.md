@@ -30,4 +30,8 @@ Personal food, weight and gym tracker for one user, used on one Android phone. R
 - Videos are YouTube embeds or links. Never download or copy them.
 - Every number is traceable: name the source, or mark it `est.`. Don't invent nutrition values, citations or licences. Say "not found" instead.
 
-More detail loads when needed: `.agents/rules/` (food data, training and targets, game and theme) and `.agents/skills/` (`ship-change`, `add-foods`).
+## Read before you edit (some tools don't load these by themselves)
+- Foods, search, flags, Filling label: `.agents/rules/food-data.md`
+- Calories, check-in, workouts, cardio, diary, weekly review: `.agents/rules/training-and-targets.md`
+- XP, operations, loot, ranks, theme packs: `.agents/rules/game-and-theme.md`
+- Skills: `ship-change` (test, pull request, publish) and `add-foods`
