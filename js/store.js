@@ -17,6 +17,7 @@ export function blankState() {
     program: { style: 'machine', days: 4, next: 0, blockStart: null, deloadUntil: null },
     swaps: {}, // '[style:]days:dayIdx:slotIdx' -> exercise id (no prefix = original mixed plan)
     sessions: [], // {id, date, days, dayIdx, name, deload, items:[{ex, slot, sets:[{w,reps,done}]}], cardio:[{ex,min}]}
+    tuneLog: [], // [{from: Monday, style, days, adj: {'day:slot': extra sets}, cardio: extra min, changes, added, off?}] weekly plan tuning (js/tunecore.js)
     active: null, // workout in progress
     videos: {}, // exercise id -> YouTube video id pasted by the user
     lastBackup: null,
@@ -87,6 +88,7 @@ export function stateProblem(d) {
   if (d.diary != null && !(Array.isArray(d.diary) && d.diary.every((e) => obj(e) && day(e.date) && (e.rest == null || (day(e.rest.from) && e.rest.days > 0))))) return 'the diary is damaged';
   if (d.plans != null && !(Array.isArray(d.plans) && d.plans.every((p) => obj(p) && day(p.date) && Number.isFinite(p.extra) && obj(p.cuts) && Object.entries(p.cuts).every(([k, v]) => day(k) && Number.isFinite(v))))) return 'the planned days are damaged';
   if (d.maint != null && !(Array.isArray(d.maint) && d.maint.every((m) => obj(m) && day(m.from) && m.weeks > 0))) return 'the maintenance weeks are damaged';
+  if (d.tuneLog != null && !(Array.isArray(d.tuneLog) && d.tuneLog.every((t) => obj(t) && day(t.from) && obj(t.adj) && Object.values(t.adj).every(Number.isFinite) && Number.isFinite(t.cardio) && Array.isArray(t.changes)))) return 'the weekly plan changes are damaged';
   if (d.draft != null && !(obj(d.draft) && Array.isArray(d.draft.items) && d.draft.items.every((e) => obj(e) && Number.isFinite(e.kcal)))) return 'the recipe in progress is damaged';
   return null;
 }

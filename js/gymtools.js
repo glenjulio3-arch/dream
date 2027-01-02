@@ -31,7 +31,7 @@ export function trainToolsHtml() {
   if (stalled.length && !inDeload) {
     const names = stalled.map((id) => esc(exById(id)?.name || id)).join(', ');
     banner = stalled.length >= EARLY_DELOAD_AT
-      ? `<div class="card banner warn"><b>${stalled.length} lifts have stalled</b><p class="small">${names}. When several lifts stop moving at once, recovery is usually the limit. Take the deload week now (same weights, half the sets), then build back up.</p><button class="btn sm primary" data-act="deload">Start deload week</button></div>`
+      ? `<div class="card banner warn"><b>${stalled.length} lifts have stalled</b><p class="small">${names}. When several lifts stop moving at once, you may need more recovery. Try a lighter week (same weights, half the sets), then build back up.</p><button class="btn sm primary" data-act="deload">Start lighter week</button></div>`
       : `<div class="card banner"><b>Stalled: ${names}</b><p class="small">No new best in 3 sessions. Pick one: drop the weight ~10% and build back up over 2-3 weeks, swap to an alternative (⇄ in the workout), or stay put a week while you check sleep and protein.</p></div>`;
   }
   return `${banner}<div class="row gap tools"><button class="btn sm" data-gym="plates">🧮 Plate calculator</button></div>`;
@@ -125,7 +125,7 @@ function openE1rm(exId) {
   const series = h.map((p) => ({ date: p.date, raw: p.e1rm, trend: p.e1rm }));
   sheet(`<h2>📈 ${esc(ex?.name || exId)}</h2>
     ${h.length >= 2 ? lineChart(series, { unit: ' kg' }) : '<p class="muted small">Log two or more sessions to see a trend.</p>'}
-    ${stalled ? '<p class="small warn"><b>Stalled:</b> no new best in the last 3 sessions. Drop ~10% and build back up, swap the exercise, or check sleep and protein. If 3+ lifts stall together, take the deload week.</p>' : ''}
+    ${stalled ? '<p class="small warn"><b>Stalled:</b> no new best in the last 3 sessions. Drop ~10% and build back up, swap the exercise, or check sleep and protein. If 3+ lifts stall together, try a lighter week.</p>' : ''}
     <div class="e1-list">${[...h].reverse().slice(0, 10).map((p) => `<div class="row between li"><span>${esc(p.date)}${p.deload ? ' <small class="muted">deload</small>' : ''}</span><b>${n1(p.e1rm)} kg</b></div>`).join('')}</div>
     <p class="small muted">Estimated 1-rep max from your best set each session (Epley: weight × (1 + reps/30)). It's for tracking progress, not a target: no need to test a real 1RM.</p>`);
 }

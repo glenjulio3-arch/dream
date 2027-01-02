@@ -10,6 +10,8 @@ import { prettyDate } from './food.js';
 import { rpgOn, rpgState } from './rpg.js';
 import { exToolsHtml, trainToolsHtml, mountGym } from './gymtools.js';
 import { exGroup, EX_GROUPS, LOOK_FOR, equipLabel } from './colors.js';
+import { tuneFor, tunedSets, tunedMin, slotKey } from './tunecore.js';
+import { ensureTune } from './tune.js';
 import { cardioCard, cardioActions, targetLine, impactTag } from './cardio.js';
 
 // Group colour chip, e.g. "Legs · Machine".
@@ -47,15 +49,16 @@ const isTimed = (ex) => !!ex?.timed;
 function slotOf(a, it) {
   const s = it.slot == null ? null : sessionDays(a)[a.dayIdx]?.slots[it.slot];
   const ex = exById(it.ex);
-  if (s && !s.cardio === !it.cardio) return s;
+  if (s && !s.cardio === !it.cardio) return it.goal ? { ...s, base: s.sets, sets: it.goal } : s;
   return it.cardio ? { cardio: true, min: 20 } : isTimed(ex) ? { sets: 2, lo: 20, hi: 40 } : { sets: 3, lo: 8, hi: 12 };
 }
+// An added set (slot.base = the plan's own sets) never holds back a weight increase you already earned.
 // Progression needs the exercise's weight step (inc) and pin stack, which live on the exercise, not the slot.
 // a: the workout it is for, so an edited past workout only looks at what came before it.
 function nextFor(slot, ex, a) {
   const o = { skipId: a.id, before: a.date };
   const ss = get().sessions;
-  return nextSet({ ...slot, inc: ex?.inc || 2.5, stack: ex?.stack }, { perfs: performances(ss, ex.id, o), timed: isTimed(ex), deload: a.deload, today: a.date, lastAny: lastLiftDate(ss, o) });
+  return nextSet({ ...slot, sets: slot.base ?? slot.sets, inc: ex?.inc || 2.5, stack: ex?.stack }, { perfs: performances(ss, ex.id, o), timed: isTimed(ex), deload: a.deload, today: a.date, lastAny: lastLiftDate(ss, o) });
 }
 const blankSets = (n, w) => Array.from({ length: n }, () => ({ w: w ?? '', reps: '', done: false }));
 
@@ -92,16 +95,19 @@ export function quickStart() {
 
 function buildItems(dayIdx, a) {
   const p = prog();
+  const t = tuneFor(get().tuneLog, styleOf(p.style), p.days, a.date);
   return days()[dayIdx].slots.map((slot, si) => {
     const ex = slotExercise(p.days, dayIdx, si, slot);
-    if (slot.cardio) return { ex, slot: si, cardio: true, min: slot.min, done: false };
+    if (slot.cardio) return { ex, slot: si, cardio: true, min: tunedMin(slot, t?.cardio), done: false };
+    const goal = tunedSets(slot, t?.adj[slotKey(dayIdx, si)]); // kept on the item, so later tuning can't change this workout
     const sg = nextFor(slot, exById(ex), a);
-    return { ex, slot: si, sets: blankSets(a.deload ? Math.ceil(slot.sets / 2) : slot.sets, sg.w) };
+    return { ex, slot: si, goal, sets: blankSets(a.deload ? Math.ceil(goal / 2) : goal, sg.w) };
   });
 }
 
 function startSession(dayIdx) {
   rollBlock();
+  ensureTune();
   const p = prog();
   const a = { id: uid(), date: ymd(), style: styleOf(p.style), days: p.days, dayIdx, name: days()[dayIdx].name, deload: inDeload() };
   update((s) => { s.active = { ...a, items: buildItems(dayIdx, a) }; });
@@ -137,7 +143,24 @@ function openMissed() {
   }));
 }
 
+// The current plan with your swaps applied.
+export const planDays = () => days().map((d, di) => ({ ...d, slots: d.slots.map((s, si) => ({ ...s, ex: slotExercise(prog().days, di, si, s) })) }));
+
+// Weight and reps the next workouts will suggest, for exercises with history.
+export function nextLifts(today = ymd()) {
+  const out = [], had = new Set();
+  planDays().forEach((d) => d.slots.forEach((s) => {
+    const ex = exById(s.ex);
+    if (s.cardio || !ex || had.has(s.ex)) return;
+    had.add(s.ex);
+    if (!performances(get().sessions, s.ex, { n: 1, before: today }).length) return;
+    out.push({ name: ex.name, text: nextFor(s, ex, { id: null, date: today, deload: inDeload(today) }).note });
+  }));
+  return out;
+}
+
 export function renderTrain() {
+  const tuned = ensureTune();
   const st = get();
   const p = prog();
   const P = programFor(p.style, p.days);
@@ -145,7 +168,7 @@ export function renderTrain() {
   const html = `
   <header class="top"><h1>Train</h1><a class="btn sm ghost" href="#/guides">Guides</a></header>
   ${st.active ? `<a class="card cta" href="#/session"><b>Workout in progress: ${esc(st.active.name)}</b><span>Continue ›</span></a>` : ''}
-  ${deloadDue() ? `<div class="card banner"><b>Time for a lighter week.</b><p class="small">You've trained ${trainedWeeks(st.sessions, p, ymd())} weeks since your last lighter week or break. A deload week (same weights, half the sets) helps joints and recovery.</p><button class="btn sm" data-act="deload">Start deload week</button></div>` : ''}
+  ${deloadDue() ? `<div class="card banner"><b>Lighter week? Your call.</b><p class="small">You've trained ${trainedWeeks(st.sessions, p, ymd())} weeks since your last lighter week or break. If you feel worn down, take a week with the same weights and half the sets. Studies found no extra muscle from it, so skip it if you feel good.</p><div class="row gap"><button class="btn sm" data-act="deload">Start lighter week</button><button class="btn sm ghost" data-act="skipdeload">I feel good, skip it</button></div></div>` : ''}
   ${cardioCard({ full: true })}
   ${trainToolsHtml()}
   ${inDeload() ? `<div class="card banner ok"><b>Deload week until ${prettyDate(p.deloadUntil)}.</b><p class="small">Half the sets, same weights. Easy does it.</p></div>` : ''}
@@ -153,6 +176,8 @@ export function renderTrain() {
     <div class="row between"><h2>${esc(P.label)}</h2><select class="days" aria-label="Days per week">${[3, 4, 5].map((d) => `<option value="${d}" ${d === p.days ? 'selected' : ''}>${d} days</option>`).join('')}</select></div>
     <label class="field style-pick"><span>Training style</span><select class="style" aria-label="Training style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === styleOf(p.style) ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
     <p class="small muted">${esc(P.note)}${(st.planLog[st.planLog.length - 1]?.from || '') > ymd() ? ' Your weekly workout goal changes next Monday.' : ''}</p>
+    ${tuned && !tuned.off && tuned.changes.some((c) => c.kind !== 'hold') ? '<p class="small"><a href="#/review">⚙ Adjusted this week from your last review ›</a></p>' : ''}
+    <p class="small"><a href="#/evidence">Why this plan: the studies ›</a></p>
     ${P.days.map((d, i) => `<div class="dayrow ${i === p.next % P.days.length ? 'next' : ''}">
       <div><b>${esc(d.name)}</b>${i === p.next % P.days.length ? ' <span class="pill">next</span>' : ''}
       <small class="muted day-ex">${d.slots.map((s, si) => { const e = exById(slotExercise(p.days, i, si, s)); return `<span class="gdot g-${exGroup(e)}">${esc(e?.name || s.ex)}</span>`; }).join(' ')}</small></div>
@@ -185,6 +210,7 @@ export function renderTrain() {
         startSession(+b.dataset.i);
       },
       missed: () => { if (!st.edit || confirm('You have an unsaved past workout. Start a new one instead?')) openMissed(); },
+      skipdeload: () => { update((s) => { s.program.blockStart = ymd(); s.program.deloadUntil = null; }); location.reload(); },
       deload: () => { update((s) => { s.program.deloadUntil = addDays(ymd(), 6); }); location.reload(); },
       view: (b) => viewSession(b.dataset.id),
     });
