@@ -14,6 +14,8 @@ import { diaryActions, diaryItem, restText } from './diary.js';
 import { diaryType } from './diarycore.js';
 import { FLAG_LABEL } from './flags.js';
 import { stalledLifts, weightPlateau } from './gymcore.js';
+import { ensureTune, muscleTable, tuneActions, tuneEntry, tuneHtml } from './tune.js';
+import { nextLifts } from './train.js';
 import { Pdf, A4, wrap } from './pdf.js';
 
 const fmt = (d, o = { day: 'numeric', month: 'short' }) => parseYmd(d).toLocaleDateString('en-GB', o);
@@ -76,8 +78,9 @@ export function renderReview(params, rerender) {
       next: () => { location.hash = `#/review?w=${addDays(ws, 7)}`; },
       exportpdf: (b) => exportPdf(ws, b),
       copyprompt: () => copyPrompt(),
-      ...diaryActions(rerender),
+      ...diaryActions(rerender), ...tuneActions(rerender),
     });
+    ensureTune();
     const { w } = await stats(ws);
     const body = root.querySelector('.review-body');
     if (!body) return;
@@ -119,12 +122,13 @@ function reviewHtml(w) {
     ${w.restDays ? `<p class="small muted">Goals lowered for ${w.restDays} rest day${w.restDays === 1 ? '' : 's'} (normally ${w.planWorkouts} workouts${w.planCardio ? `, ${w.planCardio} cardio min` : ''}).</p>` : ''}
     ${w.prs.length ? `<p class="small">New bests: ${w.prs.map((id) => esc(exById(id)?.name || id)).join(', ')}</p>` : ''}
   </section>
+  ${w.complete ? tuneHtml(w.ws, w.ws === defaultWeek(ymd(), trackStartOf(get()))) : ''}
   <section class="card feedback"><h2>Suggestions</h2>
     ${w.suggestions.map((n) => `<p class="fb ${n.tone}"><span>${icon[n.tone]}</span><span>${esc(n.text)}</span></p>`).join('')}
     <p class="small muted">Rules, not AI. Not medical advice.</p>
   </section>
-  <section class="card"><h2>AI diet review</h2>
-    <p class="small">${w.mealPhotos} meal photo${w.mealPhotos === 1 ? '' : 's'} this week. Export one PDF with your targets, your log and your photos, then attach it in a Claude or Gemini chat.</p>
+  <section class="card"><h2>AI review: food and workouts</h2>
+    <p class="small">${w.mealPhotos} meal photo${w.mealPhotos === 1 ? '' : 's'} this week. Export one PDF with your targets, your food log, your workouts and your photos, then attach it in a Claude or Gemini chat.</p>
     <div class="row gap wrap"><button class="btn primary" data-act="exportpdf">⇪ Export PDF</button><button class="btn" data-act="copyprompt">⧉ Copy prompt</button></div>
     <label class="field"><span>Notes for the AI (optional, goes on page 1)</span><textarea class="ainotes" rows="2" placeholder="e.g. beginner lifter, knee issues so cardio is elliptical, eat out most lunches">${esc(get().aiNotes || '')}</textarea></label>
     ${w.diary.length ? `<label class="row gap small"><input type="checkbox" class="diarypdf" ${get().diaryInPdf === false ? '' : 'checked'}> Include this week's diary in the PDF</label>` : ''}
@@ -146,6 +150,7 @@ async function copyPrompt() {
 const C = { ink: [0.1, 0.12, 0.13], muted: [0.42, 0.47, 0.48], acc: [0.1, 0.55, 0.47], band: [0.92, 0.95, 0.95], warn: [0.75, 0.42, 0.05] };
 
 export async function buildWeekPdf(ws) {
+  ensureTune();
   const st = get();
   const { w, photos } = await stats(ws);
   const tg = targets();
@@ -161,7 +166,7 @@ export async function buildWeekPdf(ws) {
 
   // page 1: context + prompt
   page();
-  pdf.text(p, M, y, 'Weekly food diary for AI review', { size: 18, bold: true }); y += 24;
+  pdf.text(p, M, y, 'Weekly food and training report for AI review', { size: 18, bold: true }); y += 24;
   pdf.text(p, M, y, range(ws), { size: 11, color: C.muted }); y += 22;
   const pr = st.profile || {};
   h2('About me');
@@ -177,6 +182,30 @@ export async function buildWeekPdf(ws) {
   }
   h2('Instructions for the AI');
   para(aiPrompt(), { size: 9.5 });
+
+  // training: every set, sets per muscle, and what the app changed for next week
+  const wk = st.sessions.filter((s) => s.date >= ws && s.date <= w.we);
+  const latest = ws === defaultWeek(ymd(), trackStartOf(st));
+  page();
+  h2('Training this week');
+  if (!wk.length) para('No workouts logged.');
+  for (const s of wk) {
+    para(`${fmt(s.date, { weekday: 'short', day: 'numeric', month: 'short' })}: ${s.name}${s.deload ? ' (lighter week)' : ''}`, { bold: true });
+    for (const it of s.items) {
+      const ex = exById(it.ex), done = (it.sets || []).filter((x) => x.done);
+      para(`- ${ex?.name || it.ex}: ${it.cardio ? (it.done ? `${it.min} min${it.hr ? `, avg ${it.hr} bpm` : ''}` : 'not done') : `${done.map((x) => (ex?.timed ? `${x.reps} s` : `${n1(+x.w)} kg x ${x.reps}`)).join(', ') || 'no sets done'}${it.goal && done.length < it.goal ? ` (planned ${it.goal} sets)` : ''}`}`, { size: 9.5 });
+    }
+  }
+  if (w.stalled.length && latest) para(`Stalled lifts (no new best in 3 sessions): ${w.stalled.join(', ')}.`);
+  h2('Sets per muscle: done this week / weekly plan');
+  para(muscleTable(ws).map((r) => `${r.m} ${n1(r.done)} / ${n1(r.plan)}`).join(', ') + '. Helping muscles count as half a set.');
+  const tune = tuneEntry(ws);
+  if (tune) {
+    h2(`Changes the app made for next week${tune.off ? ' (switched off by me)' : ''}`);
+    for (const c of tune.changes) para(`- ${c.text}`);
+  }
+  const lifts = latest ? nextLifts() : [];
+  if (lifts.length) { h2('Next weights the app suggests'); for (const l of lifts) para(`- ${l.name}: ${l.text}`, { size: 9.5 }); }
 
   // one page per day
   const byId = new Map();

@@ -7,7 +7,7 @@ import json
 C = {
  'leg_press': (['Feet flat, about hip width, mid-to-high on the platform', 'Lower slowly until knees reach about 90° or before your hips lift', 'Push through the whole foot, mostly heels', 'Knees track over your toes'],
                ['Locking the knees hard at the top', 'Letting the lower back and hips curl off the pad at the bottom', 'Knees caving inward', 'Bouncing out of the bottom']),
- 'leg_extension': (['Line up the knee joint with the machine\'s pivot', 'Pad sits just above the ankle', 'Lift smoothly, pause, lower slowly'],
+ 'leg_extension': (['Line up the knee joint with the machine\'s pivot', 'Pad sits just above the ankle', 'Lift smoothly, pause, lower slowly', 'If the front of the knee hurts: bent half only, don\'t straighten fully'],
                    ['Swinging the weight up with momentum', 'Lifting the hips off the seat', 'Going heavy: this one loads the kneecap; keep it light']),
  'goblet_squat': (['Hold the weight close to your chest, elbows down', 'Sit down between your heels, chest up', 'Knees follow the toes', 'Only as deep as knees are comfortable'],
                   ['Heels lifting off the floor', 'Knees caving in', 'Rounding the back at the bottom']),

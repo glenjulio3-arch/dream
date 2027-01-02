@@ -5,6 +5,7 @@ import { esc, toast, delegate, closeSheets } from './ui.js';
 import { renderFood, totalsCard, openAdd, guessMeal, feedbackCard } from './food.js';
 import { renderTrain, renderSession, nextDayName, deloadDue, quickStart } from './train.js';
 import { renderGuides, renderGuide } from './guides.js';
+import { renderEvidence } from './evidence.js';
 import { renderProgress, targetsCard, targetsActions, weightWarnings } from './progress.js';
 import { renderMore, renderOnboarding } from './more.js';
 import { backupDue, shareBackup } from './backup.js';
@@ -42,7 +43,7 @@ function renderToday(_p, rerender) {
   if (autoStuck()) banners.push('<div class="card banner"><b>Automatic backup needs a tap</b><p class="small">Your backup file hasn\'t been updated for a few days, because Chrome wants your OK again.</p><button class="btn sm primary" data-act="autonow">Save now</button></div>');
   else if (backupDue()) banners.push(`<div class="card banner"><b>Weekly backup</b><p class="small">${st.lastBackup ? 'It has been a week since your last backup.' : 'You have no backup yet.'} One tap sends everything, photos included, to Google Drive or anywhere you like.</p><button class="btn sm primary" data-act="backup">Back up now</button></div>`);
   if (rc?.due) banners.push(`<a class="card banner" href="#/progress"><b>2-week target check-in</b><p class="small">${rc.ok ? 'Your weight trend suggests a new maintenance estimate. Tap to review.' : 'Not enough data yet: ' + esc(rc.reason)}</p></a>`);
-  if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Deload week due</b><p class="small">Tap to start a lighter week.</p></a>');
+  if (deloadDue()) banners.push('<a class="card banner" href="#/train"><b>Lighter week? Optional</b><p class="small">Take it if you feel worn down, or skip it on the Train screen.</p></a>');
   if (reviewBanner()) banners.push(reviewBanner());
   if (st.profile.activity >= 1.55 && !st.actAsked && st.tdee?.source !== 'trend') banners.push(`<div class="card banner"><b>Activity level check</b><p class="small">Your calories assume you're active outside the gym (${st.profile.activity}). If you sit most of the day and only move at the gym, 1.375 fits better: about ${Math.round(formulaTdee(st.profile, currentKg() ?? st.profile.startKg) * (1 - 1.375 / st.profile.activity))} kcal/day lower maintenance.</p><div class="row gap"><button class="btn sm primary" data-act="act1375">Switch to 1.375</button><button class="btn sm ghost" data-act="actkeep">Keep ${st.profile.activity}</button></div></div>`);
   weightWarnings().forEach((w) => banners.push(`<p class="card banner warn small">${esc(w)}</p>`));
@@ -79,6 +80,7 @@ const ROUTES = {
   train: renderTrain,
   session: renderSession,
   guides: renderGuides,
+  evidence: renderEvidence,
   guide: renderGuide,
   progress: renderProgress,
   more: renderMore,

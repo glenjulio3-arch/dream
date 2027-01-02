@@ -6,7 +6,7 @@
 "kind": "lower",
 "inc": 5,
 "yt": "leg press",
-"note": "Feet mid-to-high on the platform. Lower only as far as knees feel fine (often ~90°). Keep lower back on the pad. Never lock knees hard.",
+"note": "Feet mid-to-high on the platform. Lower only as far as knees feel fine (often ~90°); less bend usually means less kneecap load. Keep lower back on the pad. Never lock knees hard.",
 "swaps": [
 "leg_extension",
 "goblet_squat",
@@ -45,7 +45,7 @@
 "kind": "lower",
 "inc": 2.5,
 "yt": "leg extension",
-"note": "Start light. Use a pain-free range; stop short of full bend if the knee complains. Slow on the way down.",
+"note": "Start light. If the front of the knee hurts, work only the bent half (from 90° to about halfway up) and skip the last part of straightening: that is where this machine loads the kneecap most (Powers 2014, small lab study). Slow on the way down.",
 "swaps": [
 "leg_press",
 "goblet_squat"
@@ -65,7 +65,8 @@
 "keys": [
 "Line up the knee joint with the machine's pivot",
 "Pad sits just above the ankle",
-"Lift smoothly, pause, lower slowly"
+"Lift smoothly, pause, lower slowly",
+"If the front of the knee hurts: bent half only, don't straighten fully"
 ],
 "mistakes": [
 "Swinging the weight up with momentum",

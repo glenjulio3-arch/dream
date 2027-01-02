@@ -1,12 +1,12 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v29';
+const VERSION = 'dream-v30';
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'css/app.css', 'fonts/chakra-petch-600.woff2',
   'js/app.js', 'js/backup.js', 'js/barcode.js', 'js/calc.js', 'js/data.js', 'js/food.js', 'js/guides.js',
-  'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js',
+  'js/more.js', 'js/program.js', 'js/progress.js', 'js/store.js', 'js/targets.js', 'js/train.js', 'js/ui.js', 'js/tunecore.js', 'js/tune.js', 'js/evidence.js',
   'js/feedback.js', 'js/flags.js', 'js/filling.js', 'js/rpg.js', 'js/rpgcore.js', 'js/gear.js', 'js/gearui.js', 'js/theme.js', 'js/colors.js', 'js/goal.js', 'js/goalcore.js', 'js/cardio.js', 'js/cardiocore.js',
   'js/photos.js', 'js/mealphotos.js', 'js/pphotos.js', 'js/pdf.js', 'js/review.js', 'js/reviewcore.js', 'js/gymcore.js', 'js/gymtools.js', 'js/reminders.js', 'js/diary.js', 'js/diarycore.js', 'js/appupdate.js',
   'js/recovery.js', 'js/daycore.js', 'js/foodcheck.js', 'js/accuracy.js', 'js/usual.js', 'js/myfoods.js', 'js/resttimer.js', 'js/plancore.js', 'js/week.js', 'js/fitscore.js', 'js/fits.js', 'js/recipecore.js', 'js/build.js', 'js/backupcore.js', 'js/autobackup.js',

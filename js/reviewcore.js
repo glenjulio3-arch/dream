@@ -135,7 +135,7 @@ export function suggestions(w, today = ymd()) {
     else if (w.complete) add('tip', `Cardio ${w.cardioMin} of ${w.cardioGoal} min. Spread it out: e.g. ${Math.ceil(w.cardioGoal / 35)} sessions of 35 min on the elliptical or bike.`);
   }
   if (w.weightFlat) add('warn', `Plateau: weight trend flat for 3 weeks (${w.weightFlat.perWeek > 0 ? '+' : ''}${w.weightFlat.perWeek} kg/week) on ${w.weightFlat.avg} kcal average. Check for unlogged items first, then lower the target by 100 kcal or add a cardio session (Progress screen).`);
-  if (w.stalled?.length >= 3) add('warn', `${w.stalled.length} lifts stalled (${w.stalled.join(', ')}). Take the deload week now, then build back up.`);
+  if (w.stalled?.length >= 3) add('warn', `${w.stalled.length} lifts stalled (${w.stalled.join(', ')}). Take a lighter week if you feel worn down, then build back up.`);
   else if (w.stalled?.length) add('tip', `Stalled lift${w.stalled.length > 1 ? 's' : ''}: ${w.stalled.join(', ')}. Drop ~10% and build back up, or swap the exercise.`);
   if (!w.mealPhotos) add('tip', 'No meal photos this week. Snap each meal next week (📷 on the Food screen) to get an AI review of what you actually ate.');
   if (!w.lastProgressPhoto || daysBetween(w.lastProgressPhoto, today) >= 28) add('tip', 'Time for progress photos (front, side, back). Monthly photos show changes the scale misses.');
@@ -143,14 +143,15 @@ export function suggestions(w, today = ymd()) {
 }
 
 export function aiPrompt() {
-  return `I'm attaching a PDF with one week of my food diary from my fitness app. Page 1 has my stats, daily targets and the week's averages. If there is a diary section on page 1, use it to explain unusual days (illness, travel, rest days) before judging them. Each following page is one day: what I logged (household portions; grams are estimates) and photos of my meals, labelled by meal and time.
+  return `I'm attaching a PDF with one week of my food diary and workouts from my fitness app. Page 1 has my stats, daily targets and the week's averages. If there is a diary section on page 1, use it to explain unusual days (illness, travel, rest days) before judging them. The next page is my training. Each page after that is one day: what I logged (household portions; grams are estimates) and photos of my meals, labelled by meal and time.
 
-Please review my week like a practical nutrition coach:
+Please review my week like a practical nutrition and strength coach:
 1. Compare the photos with what I logged. Flag meals where the logged portion or calories look too low or too high, and give your own estimate as a range.
 2. Estimate my real average daily calories and protein for the week and compare them with my targets.
 3. Name the 3 habits that help or hurt my fat-loss goal the most (for example drinks, fried food, sauces, late snacks, protein spread across the day).
 4. Suggest 3-5 specific, realistic swaps using foods I already eat in Jakarta (Indonesian, Western, Japanese, Korean, Chinese, Indian), with the approximate calories saved or protein added.
-5. Give me one focus for next week.
+5. Review my training page: sets and reps per lift, sets per muscle, cardio minutes, and the changes the app made for next week. Say which changes you agree with and name at most 3 specific adjustments (exercise, sets, reps or weight), each with a reason. Respect any limits or rest days in my notes and diary.
+6. Give me one focus for next week.
 
 Keep it short and practical. Don't change my calorie targets and don't give medical advice; just say if something looks worth raising with a doctor or dietitian.`;
 }
