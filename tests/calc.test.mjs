@@ -152,7 +152,18 @@ test('pin-stack machines progress to the next pin', () => {
   const up = suggestNext(slot, [{ w: 14, reps: 15 }, { w: 14, reps: 15 }]);
   assert.equal(up.w, 18); assert.ok(up.up);
   assert.equal(suggestNext(slot, [{ w: 23, reps: 15 }, { w: 23, reps: 15 }]).w, 28); // past the top pin: fixed step
-  const ab = exercises.find((e) => e.id === 'ab_crunch_machine');
-  assert.ok(existsSync(new URL('../' + ab.gymImg, import.meta.url)));
-  assert.deepEqual([...ab.stack].sort((a, b) => a - b), ab.stack);
+  for (const e of exercises.filter((x) => x.stack)) assert.deepEqual([...new Set(e.stack)].sort((a, b) => a - b), e.stack, e.id);
+  // one machine, three positions: same pins
+  const by = (id) => exercises.find((e) => e.id === id);
+  for (const id of ['machine_incline_press', 'shoulder_press']) assert.deepEqual(by(id).stack, by('chest_press').stack);
+});
+
+test('photos of the gym machines exist and are cached for offline use once', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const pics = exercises.filter((e) => e.gymImg);
+  assert.ok(pics.length >= 9);
+  for (const e of pics) {
+    assert.ok(existsSync(new URL('../' + e.gymImg, import.meta.url)), e.id);
+    assert.equal(sw.split(`"${e.gymImg}"`).length - 1, 1, e.gymImg);
+  }
 });

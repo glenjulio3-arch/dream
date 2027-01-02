@@ -150,6 +150,7 @@
 "yt": "hip thrust",
 "note": "Knee-friendly: knees stay bent and still. Squeeze glutes at the top; chin tucked.",
 "swaps": [
+"glute_trainer",
 "glute_bridge",
 "pull_through",
 "hip_abduction",
@@ -179,6 +180,48 @@
 ]
 },
 {
+"id": "glute_trainer",
+"name": "Glute trainer (hip thrust machine)",
+"muscle": "glutes",
+"kind": "lower",
+"inc": 5,
+"yt": "matrix glute trainer machine hip thrust",
+"note": "A hip thrust without the barbell or the floor. Your knees stay bent and your feet stay put. The empty machine already has resistance (the maker's Magnum model is listed at about 23 kg), so start with no plates. Log only the plates you add, both sides together.",
+"swaps": [
+"hip_thrust",
+"glute_bridge",
+"hip_abduction",
+"cable_kickback"
+],
+"steps": [
+"Start with no plates to learn the movement. Later, add the same plates on each side.",
+"Sit on the small seat with your upper back against the wide pad and your feet flat on the big platform.",
+"Bring the round roller pad down across the front of your hips and hold its handles.",
+"Lift your hips off the seat by pushing through your heels, until your body is flat from shoulders to knees. Squeeze your glutes for a second.",
+"Lower slowly until your hips are just above the seat, and repeat.",
+"When you finish, lower all the way down before you let go of the roller. Not sure about the orange lever? Ask staff to show you once."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/hip_thrust_0.jpg",
+"img/ex/hip_thrust_1.jpg"
+],
+"fedb": "Barbell_Hip_Thrust",
+"keys": [
+"Roller across the hip crease, not the stomach",
+"Push through your heels",
+"Chin tucked, ribs down",
+"Pause and squeeze at the top"
+],
+"mistakes": [
+"Arching the lower back to get higher",
+"Pushing through the toes",
+"Dropping down fast"
+],
+"gymImg": "img/gym/glute_trainer.jpg",
+"stepsSrc": "app"
+},
+{
 "id": "glute_bridge",
 "name": "Glute bridge",
 "muscle": "glutes",
@@ -187,6 +230,7 @@
 "yt": "glute bridge",
 "note": "Floor version of the hip thrust. Feet flat; push through heels only as much as your plantar fascia tolerates.",
 "swaps": [
+"glute_trainer",
 "hip_thrust",
 "pull_through",
 "hip_abduction",
@@ -223,6 +267,7 @@
 "yt": "cable pull through",
 "note": "Hinge at the hips with soft knees; stand tall by squeezing glutes. Very low knee load.",
 "swaps": [
+"glute_trainer",
 "hip_thrust",
 "glute_bridge",
 "back_extension",
@@ -547,17 +592,20 @@
 "kind": "upper",
 "inc": 2.5,
 "yt": "machine chest press",
-"note": "Handles at mid-chest. Shoulder blades back against the pad.",
+"note": "Position A on the 3-in-1 press machine. Handles at mid-chest. Shoulder blades back against the pad.",
 "swaps": [
+"machine_incline_press",
 "db_bench",
 "cable_chest_press",
 "smith_incline"
 ],
 "steps": [
-"Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the bottom or middle of the pectorals at the beginning of the motion.",
-"Your chest and head should be up and your shoulder blades retracted. This will be your starting position.",
-"Press the handles forward by extending through the elbow.",
-"After a brief pause at the top, return the weight just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
+"Slide the seat and back pad along the rail until the marker reads A (most reclined), and make sure it clicks in place.",
+"Set the seat height so the handles start at mid-chest. The seat numbers are on the dial at its side; save yours in the seat note.",
+"Put the orange pin in a light plate (4.5 or 9 kg to start).",
+"Feet on the footrests or flat on the floor, head and back on the pad, shoulder blades gently back.",
+"Breathe out and press the handles away from you until your arms are almost straight.",
+"Lower slowly for about 2-3 seconds, stop just before the plates touch, and repeat. Shoulder pinching? Use less weight and a shorter range, or stop."
 ],
 "equipment": "machine",
 "imgs": [
@@ -575,7 +623,89 @@
 "Elbows flared straight out to the sides (shoulder strain)",
 "Shoulders rolling forward off the pad",
 "Locking the elbows hard"
-]
+],
+"gymImg": "img/gym/multi_press.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90,
+97,
+104
+],
+"stepsSrc": "app"
+},
+{
+"id": "machine_incline_press",
+"name": "Machine incline press",
+"muscle": "chest",
+"kind": "upper",
+"inc": 2.5,
+"yt": "machine incline chest press",
+"note": "Upper chest. Position B on the 3-in-1 press machine, between chest press and shoulder press. No balancing, no plates to load.",
+"swaps": [
+"lever_incline_press",
+"smith_incline",
+"incline_db",
+"chest_press"
+],
+"steps": [
+"Slide the seat and back pad along the rail until the marker reads B (the middle position), and make sure it clicks in place.",
+"Set the seat height so the handles start at your upper chest. The seat numbers are on the dial at its side; save yours in the seat note.",
+"Put the orange pin in a light plate (4.5 or 9 kg to start).",
+"Feet on the footrests or flat on the floor, head and back on the pad, shoulder blades gently back.",
+"Breathe out and press up and forward until your arms are almost straight.",
+"Lower slowly for about 2-3 seconds, stop just before the plates touch, and repeat. Shoulder pinching? Use less weight and a shorter range, or stop."
+],
+"equipment": "machine",
+"imgs": [
+"img/ex/lever_incline_press_0.jpg",
+"img/ex/lever_incline_press_1.jpg"
+],
+"fedb": "Leverage_Incline_Chest_Press",
+"keys": [
+"Rail marker on B",
+"Handles in line with your upper chest",
+"Shoulder blades back and down against the pad",
+"Press up and forward, lower slowly"
+],
+"mistakes": [
+"Leaving the seat in the chest or shoulder position from the last person",
+"Arching your back off the pad",
+"Locking the elbows hard"
+],
+"gymImg": "img/gym/multi_press.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90,
+97,
+104
+],
+"stepsSrc": "app"
 },
 {
 "id": "db_bench",
@@ -622,6 +752,7 @@
 "yt": "incline dumbbell press",
 "note": "Bench at ~30°. Elbows slightly tucked.",
 "swaps": [
+"machine_incline_press",
 "chest_press",
 "cable_chest_press",
 "lever_incline_press",
@@ -695,17 +826,18 @@
 "kind": "upper",
 "inc": 2.5,
 "yt": "pec deck",
-"note": "Slight elbow bend; stop at a comfortable stretch.",
+"note": "Your gym's machine does two jobs: face out for the chest fly, face the pad for rear delts. Slight elbow bend; stop at a comfortable stretch.",
 "swaps": [
 "cable_chest_press",
 "cable_fly"
 ],
 "steps": [
-"Sit on the machine with your back flat on the pad.",
-"Take hold of the handles. Tip: Your upper arms should be positioned parallel to the floor; adjust the machine accordingly. This will be your starting position.",
-"Push the handles together slowly as you squeeze your chest in the middle. Breathe out during this part of the motion and hold the contraction for a second.",
-"Return back to the starting position slowly as you inhale until your chest muscles are fully stretched.",
-"Repeat for the recommended amount of repetitions."
+"Pull the orange knob at the base of each arm and set both arms to the same number, out to the sides for the fly. Start with a small stretch.",
+"Set the seat so the handles are at chest height.",
+"Put the orange pin in a light plate (4.5 or 9 kg to start).",
+"Sit with your back and head on the pad and hold the upright handles, elbows slightly bent.",
+"Breathe out and bring the handles together in front of your chest in a hugging arc. Pause for a second.",
+"Open slowly until you feel a light chest stretch, then repeat."
 ],
 "equipment": "machine",
 "imgs": [
@@ -722,7 +854,26 @@
 "Letting the arms go far behind the body",
 "Shoulders shrugging up",
 "Bending and straightening the elbows during the rep"
-]
+],
+"gymImg": "img/gym/pec_fly_rear_delt.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90
+],
+"stepsSrc": "app"
 },
 {
 "id": "seated_row",
@@ -919,15 +1070,18 @@
 "kind": "upper",
 "inc": 2.5,
 "yt": "machine shoulder press",
-"note": "Seat so handles start near shoulder height. No arching.",
+"note": "Position C on the 3-in-1 press machine. Seat so handles start near shoulder height. No arching.",
 "swaps": [
 "db_shoulder_press",
 "lever_shoulder_press"
 ],
 "steps": [
-"Load an appropriate weight onto the pins and adjust the seat for your height. The handles should be near the top of the shoulders at the beginning of the motion. Your chest and head should be up and handles held with a pronated grip. This will be your starting position.",
-"Press the handles upward by extending through the elbow.",
-"After a brief pause at the top, return the weight to just above the start position, keeping tension on the muscles by not returning the weight to the stops until the set is complete."
+"Slide the seat and back pad along the rail until the marker reads C (most upright), and make sure it clicks in place.",
+"Set the seat height so the handles start near shoulder height. The seat numbers are on the dial at its side; save yours in the seat note.",
+"Put the orange pin in a light plate (4.5 or 9 kg to start).",
+"Feet on the footrests or flat on the floor, head and back on the pad, shoulder blades gently back.",
+"Breathe out and press up until your arms are almost straight.",
+"Lower slowly for about 2-3 seconds, stop just before the plates touch, and repeat. Shoulder pinching? Use less weight and a shorter range, or stop."
 ],
 "equipment": "machine",
 "imgs": [
@@ -944,7 +1098,28 @@
 "Arching the lower back off the pad",
 "Shrugging the shoulders up",
 "Elbows flaring behind the body"
-]
+],
+"gymImg": "img/gym/multi_press.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90,
+97,
+104
+],
+"stepsSrc": "app"
 },
 {
 "id": "db_shoulder_press",
@@ -1093,15 +1268,17 @@
 "kind": "upper",
 "inc": 2.5,
 "yt": "reverse pec deck",
-"note": "Arms nearly straight; move from the shoulders.",
+"note": "Same machine as the pec fly, sitting the other way round. Arms nearly straight; move from the shoulders.",
 "swaps": [
 "face_pull"
 ],
 "steps": [
-"Adjust the handles so that they are fully to the rear. Make an appropriate weight selection and adjust the seat height so the handles are at shoulder level. Grasp the handles with your hands facing inwards. This will be your starting position.",
-"In a semicircular motion, pull your hands out to your side and back, contracting your rear delts.",
-"Keep your arms slightly bent throughout the movement, with all of the motion occurring at the shoulder joint.",
-"Pause at the rear of the movement, and slowly return the weight to the starting position."
+"Pull the orange knob at the base of each arm and set both arms to the same number, all the way in so the handles start in front of you.",
+"Sit facing the pad with your chest against it. Set the seat so the handles are at shoulder height.",
+"Put the orange pin in the lightest plate (4.5 kg) to start: these are small muscles.",
+"Hold the handles with your arms nearly straight.",
+"Breathe out and open your arms wide in an arc until they are in line with your shoulders. Squeeze the back of the shoulders.",
+"Return slowly, stop just before the plates touch, and repeat."
 ],
 "equipment": "machine",
 "imgs": [
@@ -1118,7 +1295,26 @@
 "Using momentum",
 "Shrugging the shoulders up",
 "Going too heavy and shortening the range"
-]
+],
+"gymImg": "img/gym/pec_fly_rear_delt.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90
+],
+"stepsSrc": "app"
 },
 {
 "id": "db_curl",
@@ -2157,6 +2353,7 @@
 "yt": "hip abduction machine glutes",
 "note": "Glute work with no knee bending under load: knee and heel friendly.",
 "swaps": [
+"glute_trainer",
 "cable_kickback",
 "glute_bridge",
 "hip_adduction"
@@ -2228,6 +2425,7 @@
 "yt": "cable glute kickback",
 "note": "Glutes without loading the knee. Ankle strap on the low cable.",
 "swaps": [
+"glute_trainer",
 "hip_abduction",
 "glute_bridge",
 "hip_thrust"
@@ -2271,11 +2469,11 @@
 "overhead_ext"
 ],
 "steps": [
-"Sit securely in a dip machine, select the weight and firmly grasp the handles.",
-"Now keep your elbows in at your sides in order to place emphasis on the triceps. The elbows should be bent at a 90 degree angle.",
-"As you contract the triceps, extend your arms downwards as you exhale. Tip: At the bottom of the movement, focus on keeping a little bend in your arms to keep tension on the triceps muscle.",
-"Now slowly let your arms come back up to the starting position as you inhale.",
-"Repeat for the recommended amount of repetitions."
+"Pull the orange knob to set the seat height so that, holding the handles, your elbows are bent to about 90 degrees.",
+"Put the orange pin in a light plate (4.5 or 9 kg to start).",
+"Sit with your back on the pad and hold the handles beside your hips, elbows close to your sides.",
+"Breathe out and push the handles down until your arms are nearly straight.",
+"Let them come up slowly, only as high as your shoulders feel comfortable, and repeat."
 ],
 "equipment": "machine",
 "imgs": [
@@ -2292,7 +2490,28 @@
 "Shrugging shoulders up at the top",
 "Elbows flaring wide",
 "Locking the elbows hard"
-]
+],
+"gymImg": "img/gym/dip_machine.jpg",
+"stack": [
+4.5,
+9,
+14,
+18,
+23,
+29,
+36,
+43,
+50,
+57,
+63,
+70,
+77,
+84,
+90,
+97,
+104
+],
+"stepsSrc": "app"
 },
 {
 "id": "machine_tri_ext",
@@ -2339,6 +2558,7 @@
 "yt": "smith machine incline press",
 "note": "Upper chest on a guided bar: no balancing needed. Set the safety stops first.",
 "swaps": [
+"machine_incline_press",
 "lever_incline_press",
 "incline_db",
 "chest_press"
@@ -2377,6 +2597,7 @@
 "yt": "plate loaded incline chest press",
 "note": "Plate-loaded machine (often Hammer Strength style). Each arm moves on its own path.",
 "swaps": [
+"machine_incline_press",
 "smith_incline",
 "incline_db",
 "chest_press"
@@ -2410,16 +2631,18 @@
 "kind": "upper",
 "inc": 2.5,
 "yt": "plate loaded iso row",
-"note": "Chest-supported row on a plate-loaded machine. Back stays safe.",
+"note": "Chest-supported, so your lower back rests. Log the plates you add on both sides together; the empty arms have some weight of their own.",
 "swaps": [
 "machine_row",
 "seated_row",
 "high_row"
 ],
 "steps": [
-"Load an appropriate weight onto the pins and adjust the seat height so that the handles are at chest level. Grasp the handles with either a neutral or pronated grip. This will be your starting position.",
-"Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.",
-"Pause at the bottom of the motion, and then slowly return the handles to the starting position. For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
+"Slide the same plates onto the horn on each side. First time: try it with no plates, or the smallest ones.",
+"Set the seat so the handles are about chest height and the pad is on the middle of your chest.",
+"Feet on the angled foot plates, chest on the pad. Reach forward and take the handles.",
+"Breathe out and pull your elbows back past your body. Squeeze the shoulder blades together for a second.",
+"Let the arms go forward slowly until yours are almost straight, and repeat. Each side moves on its own, so keep both even."
 ],
 "equipment": "machine",
 "imgs": [
@@ -2436,7 +2659,9 @@
 "Lifting the chest off the pad to yank",
 "Shrugging up",
 "Short, jerky reps"
-]
+],
+"gymImg": "img/gym/iso_row.jpg",
+"stepsSrc": "app"
 },
 {
 "id": "high_row",
