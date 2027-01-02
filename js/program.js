@@ -37,8 +37,8 @@ export const PROGRAMS = {
 // (selectorized + plate-loaded machines, cables, Smith/racks); any machine it lacks can be swapped.
 const mUpperA = { name: 'Upper A', slots: [S('chest_press', 3, 8, 12), S('seated_row', 3, 8, 12), S('shoulder_press', 2, 8, 12), S('lat_pulldown', 3, 8, 12), S('cable_lateral', 2, 12, 15), S('pushdown', 2, 10, 15), S('machine_curl', 2, 10, 15)] };
 const mLowerA = { name: 'Lower A', slots: [S('leg_press', 3, 10, 15), S('seated_leg_curl', 3, 10, 15), S('hip_abduction', 3, 12, 15), S('seated_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 20)] };
-const mUpperB = { name: 'Upper B', slots: [S('lever_incline_press', 3, 8, 12), S('close_pulldown', 3, 8, 12), S('machine_row', 3, 8, 12), S('pec_deck', 2, 10, 15), S('reverse_pec_deck', 2, 12, 15), S('dip_machine', 2, 10, 15), S('cable_curl', 2, 10, 15)] };
-const mLowerB = { name: 'Lower B', slots: [S('leg_extension', 2, 12, 15), S('lying_leg_curl', 3, 10, 15), S('hip_adduction', 2, 12, 15), S('cable_kickback', 2, 12, 15), S('leg_press_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 25)] };
+const mUpperB = { name: 'Upper B', slots: [S('machine_incline_press', 3, 8, 12), S('close_pulldown', 3, 8, 12), S('machine_row', 3, 8, 12), S('pec_deck', 2, 10, 15), S('reverse_pec_deck', 2, 12, 15), S('dip_machine', 2, 10, 15), S('cable_curl', 2, 10, 15)] };
+const mLowerB = { name: 'Lower B', slots: [S('leg_extension', 2, 12, 15), S('lying_leg_curl', 3, 10, 15), S('hip_adduction', 2, 12, 15), S('glute_trainer', 2, 10, 15), S('leg_press_calf', 3, 10, 15), S('ab_crunch_machine', 2, 10, 15), C('elliptical', 25)] };
 
 const MACHINE = {
   3: {
@@ -55,7 +55,7 @@ const MACHINE = {
     days: [
       mUpperA,
       mLowerA,
-      { name: 'Push', slots: [S('lever_incline_press', 3, 8, 12), S('shoulder_press', 3, 8, 12), S('cable_fly', 2, 10, 15), S('cable_lateral', 3, 12, 15), S('machine_tri_ext', 3, 10, 15), C('elliptical', 20)] },
+      { name: 'Push', slots: [S('machine_incline_press', 3, 8, 12), S('shoulder_press', 3, 8, 12), S('cable_fly', 2, 10, 15), S('cable_lateral', 3, 12, 15), S('machine_tri_ext', 3, 10, 15), C('elliptical', 20)] },
       { name: 'Pull', slots: [S('high_row', 3, 8, 12), S('iso_row', 3, 8, 12), S('reverse_pec_deck', 2, 12, 15), S('face_pull', 2, 12, 15), S('machine_curl', 3, 10, 15), S('cable_curl', 2, 10, 15)] },
       { name: 'Lower (light)', slots: [S('leg_press', 2, 12, 15), S('seated_leg_curl', 2, 12, 15), S('hip_abduction', 2, 12, 15), S('seated_calf', 3, 10, 15), S('back_extension', 2, 10, 15), C('bike', 25)] },
     ],
