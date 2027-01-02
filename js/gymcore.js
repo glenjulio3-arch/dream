@@ -5,7 +5,7 @@ import { isCardioOnly } from './cardiocore.js';
 export const PLATE_SETS = [25, 20, 15, 10, 5, 2.5, 1.25];
 // Barbell / plate-loaded exercises in the templates. base = default bar or sled kg (0 = count plates only).
 export const PLATE_LOADED = {
-  leg_press: 0, leg_press_calf: 0, hip_thrust: 20, rdl: 20, standing_calf: 0,
+  leg_press: 0, leg_press_calf: 0, hip_thrust: 20, glute_trainer: 0, rdl: 20, standing_calf: 0,
   // plate-loaded machines: 0 = log plates only; Smith bars vary, so set yours in the plate calculator
   lever_incline_press: 0, iso_row: 0, high_row: 0, lever_shoulder_press: 0, smith_incline: 0, smith_rdl: 0,
 };

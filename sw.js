@@ -1,5 +1,5 @@
 // Offline cache. Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dream-v28';
+const VERSION = 'dream-v29';
 const SHELL = [
   './',
   'index.html',
@@ -14,6 +14,11 @@ const SHELL = [
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/sc-log.png', 'icons/sc-workout.png', 'icons/sc-weight.png',
   "img/ex/none.svg",
   "img/gym/ab_crunch_machine.jpg",
+  "img/gym/dip_machine.jpg",
+  "img/gym/glute_trainer.jpg",
+  "img/gym/iso_row.jpg",
+  "img/gym/multi_press.jpg",
+  "img/gym/pec_fly_rear_delt.jpg",
   "img/ex/ab_crunch_machine_0.jpg",
   "img/ex/ab_crunch_machine_1.jpg",
   "img/ex/back_extension_0.jpg",
